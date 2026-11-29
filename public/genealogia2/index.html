@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/atlas/generated-data/manifest.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Genealogía de la psicoterapia — Escuelas y linajes</title>
@@ -1286,13 +1287,14 @@ const SUPABASE_ANON_KEY='sb_publishable_ddx-9W2ZbYubGUlqx7TRig_AqS6rftm';
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'tmp-shared-auth-v1'}});
 function proxyDataUrl(filePath){
   const clean=String(filePath||'').replace(/^\/+/, '').replace(/^data\//, '');
-  return '/api/data?path='+encodeURIComponent(clean);
+  return window.TMPS_ATLAS_STATIC_DATA?.files?.[clean] || '/api/data?path='+encodeURIComponent(clean);
 }
 async function getSupabaseAccessToken(){
   const {data}=await supabaseClient.auth.getSession();
   return data?.session?.access_token||'';
 }
 async function privateProxyFetch(url,options={}){
+  if(!url.startsWith('/api/data?')) return fetch(url,options);
   const withToken=async token=>{
     const headers=new Headers(options.headers||{});
     if(token) headers.set('Authorization','Bearer '+token);
@@ -1342,7 +1344,7 @@ function normalizeGenealogyData(remote){
   return {fallback:catalog.fallback,schools,edges:[...relations.values()]};
 }
 async function loadGenealogyData(){
-  const response=await privateProxyFetch(proxyDataUrl(INFLUENCE_DATA_PATH),{cache:'no-store'});
+  const response=await fetch(proxyDataUrl(INFLUENCE_DATA_PATH));
   if(!response.ok){
     const error=new Error('No se pudo cargar el JSON de influencias ('+response.status+').');
     error.status=response.status;
@@ -2212,7 +2214,7 @@ const slugifyGenealogy=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f
   .toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
 async function fetchJsonSafe(path){
   try{
-    const r=await privateProxyFetch(proxyDataUrl(path),{cache:'no-store'});
+    const r=await privateProxyFetch(proxyDataUrl(path));
     if(!r.ok) return null;
     return await r.json();
   }catch(_){ return null; }

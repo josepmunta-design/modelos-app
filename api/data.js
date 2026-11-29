@@ -248,6 +248,8 @@ async function validateSupabaseUser(token) {
 
 export default async function handler(req, res) {
   // 1. CORS
+  // Authenticated data and errors must never enter a shared CDN cache.
+  res.setHeader('Cache-Control', 'private, no-store');
   // ── CORS / Origin restriction ──────────────────────────────
   const origin = req.headers.origin;
 
@@ -278,7 +280,8 @@ export default async function handler(req, res) {
     : req.query.path;
 
   const filePath = cleanRequestedPath(rawPath);
-  const publicRequest = PUBLIC_LIBRARY_ACCESS || isPublicModelDataPath(filePath);
+  const alwaysPublic = isPublicModelDataPath(filePath);
+  const publicRequest = PUBLIC_LIBRARY_ACCESS || alwaysPublic;
 
   if (LOCAL_DEV_FULL_ACCESS) {
     console.log('[data proxy] local bypass active', {
@@ -379,12 +382,15 @@ export default async function handler(req, res) {
     const arrayBuffer = await ghRes.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
 
-    // JSON: cache más corto
-    if (directoryRequest || filePath.toLowerCase().endsWith('.json')) {
-      res.setHeader('Cache-Control', 'public, s-maxage=300, max-age=60');
-    } else {
-      // Imágenes: cache más largo
-      res.setHeader('Cache-Control', 'public, s-maxage=86400, max-age=3600');
+    if (publicRequest && !authHeader && !LOCAL_DEV_FULL_ACCESS) {
+      const isJson = directoryRequest || filePath.toLowerCase().endsWith('.json');
+      if (!alwaysPublic) {
+        res.setHeader('Cache-Control', 'public, s-maxage=300, max-age=60');
+      } else if (isJson) {
+        res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=300, max-age=60');
+      } else {
+        res.setHeader('Cache-Control', 'public, s-maxage=86400, max-age=3600');
+      }
     }
 
     res.setHeader('Content-Type', contentType);

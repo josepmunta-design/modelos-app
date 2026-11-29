@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/atlas/generated-data/manifest.js"></script>
 
   <style>
 /* ==========================================================================
@@ -1521,7 +1522,7 @@ async function getSupabaseAccessToken(){
 
 function proxyDataUrl(path){
   const clean = String(path || '').trim().replace(/^\/+/, '').replace(/^data\//i, '');
-  return `${API_BASE}/api/data?path=${encodeURIComponent(clean)}`;
+  return window.TMPS_ATLAS_STATIC_DATA?.files?.[clean] || `${API_BASE}/api/data?path=${encodeURIComponent(clean)}`;
 }
 
 function isProxyUrl(url){
@@ -2066,7 +2067,9 @@ function modelUrlCandidates(file){
     add(noYear);
   }
 
-  return files.map(ff => gh(`Core/${ff}`));
+  const urls = files.map(ff => gh(`Core/${ff}`));
+  const staticUrls = urls.filter(url => !isProxyUrl(url));
+  return staticUrls.length ? staticUrls : urls;
 }
 
 

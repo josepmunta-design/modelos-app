@@ -9,3 +9,6 @@
 # Páginas de escuela generadas por `npm run build` (build-escuela-pages.mjs).
 # El texto editorial sí se versiona: scripts/escuelas-contenido.json.
 /public/escuelas/*/
+
+# Datos estáticos del Atlas, regenerados desde tmps-data en cada build.
+/public/atlas/generated-data/

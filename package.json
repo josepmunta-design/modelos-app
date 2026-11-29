@@ -7,7 +7,7 @@
     "test": "node --test scripts/*.test.mjs",
     "dev:atlas": "node scripts/dev-atlas.mjs",
     "test:atlas": "node --test scripts/atlas.test.mjs",
-    "build": "node scripts/build-model-pages.mjs && node scripts/validate-generated-i18n.mjs && node scripts/build-seo.mjs && node scripts/validate-generated-seo.mjs",
+    "build": "node scripts/build-atlas-data.mjs && node scripts/build-model-pages.mjs && node scripts/validate-generated-i18n.mjs && node scripts/build-seo.mjs && node scripts/validate-generated-seo.mjs",
     "build:model-pages": "node scripts/build-model-pages.mjs",
     "validate:generated-i18n": "node scripts/validate-generated-i18n.mjs",
     "validate:generated-seo": "node scripts/validate-generated-seo.mjs",
@@ -15,7 +15,7 @@
     "test:i18n": "node --test scripts/i18n-build.test.mjs",
     "test:build-fetch": "node --test scripts/build-model-pages-retry.test.mjs",
     "test:billing": "node --test scripts/billing-rest.test.mjs",
-    "test:escuelas": "node --test scripts/escuelas.test.mjs"
+    "test:escuelas": "node --test scripts/escuelas.test.mjs",
+    "build:atlas-data": "node scripts/build-atlas-data.mjs"
   }
 }
-

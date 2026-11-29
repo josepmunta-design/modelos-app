@@ -655,11 +655,10 @@ window.AUTHOR_PHOTO_INDEX = null;
 console.log('✅ script fotos cargado', location.href);
 
 async function loadAuthorPhotoIndex(){
-  const version = encodeURIComponent(__ASSET_VER || ASSET_FALLBACK_VER || Date.now());
   const photoIndexUrls = Array.from(new Set([
-    ...dataUrlCandidates('Core/fotos/foto.json').map(url => appendUrlParam(url, 'v', version)),
-    ...dataUrlCandidates('Core/fotos.json').map(url => appendUrlParam(url, 'v', version)),
-    ...dataUrlCandidates('Core/foto.json').map(url => appendUrlParam(url, 'v', version))
+    ...dataUrlCandidates('Core/fotos/foto.json'),
+    ...dataUrlCandidates('Core/fotos.json'),
+    ...dataUrlCandidates('Core/foto.json')
   ]));
 
   let lastErr = null;
@@ -753,9 +752,7 @@ function normalizeVidaImageMap(source){
 }
 
 async function loadVidaImageIndex(){
-  const version = encodeURIComponent(__ASSET_VER || ASSET_FALLBACK_VER || Date.now());
-  const urls = dataUrlCandidates('Core/imagenes/vida/index.json')
-    .map(url => appendUrlParam(url, 'v', version));
+  const urls = dataUrlCandidates('Core/imagenes/vida/index.json');
 
   let lastErr = null;
   for (const url of urls){
@@ -1297,12 +1294,6 @@ function ensureVidaImageIndexPromise(){
   }
 
   return VIDA_IMAGE_PROMISE;
-}
-
-function appendUrlParam(url, key, value){
-  if (!url) return url;
-  const sep = url.includes('?') ? '&' : '?';
-  return `${url}${sep}${encodeURIComponent(key)}=${encodeURIComponent(value)}`;
 }
 
 function replaceAuthorPhotoWithPlaceholder(imgEl){
@@ -1907,7 +1898,7 @@ function buildIsomorphismIndexFromLookup(raw){
 async function fetchJson(url, options = {}){
   let finalUrl = String(url || '').trim();
 
-  if (finalUrl && options && options.bust){
+  if (finalUrl && options && options.bust && !USE_PRIVATE_PROXY){
     const bustValue = String(window.__ASSET_VER || Date.now()).trim();
 
     try{
@@ -4244,7 +4235,7 @@ try{
 async function fetchJson(url, options = {}){
   let finalUrl = String(url || '').trim();
 
-  if (finalUrl && options && options.bust){
+  if (finalUrl && options && options.bust && !USE_PRIVATE_PROXY){
     const bustValue = String(window.__ASSET_VER || Date.now()).trim();
 
     try{
@@ -7025,7 +7016,7 @@ async function loadTagsIndex(){
   const path = 'Core/Tags/tags.json';
   const rawUrl = `https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/main/data/${path}`;
   const cdnUrl = `${cdnBase()}/data/${path}`;
-  const urls = [...new Set([rawUrl, cdnUrl, ...dataUrlCandidates(path)])];
+  const urls = USE_PRIVATE_PROXY ? dataUrlCandidates(path) : [...new Set([rawUrl, cdnUrl, ...dataUrlCandidates(path)])];
 
   TAGS_LOAD_PROMISE = (async () => {
     let lastError = null;
@@ -7278,6 +7269,14 @@ async function ensureModelsHydratedForGrouping(){
 
   ENSURE_GROUPING_MODELS_PROMISE = (async () => {
     await ensureAllSchoolsLoadedForGrouping();
+
+    const profilesUrl = window.TMPS_ATLAS_STATIC_DATA?.profiles;
+    if (profilesUrl) {
+      const profiles = await fetchJson(profilesUrl);
+      MODELS = MODELS.map(model => ({ ...model, ...(profiles[model.file] || {}) }));
+      window.MODELS_ALL = MODELS.filter(isModelVisibleInApp);
+      return;
+    }
 
     const jobs = MODELS.map(async (m, idx) => {
       const full = await ensureModelFull(m).catch(() => m);
@@ -8043,25 +8042,7 @@ function renderModelsList(){
   // 1) Render lista
   modelsListEl.innerHTML = buildModelSectionsMarkup(list);
 
-  // ✅ Prefetch adaptativo: evita competir con la UI en smartphone
-  scheduleIdleTask(() => {
-    try{
-      const saveData = !!(navigator.connection && navigator.connection.saveData);
-      if (saveData) return;
-
-      const isEpistemologiaList = isEpistemologiaListMode();
-
-      if (isEpistemologiaList) return;
-
-      const isMobile = window.matchMedia && window.matchMedia('(max-width: 980px)').matches;
-      const prefetchCount = isMobile ? 2 : 6;
-      const pre = list.slice(0, prefetchCount);
-
-      for (const mm of pre){
-        ensureModelFull(mm).catch(()=>{});
-      }
-    }catch(e){}
-  }, 1500);
+  // Las fichas completas se cargan al abrirlas, sin precarga de la lista.
 
   // 2) Delegación de eventos (se engancha una sola vez)
   if(!modelsListEl.__boundClick || !modelsListEl.__clickHealthy){
@@ -8139,25 +8120,7 @@ function renderModelsList(){
     console.warn('Model card avatar hydration failed', e);
   }
 
-  // âœ… Prefetch adaptativo: evita competir con la UI en smartphone
-  scheduleIdleTask(() => {
-    try{
-      const saveData = !!(navigator.connection && navigator.connection.saveData);
-      if (saveData) return;
-
-      const isEpistemologiaList = isEpistemologiaListMode();
-
-      if (isEpistemologiaList) return;
-
-      const isMobile = window.matchMedia && window.matchMedia('(max-width: 980px)').matches;
-      const prefetchCount = isMobile ? 2 : 6;
-      const pre = list.slice(0, prefetchCount);
-
-      for (const mm of pre){
-        ensureModelFull(mm).catch(()=>{});
-      }
-    }catch(e){}
-  }, 1500);
+  // Las fichas completas se cargan al abrirlas, sin precarga de la lista.
 }
 
 
@@ -11808,8 +11771,14 @@ async function loadInfluenceGraphJustifications(model){
   const cache = loadInfluenceGraphJustifications.cache;
   if (cache.has(cacheKey)) return cache.get(cacheKey);
 
+  const paths = folders.map(folder => `Core/Influencias/${folder}/justificacion.json`);
+  const manifest = window.TMPS_ATLAS_STATIC_DATA;
+  const urls = manifest?.open && manifest.files
+    ? paths.flatMap(path => manifest.files[path] ? [manifest.files[path]] : [])
+    : paths.flatMap(path => dataUrlCandidates(path, { raw:true }));
+
   const promise = fetchFirstJson(
-    folders.flatMap((folder) => dataUrlCandidates(`Core/Influencias/${folder}/justificacion.json`, { raw:true })),
+    urls,
     { bust:false, quiet:true, timeoutMs:4200 }
   ).then((data) => data && typeof data === 'object' ? data : {}).catch(() => ({}));
 
@@ -15402,11 +15371,12 @@ async function openModel(id, options = {}){
 
     const baseModel = m;
 
-    // 1) Cargar primero la version publica generada.
+    // En modo privado se carga primero la versión pública. En abierto se
+    // solicita directamente la ficha completa, sin descargar ambas versiones.
     let publicModel = baseModel;
 
     try {
-      publicModel = await ensureModelPublic(baseModel);
+      if (!PUBLIC_LIBRARY_ACCESS) publicModel = await ensureModelPublic(baseModel);
     } catch (e) {
       console.warn('No se pudo cargar la ficha publica:', id, e);
       publicModel = baseModel;

@@ -24,6 +24,10 @@ const server = http.createServer(async (req, res) => {
     const legacy = aliases[url.pathname.replace(/\/?(?:index\.html)?$/, '/')];
     if (legacy) { url.searchParams.set('view', legacy); res.writeHead(302, { Location: `/modelos/${url.search}` }); res.end(); return; }
     let file;
+    if (url.pathname === '/atlas/generated-data/manifest.js') {
+      try { await fs.access(path.join(publicRoot, 'atlas/generated-data/manifest.js')); }
+      catch { res.writeHead(200, { 'Content-Type': mime['.js'] }); res.end('window.TMPS_ATLAS_STATIC_DATA = null;'); return; }
+    }
     if (url.pathname === '/api/data') file = inside(dataRoot, (url.searchParams.get('path') || '').replace(/^\/?data\//, ''));
     else if (/^\/(modelos|en\/models)(\/.*)?$/.test(url.pathname)) {
       const requested = inside(publicRoot, decodeURIComponent(url.pathname));

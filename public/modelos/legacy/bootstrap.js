@@ -265,9 +265,9 @@ const GH_REPO  = "tmps-data";
 
 const API_BASE = LOCAL_API_BASE;
 const USE_PRIVATE_PROXY = true;
-// Modo temporal de biblioteca abierta. Mantiene preparado el flujo de
-// autenticacion y Stripe para poder reactivarlo cambiando este valor a false.
-const PUBLIC_LIBRARY_ACCESS = true;
+// El build define el modo abierto/privado sin publicar datos protegidos.
+// Sin build (preview local), se conserva el modo abierto de la biblioteca.
+const PUBLIC_LIBRARY_ACCESS = window.TMPS_ATLAS_STATIC_DATA?.open ?? true;
 window.PUBLIC_LIBRARY_ACCESS = PUBLIC_LIBRARY_ACCESS;
 document.documentElement.classList.toggle('public-library-access', PUBLIC_LIBRARY_ACCESS);
 const SUPABASE_URL = "https://yritadgaurvplltgubii.supabase.co";
@@ -301,6 +301,8 @@ window.getSupabaseAccessToken = getSupabaseAccessToken;
 
 function proxyDataUrl(path){
   const clean = String(path || '').replace(/^\/+/, '').replace(/^data\//, '');
+  const staticUrl = window.TMPS_ATLAS_STATIC_DATA?.files?.[clean];
+  if (staticUrl) return staticUrl;
   return `${API_BASE}/api/data?path=${encodeURIComponent(clean)}`;
 }
 
@@ -330,10 +332,15 @@ async function privateProxyFetch(url, options = {}){
 
   const fetchOptions = { ...options };
   const headers = new Headers(options?.headers || {});
-  const token = await getSupabaseAccessToken();
-
-  if (token){
-    headers.set('Authorization', `Bearer ${token}`);
+  let anonymousResponse;
+  if (PUBLIC_LIBRARY_ACCESS && !headers.has('Authorization')){
+    anonymousResponse = await fetch(finalUrl, fetchOptions);
+    if (anonymousResponse.status !== 401) return anonymousResponse;
+  }
+  if (!headers.has('Authorization')){
+    const token = await getSupabaseAccessToken();
+    if (token) headers.set('Authorization', `Bearer ${token}`);
+    else if (anonymousResponse) return anonymousResponse;
   }
 
   fetchOptions.headers = headers;
@@ -355,7 +362,7 @@ async function privateProxyFetch(url, options = {}){
 
 let __ASSET_VER = ""; // SHA completo para refs estables en jsDelivr
 window.__ASSET_VER = ""; // ✅ también global, por consistencia
-const ASSET_FALLBACK_VER = String(Date.now());
+const ASSET_FALLBACK_VER = 'atlas-v1';
 
 let ASSET_VERSION_PROMISE = Promise.resolve();
 let D3_READY_PROMISE = null;
@@ -372,7 +379,7 @@ const ENABLE_ISOMORPHISMS = false;
 
 async function loadAssetVersion(){
   // Evita depender de la API de GitHub en navegador: se rate-limita con facilidad.
-  // Los JSON ya usan cache-buster propio y cdnBase() cae a @main.
+  // Los archivos estáticos llevan el hash del contenido; el proxy usa su TTL.
   __ASSET_VER = "";
   window.__ASSET_VER = "";
 }
@@ -433,6 +440,8 @@ const PRIVATE_IMAGE_BLOB_URLS = new Map();
 function privateDataPathFromUrl(url){
   const raw = String(url || '').trim();
   if (!raw) return '';
+  const staticPath = Object.entries(window.TMPS_ATLAS_STATIC_DATA?.files || {}).find(([, value]) => value === raw)?.[0];
+  if (staticPath) return staticPath;
 
   if (isProxyUrl(raw)){
     try{
@@ -458,25 +467,23 @@ async function loadPrivateImageBlobUrl(url){
   if (!isProxyUrl(finalUrl)) return finalUrl;
   if (PRIVATE_IMAGE_BLOB_URLS.has(finalUrl)) return PRIVATE_IMAGE_BLOB_URLS.get(finalUrl);
 
-  const response = await privateProxyFetch(finalUrl, {
-    headers: {
-      Accept: 'image/*,*/*'
-    }
+  const pending = (async () => {
+    const response = await privateProxyFetch(finalUrl, { headers: { Accept: 'image/*,*/*' } });
+    if (!response.ok) throw new Error(`HTTP ${response.status} ${finalUrl}`);
+    return URL.createObjectURL(await response.blob());
+  })().catch(error => {
+    PRIVATE_IMAGE_BLOB_URLS.delete(finalUrl);
+    throw error;
   });
-
-  if (!response.ok){
-    throw new Error("HTTP " + response.status + " " + finalUrl);
-  }
-
-  const blobUrl = URL.createObjectURL(await response.blob());
-  PRIVATE_IMAGE_BLOB_URLS.set(finalUrl, blobUrl);
-  return blobUrl;
+  PRIVATE_IMAGE_BLOB_URLS.set(finalUrl, pending);
+  return pending;
 }
 
 function setImgSrcWithPrivateProxy(imgEl, src){
   if (!imgEl || !src) return;
 
   if (!isProxyUrl(src)){
+    delete imgEl.dataset.privateProxySrc;
     imgEl.src = src;
     return;
   }
