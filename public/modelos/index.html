@@ -64,6 +64,8 @@
 
   <link rel="stylesheet" href="/modelos/legacy/library.css">
 <link rel="stylesheet" href="/atlas/atlas.css">
+  <link rel="stylesheet" href="/atlas/compare.css">
+  <script type="module" src="/atlas/compare.js"></script>
 <link rel="stylesheet" href="/atlas/profile.css">
 <noscript><style>
   body { overflow: auto !important; }
@@ -175,6 +177,7 @@
   <div id="atlasProfileActions" class="atlas-profile-actions" hidden>
     <button id="atlasViewMap" type="button">Ver en mapa</button>
     <button id="atlasViewGenealogy" type="button">Ver en genealogía</button>
+    <button id="atlasCompareProfile" type="button" aria-haspopup="dialog" hidden>Comparar</button>
     <button id="atlasCloseProfile" type="button">Cerrar ficha</button>
   </div>
   <div class="app">
@@ -225,6 +228,7 @@
         <div class="row modelListHeader" style="justify-content:space-between">
           <div id="leftListTitle" style="font-weight:900; font-size:13px; color:#fff" data-i18n="library.models">Modelos</div>
           <div class="modelListHeaderActions">
+            <button id="atlasCompareLibrary" class="subtitle" type="button" aria-haspopup="dialog" hidden>Comparar</button>
             <button id="leftListHint" class="subtitle" type="button" style="margin:0; font-size:12px" data-i18n="library.openTimeline">abrir timeline</button>
             <button class="modelSearchOpen" id="modelSearchOpen" type="button" aria-label="Buscar modelos" data-i18n-aria-label="library.search" aria-expanded="false">
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
