@@ -1,4 +1,5 @@
-const ID = /^[a-z0-9][a-z0-9_-]{0,180}$/;
+﻿const ID = /^[a-z0-9][a-z0-9_-]{0,180}$/;
+const SEARCH_LIMIT = 8;
 
 export function comparisonPair(search) {
   const values = new URLSearchParams(search).get('compare')?.split(',') ?? [];
@@ -15,29 +16,41 @@ export function searchable(value) {
   return String(value ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 }
 
+async function loadProfileCover(win, image, model) {
+  await win.ensureVidaImageIndexPromise?.();
+  let url = win.getValidatedModelHeaderLifeImageUrl?.(model);
+  if (!url && image.isConnected) {
+    await win.ensureAuthorPhotoIndexPromise?.();
+    url = await win.ensureModelHeaderLifeImage?.(model);
+  }
+  if (url && image.isConnected) win.setImgSrcWithPrivateProxy?.(image, url);
+}
+
 export function initComparison(doc, win) {
   const buttons = [doc.getElementById('atlasCompareLibrary'), doc.getElementById('atlasCompareProfile')].filter(Boolean);
   if (!buttons.length || typeof win.HTMLDialogElement?.prototype.showModal !== 'function') return;
   const english = doc.documentElement.lang === 'en';
   const base = english ? '/en/models/' : '/modelos/';
   const copy = english ? {
-    open: 'Compare', title: 'Compare two models', help: 'Read the public Atlas entries side by side.',
-    pick: 'Choose a model', filter: 'Filter by model or author', first: 'First model', second: 'Second model',
-    close: 'Close', share: 'Copy link', copied: 'Link copied.', link: 'Comparison link',
-    select: 'Choose two different models.', loading: 'Loading models…',
-    missing: 'One model in this link is no longer available. Choose another.',
+    open: 'Compare', title: 'Compare models', atlas: 'Atlas of psychotherapy',
+    help: 'Explore how two approaches understand therapeutic change.',
+    pick: 'Choose a model', change: 'Change', cancel: 'Cancel',
+    filter: 'Search by model, author or school', first: 'First model', second: 'Second model',
+    none: 'No matches. Try a different name or school.', more: 'Showing the first 8 matches. Type to narrow your search.',
+    close: 'Close comparison', share: 'Copy link', copied: 'Link copied.', link: 'Comparison link',
+    loading: 'Loading models…', missing: 'One model in this link is no longer available. Choose another.',
     failed: 'Could not load the models.', retry: 'Try again', empty: 'Not listed on the public profile.',
-    author: 'Authors', school: 'School and year', theory: 'Theory of change', ideas: 'Core ideas',
-    influences: 'Influences', profile: 'Open profile'
+    theory: 'Theory of change', ideas: 'Core ideas', influences: 'Influences', profile: 'Open profile'
   } : {
-    open: 'Comparar', title: 'Comparar dos modelos', help: 'Consulta en paralelo lo que dicen las fichas públicas del Atlas.',
-    pick: 'Elige un modelo', filter: 'Filtrar por modelo o autor', first: 'Primer modelo', second: 'Segundo modelo',
-    close: 'Cerrar', share: 'Copiar enlace', copied: 'Enlace copiado.', link: 'Enlace de la comparación',
-    select: 'Elige dos modelos distintos.', loading: 'Cargando modelos…',
-    missing: 'Uno de los modelos del enlace ya no está disponible. Elige otro.',
+    open: 'Comparar', title: 'Comparar modelos', atlas: 'Atlas de la psicoterapia',
+    help: 'Explora cómo entienden el cambio terapéutico dos enfoques.',
+    pick: 'Elegir modelo', change: 'Cambiar', cancel: 'Cancelar',
+    filter: 'Buscar por modelo, autor o escuela', first: 'Primer modelo', second: 'Segundo modelo',
+    none: 'No hay coincidencias. Prueba otro nombre o escuela.', more: 'Primeras 8 coincidencias. Escribe para acotar la búsqueda.',
+    close: 'Cerrar comparación', share: 'Copiar enlace', copied: 'Enlace copiado.', link: 'Enlace de la comparación',
+    loading: 'Cargando modelos…', missing: 'Uno de los modelos del enlace ya no está disponible. Elige otro.',
     failed: 'No se pudieron cargar los modelos.', retry: 'Reintentar', empty: 'No consta en la ficha pública.',
-    author: 'Autores', school: 'Escuela y año', theory: 'Teoría del cambio', ideas: 'Ideas fundamentales',
-    influences: 'Influencias', profile: 'Abrir ficha'
+    theory: 'Teoría del cambio', ideas: 'Ideas fundamentales', influences: 'Influencias', profile: 'Abrir ficha'
   };
   const make = (tag, text, cls) => {
     const node = doc.createElement(tag);
@@ -45,49 +58,64 @@ export function initComparison(doc, win) {
     if (cls) node.className = cls;
     return node;
   };
-  const button = (text) => {
-    const node = make('button', text, 'atlas-compare-button');
+  const button = (text, modifier = '') => {
+    const node = make('button', text, `atlas-compare-button ${modifier}`.trim());
     node.type = 'button';
     return node;
   };
+
   const dialog = make('dialog', '', 'atlas-compare');
   dialog.setAttribute('aria-labelledby', 'atlasCompareTitle');
+  dialog.setAttribute('aria-describedby', 'atlasCompareHelp');
   const title = make('h2', copy.title);
   title.id = 'atlasCompareTitle';
-  const close = button(copy.close);
-  const header = make('header', '', 'atlas-compare-header');
-  header.append(title, close);
   const help = make('p', copy.help, 'atlas-compare-help');
-  const inputs = make('div', '', 'atlas-compare-inputs');
+  help.id = 'atlasCompareHelp';
+  const heading = make('div');
+  heading.append(make('p', copy.atlas, 'atlas-compare-kicker'), title, help);
+  const close = button('×', 'atlas-compare-close');
+  close.setAttribute('aria-label', copy.close);
+  const header = make('div', '', 'atlas-compare-header');
+  header.append(heading, close);
+
+  const body = make('div', '', 'atlas-compare-body');
+  const cards = make('div', '', 'atlas-compare-columns atlas-compare-cards');
+  const picker = make('section', '', 'atlas-compare-picker');
+  picker.id = 'atlasComparePicker';
+  picker.hidden = true;
+  const pickerHeading = make('div', '', 'atlas-compare-picker-heading');
+  const pickerTitle = make('h3');
+  pickerTitle.id = 'atlasComparePickerTitle';
+  picker.setAttribute('aria-labelledby', pickerTitle.id);
+  const cancel = button(copy.cancel);
+  pickerHeading.append(pickerTitle, cancel);
+  const filter = make('input');
+  filter.type = 'search';
+  filter.autocomplete = 'off';
+  filter.placeholder = copy.filter;
+  filter.setAttribute('aria-label', copy.filter);
+  const options = make('ul', '', 'atlas-compare-options');
+  const searchStatus = make('p', '', 'atlas-compare-status');
+  searchStatus.setAttribute('role', 'status');
+  picker.append(pickerHeading, filter, options, searchStatus);
   const result = make('div', '', 'atlas-compare-result');
   const status = make('p', '', 'atlas-compare-status');
   status.setAttribute('role', 'status');
-  const actions = make('div', '', 'atlas-compare-actions');
-  const share = button(copy.share);
   const retry = button(copy.retry);
+  retry.hidden = true;
+  body.append(cards, picker, status, retry, result);
+
+  const footer = make('footer', '', 'atlas-compare-footer');
+  const share = button(copy.share, 'atlas-compare-share');
+  share.disabled = true;
+  const shareStatus = make('p', '', 'atlas-compare-status');
+  shareStatus.setAttribute('role', 'status');
   const shareUrl = make('input');
   shareUrl.readOnly = true;
   shareUrl.hidden = true;
   shareUrl.setAttribute('aria-label', copy.link);
-  retry.hidden = true;
-  share.disabled = true;
-  actions.append(share, retry, shareUrl);
-  const fields = [copy.first, copy.second].map((label, index) => {
-    const field = make('div', '', 'atlas-compare-field');
-    const select = make('select');
-    select.id = 'atlasCompareModel' + index;
-    const caption = make('label', label);
-    caption.htmlFor = select.id;
-    const filter = make('input');
-    filter.type = 'search';
-    filter.autocomplete = 'off';
-    filter.placeholder = copy.filter;
-    filter.setAttribute('aria-label', label + ': ' + copy.filter);
-    field.append(caption, filter, select);
-    inputs.append(field);
-    return { select, filter };
-  });
-  dialog.append(header, help, inputs, status, result, actions);
+  footer.append(share, shareStatus, shareUrl);
+  dialog.append(header, body, footer);
   doc.body.append(dialog);
 
   let catalog;
@@ -96,12 +124,12 @@ export function initComparison(doc, win) {
   let lastTrigger;
   let openRun = 0;
   let requested = [];
-  let unavailable = false;
-  const chosen = (id) => catalog?.get(id);
-  const setStatus = (message) => { status.textContent = message; };
-  const setControls = (disabled) => {
-    fields.forEach(({ select, filter }) => { select.disabled = filter.disabled = disabled; });
-  };
+  let activeSlot = null;
+  let slots = [];
+  const slotNames = [copy.first, copy.second];
+  const chosen = id => catalog?.get(id);
+  const metadata = model => [model.school, model.year].filter(Boolean).join(' · ');
+
   function load() {
     catalogRequest ??= win.fetch(base + 'compare-catalog.json', { credentials: 'same-origin' })
       .then(async response => {
@@ -113,120 +141,196 @@ export function initComparison(doc, win) {
       }).catch(error => { catalogRequest = undefined; throw error; });
     return catalogRequest;
   }
-  function options(index) {
-    const { select, filter } = fields[index];
-    const query = searchable(filter.value).trim().split(/\s+/).filter(Boolean);
-    const option = (id, label) => {
-      const row = make('option', label);
-      row.value = id;
-      return row;
-    };
-    select.replaceChildren(option('', copy.pick));
-    for (const [id, model] of catalog ?? []) {
-      if (id === selected[1 - index]) continue;
-      const haystack = searchable([model.title, model.authors, model.school, id].join(' '));
-      if (id !== selected[index] && !query.every(word => haystack.includes(word))) continue;
-      select.append(option(id, model.title + (model.authors ? ' · ' + model.authors : '')));
+
+  function renderCard(index) {
+    const model = chosen(selected[index]);
+    const card = make('article', '', 'atlas-compare-card');
+    const cover = make('div', '', 'atlas-compare-cover');
+    const info = make('div', '', 'atlas-compare-card-info');
+    const name = slotNames[index];
+    const edit = button(model ? copy.change : copy.pick);
+    edit.disabled = !catalog;
+    edit.setAttribute('aria-label', `${edit.textContent} · ${name}`);
+    edit.setAttribute('aria-controls', picker.id);
+    edit.setAttribute('aria-expanded', 'false');
+    edit.addEventListener('click', () => activeSlot === index ? closePicker() : openPicker(index));
+    info.append(make('p', name, 'atlas-compare-kicker'));
+    if (model) {
+      const image = make('img');
+      image.alt = '';
+      image.decoding = 'async';
+      image.addEventListener('load', () => image.classList.add('is-loaded'), { once: true });
+      cover.append(image);
+      void loadProfileCover(win, image, { id: model.id, autores: model.authors }).catch(() => {});
+      info.append(make('h3', model.title));
+      if (model.authors) info.append(make('p', model.authors, 'atlas-compare-authors'));
+      if (metadata(model)) info.append(make('p', metadata(model), 'atlas-compare-meta'));
     }
-    select.value = selected[index];
-  }
-  function update() {
-    const a = chosen(selected[0]);
-    const b = chosen(selected[1]);
-    result.replaceChildren();
-    share.disabled = !(a && b);
-    shareUrl.hidden = true;
-    if (!a || !b) {
-      setStatus(unavailable ? copy.missing : copy.select);
-      return;
-    }
-    setStatus('');
-    const pair = [a, b];
-    const heading = make('div', '', 'atlas-compare-columns atlas-compare-models');
-    for (const model of pair) {
-      const info = make('div');
-      const link = make('a', copy.profile + ': ' + model.title);
+    const actions = make('div', '', 'atlas-compare-card-actions');
+    actions.append(edit);
+    if (model) {
+      const link = make('a', copy.profile + ' ↗');
       link.href = base + encodeURIComponent(model.id);
-      info.append(make('h3', model.title), link);
-      heading.append(info);
+      link.setAttribute('aria-label', copy.profile + ' · ' + model.title);
+      actions.append(link);
     }
-    result.append(heading);
+    card.append(cover, info, actions);
+    if (slots[index]) slots[index].card.replaceWith(card);
+    else cards.append(card);
+    slots[index] = { card, edit };
+  }
+
+  function updateResult() {
+    const pair = selected.map(chosen);
+    const ready = pair.every(Boolean);
+    share.disabled = !ready;
+    shareStatus.textContent = '';
+    shareUrl.hidden = true;
+    result.replaceChildren();
+    if (!ready) return;
     const rows = [
-      [copy.author, m => m.authors],
-      [copy.school, m => [m.school, m.year].filter(Boolean).join(' · ')],
-      [copy.theory, m => m.theory],
-      [copy.ideas, m => m.ideas],
-      [copy.influences, m => m.influences]
+      [copy.theory, 'theory'], [copy.ideas, 'ideas'], [copy.influences, 'influences']
     ];
-    rows.forEach(([label, value]) => {
+    for (const [label, key] of rows) {
       const section = make('section', '', 'atlas-compare-row');
       const content = make('div', '', 'atlas-compare-columns');
       for (const model of pair) {
         const cell = make('div', '', 'atlas-compare-cell');
-        cell.append(make('h5', model.title, 'atlas-compare-mobile-name'));
-        const data = value(model);
+        cell.append(make('h4', model.title, 'atlas-compare-cell-name'));
+        const data = model[key];
         if (Array.isArray(data) && data.length) {
           const list = make('ul');
           data.forEach(item => list.append(make('li', item)));
           cell.append(list);
-        } else cell.append(make('p', typeof data === 'string' && data ? data : copy.empty));
+        } else {
+          const text = typeof data === 'string' && data;
+          cell.append(make('p', text || copy.empty, text ? '' : 'atlas-compare-empty'));
+        }
         content.append(cell);
       }
-      section.append(make('h4', label), content);
+      section.append(make('h3', label), content);
       result.append(section);
-    });
+    }
   }
+
+  function renderOptions() {
+    const index = activeSlot;
+    const query = searchable(filter.value).trim().split(/\s+/).filter(Boolean);
+    const matches = [...catalog.values()].filter(model => {
+      if (selected[1 - index] === model.id) return false;
+      const haystack = searchable([model.title, model.authors, model.school, model.id].join(' '));
+      return query.every(word => haystack.includes(word));
+    });
+    options.replaceChildren();
+    for (const model of matches.slice(0, SEARCH_LIMIT)) {
+      const item = make('li');
+      const choice = button('', 'atlas-compare-option');
+      choice.setAttribute('aria-pressed', String(selected[index] === model.id));
+      choice.append(make('strong', model.title), make('span', [model.authors, metadata(model)].filter(Boolean).join(' · ')));
+      choice.addEventListener('click', () => {
+        selected[index] = model.id;
+        status.textContent = '';
+        closePicker(false);
+        renderCard(index);
+        updateResult();
+        slots[index].edit.focus();
+      });
+      item.append(choice);
+      options.append(item);
+    }
+    searchStatus.textContent = matches.length > SEARCH_LIMIT ? copy.more : matches.length ? '' : copy.none;
+  }
+
+  function openPicker(index) {
+    if (activeSlot !== null) closePicker(false);
+    activeSlot = index;
+    slots[index].edit.setAttribute('aria-expanded', 'true');
+    pickerTitle.textContent = slotNames[index];
+    filter.value = '';
+    picker.hidden = false;
+    renderOptions();
+    filter.focus();
+  }
+
+  function closePicker(restoreFocus = true) {
+    if (activeSlot === null) return;
+    const { edit } = slots[activeSlot];
+    edit.setAttribute('aria-expanded', 'false');
+    activeSlot = null;
+    picker.hidden = true;
+    if (restoreFocus) edit.focus();
+  }
+
   async function fill() {
     const run = ++openRun;
-    setControls(true);
+    closePicker(false);
     retry.hidden = true;
-    share.disabled = true;
-    shareUrl.hidden = true;
-    result.replaceChildren();
-    selected = ['', ''];
-    fields.forEach(({ filter }, i) => { filter.value = ''; options(i); });
-    setStatus(copy.loading);
+    if (!catalog) status.textContent = copy.loading;
     try {
-      catalog = await load();
+      catalog ??= await load();
       if (run !== openRun || !dialog.open) return;
-      unavailable = requested.length === 2 && requested.some(id => !chosen(id));
       selected = [0, 1].map(i => chosen(requested[i]) ? requested[i] : '');
-      options(0); options(1);
-      setControls(false);
-      update();
+      status.textContent = requested.length === 2 && requested.some(id => !chosen(id)) ? copy.missing : '';
+      renderCard(0);
+      renderCard(1);
+      updateResult();
     } catch {
       if (run !== openRun || !dialog.open) return;
-      setStatus(copy.failed);
+      status.textContent = copy.failed;
       retry.hidden = false;
     }
   }
+
   function open(pair, trigger) {
     requested = pair;
     lastTrigger = trigger;
     if (!dialog.open) dialog.showModal();
-    fill();
+    body.scrollTop = 0;
+    void fill();
   }
-  for (const [index, { select, filter }] of fields.entries()) {
-    filter.addEventListener('input', () => options(index));
-    select.addEventListener('change', () => {
-      selected[index] = chosen(select.value) && select.value !== selected[1 - index] ? select.value : '';
-      unavailable = false;
-      options(1 - index);
-      update();
-    });
-  }
+
+  renderCard(0);
+  renderCard(1);
+  filter.addEventListener('input', renderOptions);
+  filter.addEventListener('keydown', event => {
+    if (event.key === 'ArrowDown' && options.firstElementChild) {
+      event.preventDefault();
+      options.firstElementChild.firstElementChild.focus();
+    } else if (event.key === 'Enter' && options.children.length === 1) {
+      options.firstElementChild.firstElementChild.click();
+    }
+  });
+  options.addEventListener('keydown', event => {
+    if (!['ArrowDown', 'ArrowUp'].includes(event.key)) return;
+    const item = event.target.closest('li');
+    const next = event.key === 'ArrowDown' ? item?.nextElementSibling : item?.previousElementSibling;
+    event.preventDefault();
+    (next?.firstElementChild || filter).focus();
+  });
+  cancel.addEventListener('click', () => closePicker());
   close.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    event.stopPropagation();
+    if (!picker.hidden) {
+      event.preventDefault();
+      closePicker();
+    }
+  });
   dialog.addEventListener('close', () => {
     openRun++;
     if (lastTrigger?.isConnected && !lastTrigger.hidden) lastTrigger.focus();
   });
   retry.addEventListener('click', fill);
   share.addEventListener('click', async () => {
-    const url = comparisonLink(win.location.origin, base, [...selected]);
+    const run = openRun;
+    const url = comparisonLink(win.location.origin, base, selected);
+    const isCurrent = () => dialog.open && run === openRun && url === comparisonLink(win.location.origin, base, selected);
     try {
       await win.navigator.clipboard.writeText(url);
-      setStatus(copy.copied);
+      if (isCurrent()) shareStatus.textContent = copy.copied;
     } catch {
+      if (!isCurrent()) return;
       shareUrl.value = url;
       shareUrl.hidden = false;
       shareUrl.focus();
@@ -238,8 +342,11 @@ export function initComparison(doc, win) {
     trigger.hidden = false;
     trigger.addEventListener('click', () => {
       const path = win.location.pathname;
-      const id = path.startsWith(base) ? path.slice(base.length).replace(/\/$/, '') : '';
-      open(ID.test(id) ? [id] : [], trigger);
+      const pathId = path.startsWith(base) ? path.slice(base.length).replace(/\/$/, '') : '';
+      const currentId = win.TMPS_ATLAS?.getState().modelId || win.__CURRENT_MODEL_ID;
+      const id = (trigger.id === 'atlasCompareProfile' && currentId) || pathId;
+      const previous = selected.filter(Boolean);
+      open(ID.test(id) && !previous.includes(id) ? [id] : previous, trigger);
     });
   });
   const shared = comparisonPair(win.location.search);

@@ -539,7 +539,7 @@ function shouldOpen() {
   const params = new URLSearchParams(location.search);
   if (['1', 'true', 'yes'].includes(String(params.get('embed') || '').toLowerCase())) return false;
   if (!/^\/(modelos|en\/models)\/?$/.test(location.pathname)) return false;
-  return !params.has('view') && !params.get('open');
+  return !params.has('view') && !params.get('open') && !params.has('compare');
 }
 
 function element(tag, className, text) {
