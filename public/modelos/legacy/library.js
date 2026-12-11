@@ -5599,6 +5599,22 @@ function infoFadeIn(){
   }));
 }
 
+// The build already includes the public fiche. Do not remove it while
+// mounting the library or replace it with an index stub after a failed fetch.
+function hasGeneratedModelFallback(id){
+  const key = String(id ?? '').trim();
+  return !!key && document.getElementById('seoArticle')?.dataset.generatedModel === key;
+}
+
+function hasInteractiveFicheDetails(model){
+  if (!model) return false;
+  const hasText = [model.descripcion, model.definicionBreve].some(text => typeof text === 'string' && text.trim());
+  return !!hasText && (model.__fullLoaded === true || [
+    model.ideasPrincipales, model.procedimientos, model.micros, model.supuestosPrincipales,
+    model.implicacionesClinicas
+  ].some(list => Array.isArray(list) && list.length > 0) || !!model.teoriaCambio?.resumen);
+}
+
 function beginModelInfoPending(id){
   const key = String(id ?? '').trim();
   const hasOpenProfile = document.body.classList.contains('model-info-open') && !!String(currentModelId ?? '').trim();
@@ -5606,7 +5622,7 @@ function beginModelInfoPending(id){
   modelInfoEl?.setAttribute('aria-busy', 'true');
   // Keep the source view visible on the first opening. When changing between
   // open fiches, the current fiche stays in place until its replacement exists.
-  if (!hasOpenProfile) document.body.classList.add('model-info-pending');
+  if (!hasOpenProfile && !hasGeneratedModelFallback(id)) document.body.classList.add('model-info-pending');
 }
 
 function endModelInfoPending(id){
@@ -15364,7 +15380,7 @@ async function openModel(id, options = {}){
 
       if(!m){
         console.warn("Modelo no encontrado:", id);
-        renderModelInfo(null);
+        if (!hasGeneratedModelFallback(id)) renderModelInfo(null);
         return;
       }
     }
@@ -15392,8 +15408,10 @@ async function openModel(id, options = {}){
     if (PUBLIC_LIBRARY_ACCESS){
       const fullModel = await ensureModelFull(publicModel);
       if (String(currentModelId) !== String(id)) return;
-      renderModelInfo(fullModel);
-      setModelSeo(fullModel);
+      if (!hasGeneratedModelFallback(id) || hasInteractiveFicheDetails(fullModel)){
+        renderModelInfo(fullModel);
+        setModelSeo(fullModel);
+      }
       endModelInfoPending(id);
       if (window.__SMH) window.__SMH.rescan();
       infoFadeIn();
@@ -15401,8 +15419,10 @@ async function openModel(id, options = {}){
     }
 
     // 2) Pintar la version publica.
-    renderModelInfo(publicModel);
-    setModelSeo(publicModel);
+    if (!hasGeneratedModelFallback(id) || hasInteractiveFicheDetails(publicModel)){
+      renderModelInfo(publicModel);
+      setModelSeo(publicModel);
+    }
     endModelInfoPending(id);
     infoFadeIn();
 
@@ -15427,7 +15447,8 @@ async function openModel(id, options = {}){
     }catch(e){}
 
     if (String(currentModelId) !== String(id)) return;
-    if (quickFull && quickFull !== baseModel && window.HAS_SUBSCRIPTION_ACCESS === true){
+    if (quickFull && quickFull !== baseModel && window.HAS_SUBSCRIPTION_ACCESS === true
+      && (!hasGeneratedModelFallback(id) || hasInteractiveFicheDetails(quickFull))){
       renderModelInfo(quickFull);
       if (window.__SMH) window.__SMH.rescan();
       infoFadeIn();
@@ -15440,7 +15461,8 @@ async function openModel(id, options = {}){
     const renderFullModel = (fullModel) => {
       if (String(currentModelId ?? '').trim() !== String(id ?? '').trim()) return;
       if (window.HAS_SUBSCRIPTION_ACCESS !== true) return;
-      if (fullModel && fullModel !== baseModel){
+      if (fullModel && fullModel !== baseModel
+        && (!hasGeneratedModelFallback(id) || hasInteractiveFicheDetails(fullModel))){
         renderModelInfo(fullModel);
         if (window.__SMH) window.__SMH.rescan();
       }
@@ -15772,20 +15794,23 @@ const atlasLibrary = {
     setupGroupingControls();
     setupMobileSchoolSwipe();
 
+    // A direct model URL already has a readable article in the profile panel.
+    const keepGeneratedModel = hasGeneratedModelFallback(getModelIdFromPath());
+
     // 3) precarga escuela inicial (si procede) + pinta
     if (groupingMode === 'all'){
       await ensureAllSchoolsLoadedForGrouping();
       renderModelsList();
-      renderModelInfo(null);
+      if (!keepGeneratedModel) renderModelInfo(null);
       resetRightPanelToTop();
     }else if (currentSchool){
       await ensureSchoolFromGitHub(currentSchool);
       renderModelsList();
-      renderSchoolInfo(currentSchool);
+      if (!keepGeneratedModel) renderSchoolInfo(currentSchool);
       resetRightPanelToTop();
     }else{
       renderModelsList();
-      renderModelInfo(null);
+      if (!keepGeneratedModel) renderModelInfo(null);
     }
 
 // 4) landing solo si NO embed y no viene open directo
@@ -15816,7 +15841,7 @@ if (window.OPEN_ID){
       }
 
       // opcional pero recomendable: que el estado visual sea consistente
-      try{ renderSchoolInfo(currentSchool); }catch(e){}
+      if (!keepGeneratedModel) try{ renderSchoolInfo(currentSchool); }catch(e){}
       await ensureSchoolFromGitHub(currentSchool);
       try{ renderModelsList(); }catch(e){}
     }catch(e){}
