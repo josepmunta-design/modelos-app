@@ -926,6 +926,20 @@ async function writeLocalePages(models, outputDir, interactiveTemplate, localeCo
   }
 }
 
+// Include only already public, indexable model data. Use the same strings as
+// the rendered public fiches; never export interactive or subscription data.
+export function buildPublicComparisonCatalog(models) {
+  return models.filter(isIndexableModel).map(model => ({
+    id: model.id, title: model.label, school: model.grupo, year: model.year,
+    authors: model.autores,
+    theory: compactText(model?.teoriaCambio?.resumen || ''),
+    ideas: model.ideasPrincipales.slice(0, 3).map(idea => compactText(
+      typeof idea === 'string' ? idea : (idea?.titulo || idea?.title || '')
+    )).filter(Boolean),
+    influences: model.influencias.slice(0, 3).map(compactText).filter(Boolean)
+  }));
+}
+
 export async function build() {
   await fs.mkdir(MODELS_DIR, { recursive: true });
   const loaded = await loadModels();
@@ -949,6 +963,10 @@ export async function build() {
   await writeLocalePages(modelsByLocale.es, MODELS_DIR, interactiveTemplate, 'es', englishModelIds);
   await writeLocalePages(modelsByLocale.en, EN_MODELS_DIR, interactiveTemplate, 'en', englishModelIds, modelsByLocale.es);
   await fs.writeFile(path.join(EN_MODELS_DIR, 'index.html'), renderEnglishLibraryPage(interactiveTemplate, modelsByLocale.en), 'utf8');
+
+  await Promise.all([['es', MODELS_DIR], ['en', EN_MODELS_DIR]].map(([locale, dir]) =>
+    fs.writeFile(path.join(dir, 'compare-catalog.json'), JSON.stringify(buildPublicComparisonCatalog(modelsByLocale[locale])), 'utf8')
+  ));
 
   const manifestFor = (models) => ({
     count: models.length,

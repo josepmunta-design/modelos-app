@@ -12,3 +12,6 @@
 
 # Datos estáticos del Atlas, regenerados desde tmps-data en cada build.
 /public/atlas/generated-data/
+
+# Catálogos de comparación regenerados a partir de las fichas públicas.
+/public/modelos/compare-catalog.json
