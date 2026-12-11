@@ -121,3 +121,11 @@ El listado estático añade aproximadamente 151 KB de HTML a la biblioteca, unos
 La verificación HTTP documentada aquí corresponde a la previsualización local. La integración no puede garantizar que Google indexe las páginas: queda desplegar, verificar las respuestas de producción y observar nuevos rastreos y cobertura en Search Console. No se ha modificado ni enviado información a Search Console.
 
 Los criterios utilizados coinciden con las guías oficiales de Google sobre [enlaces rastreables](https://developers.google.com/search/docs/crawling-indexing/links-crawlable) y [sitemaps y fechas fiables](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap).
+
+## Comprobación de diciembre de 2026
+
+La ficha de Soluciones devolvía el mismo HTML con estado 200 en el dominio principal, en las variantes con barra y con `/index.html`, y en los dominios alternativos `modelos.tumentorpsicologia.com` y `modelos-app.vercel.app`. La revisión añade redirecciones permanentes a la URL canónica para las copias HTML de ambos idiomas y las rutas editoriales principales en los dominios alternativos. No cambia la redirección de la variante con barra ni las API, los assets, las URL principales o el diseño. Las rutas de escuela que muestran la biblioteca filtrada no se incorporan al sitemap como documentos separados.
+
+### Informe de lectura de Search Console
+
+Ejecutar `node scripts/search-console-report.mjs public/sitemap.xml [URL1 URL2 ...]` con `GSC_ACCESS_TOKEN` de OAuth (scope `https://www.googleapis.com/auth/webmasters.readonly`) en el entorno. Usar `GSC_SITE_URL` si la propiedad verificada es de dominio (`sc-domain:tumentorpsicologia.com`) en lugar del prefijo de URL. No guardar tokens en Git, junto al informe ni en Vercel. El comando usa la ventana de 90 días con margen para datos definitivos y propone hasta 15 fichas; inspecciona de forma opcional hasta diez URL canónicas. No envía el sitemap, no solicita indexación y no modifica las fichas. Sin rendimiento para una URL no significa que Google no la haya indexado.

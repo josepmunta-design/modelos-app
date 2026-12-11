@@ -3,6 +3,219 @@
   "outputDirectory": "public",
   "redirects": [
     {
+      "source": "/en/models/index.html",
+      "destination": "https://apps.tumentorpsicologia.com/en/models/",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "modelos.tumentorpsicologia.com"
+        }
+      ]
+    },
+    {
+      "source": "/en/models/index.html",
+      "destination": "https://apps.tumentorpsicologia.com/en/models/",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "modelos-app.vercel.app"
+        }
+      ]
+    },
+    {
+      "source": "/modelos/:id([a-z0-9_-]+)/index.html",
+      "destination": "https://apps.tumentorpsicologia.com/modelos/:id",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "modelos.tumentorpsicologia.com"
+        }
+      ]
+    },
+    {
+      "source": "/modelos/:id([a-z0-9_-]+)/index.html",
+      "destination": "https://apps.tumentorpsicologia.com/modelos/:id",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "modelos-app.vercel.app"
+        }
+      ]
+    },
+    {
+      "source": "/en/models/:id([a-z0-9_-]+)/index.html",
+      "destination": "https://apps.tumentorpsicologia.com/en/models/:id",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "modelos.tumentorpsicologia.com"
+        }
+      ]
+    },
+    {
+      "source": "/en/models/:id([a-z0-9_-]+)/index.html",
+      "destination": "https://apps.tumentorpsicologia.com/en/models/:id",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "modelos-app.vercel.app"
+        }
+      ]
+    },
+    {
+      "source": "/en/models/index.html",
+      "destination": "/en/models/",
+      "permanent": true
+    },
+    {
+      "source": "/modelos/:id([a-z0-9_-]+)/index.html",
+      "destination": "/modelos/:id",
+      "permanent": true
+    },
+    {
+      "source": "/en/models/:id([a-z0-9_-]+)/index.html",
+      "destination": "/en/models/:id",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "modelos.tumentorpsicologia.com"
+        }
+      ],
+      "destination": "https://apps.tumentorpsicologia.com/",
+      "permanent": true
+    },
+    {
+      "source": "/modelos",
+      "has": [
+        {
+          "type": "host",
+          "value": "modelos.tumentorpsicologia.com"
+        }
+      ],
+      "destination": "https://apps.tumentorpsicologia.com/modelos/",
+      "permanent": true
+    },
+    {
+      "source": "/modelos/:id([a-z0-9_-]+)",
+      "has": [
+        {
+          "type": "host",
+          "value": "modelos.tumentorpsicologia.com"
+        }
+      ],
+      "destination": "https://apps.tumentorpsicologia.com/modelos/:id",
+      "permanent": true
+    },
+    {
+      "source": "/modelos/escuelas/:id([a-z0-9_-]+)",
+      "has": [
+        {
+          "type": "host",
+          "value": "modelos.tumentorpsicologia.com"
+        }
+      ],
+      "destination": "https://apps.tumentorpsicologia.com/modelos/escuelas/:id/",
+      "permanent": true
+    },
+    {
+      "source": "/en/models",
+      "has": [
+        {
+          "type": "host",
+          "value": "modelos.tumentorpsicologia.com"
+        }
+      ],
+      "destination": "https://apps.tumentorpsicologia.com/en/models/",
+      "permanent": true
+    },
+    {
+      "source": "/en/models/:id([a-z0-9_-]+)",
+      "has": [
+        {
+          "type": "host",
+          "value": "modelos.tumentorpsicologia.com"
+        }
+      ],
+      "destination": "https://apps.tumentorpsicologia.com/en/models/:id",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "modelos-app.vercel.app"
+        }
+      ],
+      "destination": "https://apps.tumentorpsicologia.com/",
+      "permanent": true
+    },
+    {
+      "source": "/modelos",
+      "has": [
+        {
+          "type": "host",
+          "value": "modelos-app.vercel.app"
+        }
+      ],
+      "destination": "https://apps.tumentorpsicologia.com/modelos/",
+      "permanent": true
+    },
+    {
+      "source": "/modelos/:id([a-z0-9_-]+)",
+      "has": [
+        {
+          "type": "host",
+          "value": "modelos-app.vercel.app"
+        }
+      ],
+      "destination": "https://apps.tumentorpsicologia.com/modelos/:id",
+      "permanent": true
+    },
+    {
+      "source": "/modelos/escuelas/:id([a-z0-9_-]+)",
+      "has": [
+        {
+          "type": "host",
+          "value": "modelos-app.vercel.app"
+        }
+      ],
+      "destination": "https://apps.tumentorpsicologia.com/modelos/escuelas/:id/",
+      "permanent": true
+    },
+    {
+      "source": "/en/models",
+      "has": [
+        {
+          "type": "host",
+          "value": "modelos-app.vercel.app"
+        }
+      ],
+      "destination": "https://apps.tumentorpsicologia.com/en/models/",
+      "permanent": true
+    },
+    {
+      "source": "/en/models/:id([a-z0-9_-]+)",
+      "has": [
+        {
+          "type": "host",
+          "value": "modelos-app.vercel.app"
+        }
+      ],
+      "destination": "https://apps.tumentorpsicologia.com/en/models/:id",
+      "permanent": true
+    },
+    {
       "source": "/index.html",
       "destination": "/",
       "permanent": true

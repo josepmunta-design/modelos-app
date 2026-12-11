@@ -95,3 +95,54 @@ test('hidratar conserva schema sin cambiar la vista y navegar no arrastra hrefla
   assert.ok(!nodes.has('seoAlternateEn'));
   assert.ok(!nodes.get('seoStructuredData').textContent.includes('Article'));
 });
+
+test('Vercel consolida las copias públicas sin tocar API, assets ni previews', async () => {
+  const { redirects } = JSON.parse(await fs.readFile('vercel.json', 'utf8'));
+  const base = 'https://apps.tumentorpsicologia.com';
+  for (const host of ['modelos.tumentorpsicologia.com', 'modelos-app.vercel.app']) {
+    const rules = redirects.filter(rule => rule.has?.some(h => h.type === 'host' && h.value === host));
+    assert.deepEqual(rules.slice(-6).map(rule => rule.source), [
+      '/', '/modelos', '/modelos/:id([a-z0-9_-]+)', '/modelos/escuelas/:id([a-z0-9_-]+)',
+      '/en/models', '/en/models/:id([a-z0-9_-]+)'
+    ]);
+    assert.ok(!rules.some(rule => rule.source.includes('*') || rule.source.startsWith('/api/')));
+    assert.ok(rules.every(rule => rule.destination.startsWith(base + '/') && rule.permanent));
+    for (const prefix of ['/modelos', '/en/models']) {
+      const file = rules.findIndex(rule => rule.source === prefix + '/:id([a-z0-9_-]+)/index.html');
+      const wildcard = rules.findIndex(rule => rule.source === prefix + '/:id([a-z0-9_-]+)');
+      assert.ok(file >= 0 && file < wildcard);
+      assert.equal(rules[file].destination, base + prefix + '/:id');
+    }
+  }
+  assert.ok(!redirects.some(rule => rule.has?.some(h => h.value === 'apps.tumentorpsicologia.com')));
+  for (const prefix of ['/modelos', '/en/models']) {
+    assert.ok(redirects.some(rule => !rule.has && rule.source === prefix + '/:id([a-z0-9_-]+)/index.html'
+      && rule.destination === prefix + '/:id' && rule.permanent));
+  }
+});
+
+test('Search Console prioriza fichas canónicas y no confunde falta de datos con falta de indexación', async () => {
+  const { makeReport } = await import('./search-console-report.mjs');
+  const base = 'https://apps.tumentorpsicologia.com';
+  const urls = ['/modelos/a', '/modelos/b', '/modelos/c', '/modelos/'].map(path => base + path);
+  const sitemap = urls.map(url => `<loc>${url}</loc>`).join('');
+  const calls = [];
+  const result = await makeReport({sitemap, token:'test-token', siteUrl:'sc-domain:tumentorpsicologia.com',
+    now:new Date('2026-12-11T07:00:00Z'), inspect:[urls[2], urls[2], 'https://example.com/'],
+    fetcher:async (url, opts) => {
+      calls.push({url, data:JSON.parse(opts.body)});
+      return {ok:true, json:async () => calls.length === 1 ? {rows:[
+        {keys:[urls[0]], impressions:50, clicks:2, position:9},
+        {keys:[urls[1]], impressions:40, clicks:0, position:12},
+        {keys:[urls[0] + '/index.html'], impressions:500, clicks:0, position:1}
+      ]} : {inspectionResult:{indexStatusResult:{coverageState:'Crawled - currently not indexed'}}}};
+    }
+  });
+  assert.equal(result.period.endDate, '2026-12-06');
+  assert.equal(calls[0].data.dataState, 'final');
+  assert.deepEqual(result.opportunities.map(item => item.url), [urls[1], urls[0]]);
+  assert.deepEqual(result.notReturnedByPerformance, [urls[2]]);
+  assert.deepEqual(result.inspections, [{url:urls[2], coverage:'Crawled - currently not indexed',
+    googleCanonical:undefined, declaredCanonical:undefined, lastCrawlTime:undefined}]);
+  assert.equal(calls.length, 2);
+});
