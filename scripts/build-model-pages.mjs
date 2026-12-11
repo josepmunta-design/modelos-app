@@ -730,7 +730,7 @@ function renderSeoArticle(model, related, locale) {
   const ideas = model.ideasPrincipales.slice(0, 10);
   const references = model.refs.map(compactText).filter(Boolean).slice(0, 20);
 
-  return `    <article class="seo-article" id="seoArticle">
+  return `    <article class="seo-article" id="seoArticle" data-generated-model="${escapeHtml(model.id)}">
       <p>${renderGrupoLink(model, locale)}</p>
       <h1>${escapeHtml(model.label)}</h1>
       ${model.frase ? `<blockquote>${escapeHtml(model.frase)}</blockquote>` : ''}

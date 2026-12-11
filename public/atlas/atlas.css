@@ -196,3 +196,18 @@
   .atlas-enabled body[data-atlas-view="genealogy"] .atlas-brand-title::after { content:'Atlas'; font-size:18px; }
   .atlas-enabled body[data-atlas-view="genealogy"] .atlas-mobile-view select { width:96px; }
 }
+
+/* The build-time article is the visible fallback, including during hydration.
+   These rules stop applying when the interactive fiche replaces the article. */
+body .app > .panel.right:has(#seoArticle[data-generated-model]) {
+  opacity: 1;
+  transition: none;
+}
+@media (max-width: 980px) {
+  .atlas-enabled body:not(.atlas-spatial) .app > .panel.right:has(#seoArticle[data-generated-model]) {
+    display: block !important;
+    inset: 0 !important;
+    width: 100% !important;
+    z-index: 700;
+  }
+}

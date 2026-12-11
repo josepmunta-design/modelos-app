@@ -65,7 +65,7 @@ test('la página inglesa genera metadatos, hreflang y el artículo indexable loc
   // El contenido tiene que llegar en el HTML y dentro del panel de la ficha.
   // Estuvo dentro de <noscript>, donde ningun buscador lo veia porque todos
   // ejecutan JavaScript; ese fue el motivo de que no se indexara nada.
-  assert.match(html, /<div id="modelInfo" class="modelPanel">\s*<article class="seo-article" id="seoArticle">/);
+  assert.match(html, /<div id="modelInfo" class="modelPanel">\s*<article class="seo-article" id="seoArticle" data-generated-model="example-model">/);
   assert.doesNotMatch(html, /<noscript>/);
 });
 

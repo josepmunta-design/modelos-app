@@ -146,3 +146,50 @@ test('Search Console prioriza fichas canónicas y no confunde falta de datos con
     googleCanonical:undefined, declaredCanonical:undefined, lastCrawlTime:undefined}]);
   assert.equal(calls.length, 2);
 });
+
+test('la ficha HTML se mantiene si falla su carga interactiva y se sustituye si llegan datos', async () => {
+  const source = await fs.readFile('public/modelos/legacy/library.js', 'utf8');
+  const begin = source.indexOf('function hasGeneratedModelFallback');
+  const end = source.indexOf('function beginModelInfoPending', begin);
+  const open = source.indexOf('async function openModel(id, options');
+  const tail = source.indexOf("window.addEventListener('popstate'", open);
+  const handlers = source.slice(begin, end) + source.slice(open, tail);
+  for (const [name, models, mode, hydrate, expected] of [
+    ['sin catálogo', [], true, null, false],
+    ['sin ficha completa', [{ id:'a', descripcion:'Resumen del índice' }], true, null, false],
+    ['modo público con ficha completa', [{ id:'a', descripcion:'Resumen' }], true, { id:'a', descripcion:'Ficha', __fullLoaded:true }, true],
+    ['modo con acceso limitado sin ficha pública', [{ id:'a', descripcion:'Resumen' }], false, null, false],
+    ['modo con acceso limitado con ficha pública', [{ id:'a', descripcion:'Resumen' }], false, { id:'a', descripcion:'Ficha', ideasPrincipales:[{}] }, true],
+  ]) {
+    const rendered = [];
+    const idle = () => {};
+    const scope = {
+      document:{getElementById: () => ({dataset:{generatedModel:'a'}})},
+      window:{HAS_SUBSCRIPTION_ACCESS:mode}, MODELS:models, PUBLIC_LIBRARY_ACCESS:mode,
+      currentModelId:null, console:{warn:idle,error:err => {throw err;}},
+      beginModelInfoPending:idle, updateModelUrl:idle, setModelInfoOpen:idle, setActiveModelInList:idle,
+      openMobileModelFullscreen:idle, resetModelPanelToTop:idle, endModelInfoPending:idle,
+      infoFadeIn:idle, setModelSeo:idle, setTimeout:(f)=>f(), markModelAsPublicView:m=>m,
+      ensureModelFull:async m=>hydrate || m, ensureModelPublic:async m=>hydrate || m,
+      renderModelInfo:m=>rendered.push(m),
+    };
+    vm.createContext(scope);
+    vm.runInContext(handlers, scope);
+    await scope.openModel('a');
+    assert.equal(rendered.length, expected ? 1 : 0, name);
+  }
+  const css = await fs.readFile('public/atlas/atlas.css', 'utf8');
+  assert.match(css, /\.panel\.right:has\(#seoArticle\[data-generated-model\]\)\s*\{\s*opacity:\s*1/);
+  assert.match(css, /\.panel\.right:has\(#seoArticle\[data-generated-model\]\)\s*\{\s*display:\s*block !important/);
+});
+
+test('la ficha generada identifica su modelo sin alterar el artículo ni los metadatos de la biblioteca', async () => {
+  const template = await fs.readFile('public/modelos/index.html', 'utf8');
+  const model = {id:'a', label:'Modelo A', grupo:'Cognitivo', descripcion:'Texto '.repeat(40),
+    ideasPrincipales:[], influencias:[], refs:[]};
+  const page = renderModelPage(model, [model], template);
+  assert.match(page, /id="seoArticle" data-generated-model="a"/);
+  assert.match(page, /<h1>Modelo A<\/h1>/);
+  assert.match(page, /rel="canonical" href="https:\/\/apps\.tumentorpsicologia\.com\/modelos\/a"/);
+  assert.doesNotMatch(renderEnglishLibraryPage(template, []), /data-generated-model/);
+});
