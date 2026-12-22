@@ -11934,8 +11934,7 @@ function normalizeInfluenceGraphList(value){
       if (!key || seen.has(key)) return false;
       seen.add(key);
       return true;
-    })
-    .slice(0, 7);
+    });
 }
 
 function resolveInfluenceGraphNodeItem(value){
@@ -11995,7 +11994,7 @@ function parseInfluenceGraphEdges(data, model, justificationIndex){
     }
   });
 
-  return { up: up.slice(0, 7), down: down.slice(0, 7) };
+  return { up, down };
 }
 
 function parseInfluenceGraphData(data, model, justifications){
@@ -12034,7 +12033,7 @@ function parseInfluenceGraphData(data, model, justifications){
   ]));
 
   if (!hasJsonData && !up.length && Array.isArray(model?.influencias)){
-    up.push(...normalizeInfluenceGraphList(model.influencias).slice(0, 7));
+    up.push(...normalizeInfluenceGraphList(model.influencias));
   }
 
   const centerValues = [
@@ -12063,462 +12062,26 @@ function parseInfluenceGraphData(data, model, justifications){
   return { up, down, epistemologies };
 }
 
-function renderInfluenceGraphShell(model){
-  const key = escapeHtml(String(model?.id || model?.modeloId || influenceGraphSlug(model?.label || '') || 'model'));
-  return `
-    <div class="mp-influenceGraph influence-graph-card" data-influence-graph="${key}">
-      <div class="mp-influenceGraphHead">
-        <div class="mp-influenceGraphLabel is-left">${escapeHtml(uiText('influence.influencedBy', 'influenciado por'))}</div>
-        <div class="mp-influenceGraphLabel is-center">${escapeHtml(uiText('epistemology.label', 'Epistemología'))}</div>
-        <div class="mp-influenceGraphLabel is-right">${escapeHtml(uiText('influence.influences', 'influencia a'))}</div>
-      </div>
-      <div class="mp-influenceGraphState">${escapeHtml(uiText('influence.loadingMap', 'Cargando mapa de influencias...'))}</div>
-    </div>`;
+function renderInfluenceGraphShell(){
+  return `<div class="lin-host" data-influence-graph><p class="lin-loading">${escapeHtml(uiText('influence.loadingMap', 'Cargando el linaje...'))}</p></div>`;
 }
 
-function influenceGraphNode(item, x, y, extraClass = '', graphAttrs = ''){
-  const normalized = (item && typeof item === 'object')
-    ? item
-    : { id:'', label:String(item ?? '').trim() };
-  const label = normalized.label || normalized.id || '';
-  const id = String(normalized.id || '').trim();
-  const justificacion = String(normalized.justificacion || '').trim();
-  const actionAttrs = id
-    ? ` role="button" data-action="open-influence-model" data-id="${escapeHtml(id)}" aria-label="${escapeHtml(uiText('common.openNamed', 'Abrir {name}', { name:label }))}"`
-    : '';
-  const justificationAttrs = justificacion
-    ? ` data-has-justification="1" data-influence-justification="${escapeHtml(justificacion)}"`
-    : '';
-  const nodeContent = extraClass.split(/\s+/).includes('is-center')
-    ? `<span><span class="mp-influenceNodeKicker">${escapeHtml(uiText('influence.theModel', 'El modelo'))}</span>${escapeHtml(label)}</span>`
-    : escapeHtml(label);
-  return `<div class="mp-influenceNode ${extraClass}" style="--x:${x}%;--y:${y}%" tabindex="0"${actionAttrs}${justificationAttrs}${graphAttrs}>${nodeContent}</div>`;
-}
-
-function renderInfluenceGraphContent(model, graph){
-  const center = { id:String(model?.id || model?.modeloId || '').trim(), label:String(model?.label || model?.nombre || uiText('common.model.one', 'Modelo')).trim() };
-  const up = graph?.up || [];
-  const down = graph?.down || [];
-  const epistemologies = graph?.epistemologies || [];
-  const graphKey = influenceGraphSlug(center.id || center.label) || 'model';
-  const arrowId = `mpInfluenceArrow-${graphKey}`;
-
-  if (!up.length && !down.length && !epistemologies.length){
-    return `
-      <canvas class="mp-influenceGraphDots" aria-hidden="true"></canvas>
-      <div class="mp-influenceGraphHead">
-        <div class="mp-influenceGraphLabel is-left">${escapeHtml(uiText('influence.influencedBy', 'influenciado por'))}</div>
-        <div class="mp-influenceGraphLabel is-center">${escapeHtml(uiText('epistemology.label', 'Epistemología'))}</div>
-        <div class="mp-influenceGraphLabel is-right">${escapeHtml(uiText('influence.influences', 'influencia a'))}</div>
-      </div>
-      <div class="mp-influenceGraphState">${escapeHtml(uiText('influence.notEnough', 'No hay suficientes influencias para dibujar la gráfica.'))}</div>`;
-  }
-
-  const upRows = up.length ? up : [{ id:'', label:uiText('influence.noPredecessors', 'Sin ascendentes definidos') }];
-  const downRows = down.length ? down : [{ id:'', label:uiText('influence.noSuccessors', 'Sin descendentes definidos') }];
-  const rowY = (rows, index) => rows.length === 1 ? 50 : 18 + (64 / Math.max(1, rows.length - 1)) * index;
-  const epSpread = epistemologies.length <= 1
-    ? 0
-    : Math.min(36, Math.max(22, (epistemologies.length - 1) * 17));
-  const epX = (rows, index) => rows.length === 1 ? 50 : 50 - (epSpread / 2) + (epSpread / Math.max(1, rows.length - 1)) * index;
-  const epY = 9;
-
-  const upNodes = upRows.map((label, i) => influenceGraphNode(label, 18, rowY(upRows, i), up.length ? 'is-up' : 'is-empty', up.length ? ' data-influence-node="up"' : '')).join('');
-  const downNodes = downRows.map((label, i) => influenceGraphNode(label, 82, rowY(downRows, i), down.length ? 'is-down' : 'is-empty', down.length ? ' data-influence-node="down"' : '')).join('');
-  const epNodes = epistemologies.map((item, i) => influenceGraphNode(item, epX(epistemologies, i), epY, 'is-epistemology', ' data-influence-node="ep"')).join('');
-
-  return `
-    <canvas class="mp-influenceGraphDots" aria-hidden="true"></canvas>
-    <div class="influence-graph-mobile-shell">
-      <button class="influence-graph-nav influence-graph-nav-left" type="button" aria-label="${escapeHtml(uiText('influence.viewLeft', 'Ver parte izquierda de la gráfica'))}" data-influence-graph-nav="left">&lsaquo;</button>
-      <div class="influence-graph-viewport">
-        <div class="influence-graph-track">
-          <div class="mp-influenceGraphHead">
-            <div class="mp-influenceGraphLabel is-left">${escapeHtml(uiText('influence.influencedBy', 'influenciado por'))}</div>
-            <div class="mp-influenceGraphLabel is-center">${escapeHtml(uiText('epistemology.label', 'Epistemología'))}</div>
-            <div class="mp-influenceGraphLabel is-right">${escapeHtml(uiText('influence.influences', 'influencia a'))}</div>
-          </div>
-          <div class="mp-influenceGraphStage">
-            <svg class="mp-influenceGraphSvg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" data-arrow-id="${arrowId}">
-              <defs>
-                <marker id="${arrowId}" viewBox="0 0 6 6" refX="5.25" refY="3" markerWidth="6.2" markerHeight="6.2" orient="auto">
-                  <path class="mp-influenceArrow" d="M 0 0 L 6 3 L 0 6 z" fill="rgba(220,230,240,.82)" stroke="none"></path>
-                </marker>
-              </defs>
-            </svg>
-            ${epNodes}
-            ${upNodes}
-            ${influenceGraphNode(center, 50, 50, 'is-center', ' data-influence-node="center"')}
-            ${downNodes}
-          </div>
-        </div>
-      </div>
-      <button class="influence-graph-nav influence-graph-nav-right" type="button" aria-label="${escapeHtml(uiText('influence.viewRight', 'Ver parte derecha de la gráfica'))}" data-influence-graph-nav="right">&rsaquo;</button>
-    </div>
-    <div class="mp-influenceJustificationTooltip" role="tooltip" hidden>
-      <strong>${escapeHtml(uiText('influence.justification', 'Justificación de la influencia'))}</strong>
-      <span></span>
-    </div>`;
-}
-
-function syncInfluenceGraphMobileNav(host){
-  const shell = host?.querySelector?.('.influence-graph-mobile-shell');
-  const viewport = host?.querySelector?.('.influence-graph-viewport');
-  const track = host?.querySelector?.('.influence-graph-track');
-  const leftBtn = host?.querySelector?.('[data-influence-graph-nav="left"]');
-  const rightBtn = host?.querySelector?.('[data-influence-graph-nav="right"]');
-  if (!shell || !viewport || !track || !leftBtn || !rightBtn) return;
-
-  const hostWidth = host.getBoundingClientRect().width || window.innerWidth;
-  const narrow = hostWidth <= 768 || window.innerWidth <= 768;
-  host.classList.toggle('is-influenceGraph-narrow', narrow);
-
-  if (!narrow){
-    track.style.setProperty('--influence-graph-shift', '0px');
-    leftBtn.disabled = true;
-    rightBtn.disabled = true;
-    shell.dataset.mobileActive = '0';
-    return;
-  }
-
-  const maxShift = Math.max(0, track.getBoundingClientRect().width - viewport.getBoundingClientRect().width);
-  const active = maxShift > 1;
-
-  if (!active){
-    track.style.setProperty('--influence-graph-shift', '0px');
-    leftBtn.disabled = true;
-    rightBtn.disabled = true;
-    shell.dataset.mobileActive = '0';
-    return;
-  }
-
-  const state = host.__influenceGraphMobileState || (host.__influenceGraphMobileState = { position:1 });
-  state.position = Math.max(0, Math.min(2, Number(state.position ?? 1)));
-  const shifts = [0, maxShift / 2, maxShift];
-  track.style.setProperty('--influence-graph-shift', `${(-shifts[state.position]).toFixed(2)}px`);
-  leftBtn.disabled = state.position === 0;
-  rightBtn.disabled = state.position === 2;
-  shell.dataset.mobileActive = '1';
-}
-
-function bindInfluenceGraphMobileNav(host){
-  if (!host || host.__influenceGraphMobileNavBound) return;
-  host.__influenceGraphMobileNavBound = true;
-  host.__influenceGraphMobileState = host.__influenceGraphMobileState || { position:1 };
-
-  const moveInfluenceGraphMobile = (direction) => {
-    const state = host.__influenceGraphMobileState || (host.__influenceGraphMobileState = { position:1 });
-    const next = Math.max(0, Math.min(2, Number(state.position ?? 1) + direction));
-    if (next === state.position) return;
-    state.position = next;
-    syncInfluenceGraphMobileNav(host);
-    requestAnimationFrame(() => layoutInfluenceGraphSvg(host));
+// Completa cada influencia con lo que ya sabe el catálogo. Sin ficha propia se
+// queda en su nombre: no hay adónde ir ni imagen que mostrar.
+function lineageNode(item, pool){
+  const keys = [item?.id, item?.label].map(influenceGraphSlug).filter(Boolean);
+  const found = keys.map((key) => pool.get(key)).find(Boolean);
+  if (!found) return { label:item.label || item.id, why:item.justificacion || '' };
+  return {
+    id:found.id,
+    label:found.label,
+    href:buildModelPath(found.id),
+    year:found.year,
+    authors:found.autores,
+    color:colorForSchoolLabel(found.grupo),
+    image:stillThumbUrl(getVidaIndexedImageUrls(found)[0]),
+    why:item.justificacion || ''
   };
-
-  host.querySelectorAll('[data-influence-graph-nav]').forEach((btn) => {
-    btn.addEventListener('click', (evt) => {
-      evt.preventDefault();
-      evt.stopPropagation();
-      const direction = btn.getAttribute('data-influence-graph-nav') === 'right' ? 1 : -1;
-      moveInfluenceGraphMobile(direction);
-    });
-  });
-
-  const viewport = host.querySelector('.influence-graph-viewport');
-  if (viewport){
-    const swipe = { active:false, sx:0, sy:0, dx:0, dy:0, lockX:false };
-
-    viewport.addEventListener('touchstart', (evt) => {
-      if (!evt.touches || evt.touches.length !== 1) return;
-      const shell = host.querySelector('.influence-graph-mobile-shell');
-      if (shell?.dataset.mobileActive !== '1') return;
-      const t = evt.touches[0];
-      swipe.active = true;
-      swipe.sx = t.clientX;
-      swipe.sy = t.clientY;
-      swipe.dx = 0;
-      swipe.dy = 0;
-      swipe.lockX = false;
-    }, { passive:true });
-
-    viewport.addEventListener('touchmove', (evt) => {
-      if (!swipe.active || !evt.touches || !evt.touches.length) return;
-      const t = evt.touches[0];
-      swipe.dx = t.clientX - swipe.sx;
-      swipe.dy = t.clientY - swipe.sy;
-      if (!swipe.lockX && Math.abs(swipe.dx) > 12 && Math.abs(swipe.dx) > Math.abs(swipe.dy) * 1.2){
-        swipe.lockX = true;
-      }
-      if (swipe.lockX) evt.preventDefault();
-    }, { passive:false });
-
-    viewport.addEventListener('touchend', (evt) => {
-      if (!swipe.active) return;
-      swipe.active = false;
-      if (!swipe.lockX || Math.abs(swipe.dx) < 56) return;
-      evt.preventDefault();
-      evt.stopPropagation();
-      moveInfluenceGraphMobile(swipe.dx < 0 ? 1 : -1);
-    });
-
-    viewport.addEventListener('touchcancel', () => {
-      swipe.active = false;
-    });
-  }
-
-  syncInfluenceGraphMobileNav(host);
-}
-
-function layoutInfluenceGraphSvg(host){
-  const stage = host?.querySelector?.('.mp-influenceGraphStage');
-  const svg = host?.querySelector?.('.mp-influenceGraphSvg');
-  const center = host?.querySelector?.('[data-influence-node="center"]');
-  if (!stage || !svg || !center) return;
-
-  const stageRect = stage.getBoundingClientRect();
-  if (!stageRect.width || !stageRect.height) return;
-
-  const svgNs = 'http://www.w3.org/2000/svg';
-  const arrowId = svg.dataset.arrowId || '';
-  const defs = svg.querySelector('defs')?.cloneNode(true);
-  svg.replaceChildren();
-  if (defs) svg.appendChild(defs);
-  svg.setAttribute('viewBox', `0 0 ${stageRect.width} ${stageRect.height}`);
-  svg.setAttribute('preserveAspectRatio', 'none');
-
-  const point = (el, side) => {
-    const r = el.getBoundingClientRect();
-    const x = side === 'left' ? r.left : side === 'right' ? r.right : r.left + (r.width / 2);
-    const y = side === 'top' ? r.top : side === 'bottom' ? r.bottom : r.top + (r.height / 2);
-    return { x:x - stageRect.left, y:y - stageRect.top };
-  };
-
-  const addPath = (d, cls, marker = false) => {
-    const path = document.createElementNS(svgNs, 'path');
-    path.setAttribute('class', `mp-influenceEdge ${cls || ''}`);
-    path.setAttribute('d', d);
-    if (marker && arrowId) path.setAttribute('marker-end', `url(#${arrowId})`);
-    svg.appendChild(path);
-  };
-
-  const addConnector = ({ x, y }, cls) => {
-    const circle = document.createElementNS(svgNs, 'circle');
-    circle.setAttribute('class', `mp-influenceConnector ${cls || ''}`);
-    circle.setAttribute('cx', x.toFixed(2));
-    circle.setAttribute('cy', y.toFixed(2));
-    circle.setAttribute('r', '3');
-    svg.appendChild(circle);
-  };
-
-  const centerLeft = point(center, 'left');
-  const centerRight = point(center, 'right');
-  const centerTop = point(center, 'top');
-
-  host.querySelectorAll('[data-influence-node="up"]').forEach((node) => {
-    const start = point(node, 'right');
-    const end = { x:centerLeft.x - 7, y:centerLeft.y };
-    const curve = Math.max(34, Math.min(120, (end.x - start.x) * .56));
-    addPath(`M ${start.x.toFixed(2)} ${start.y.toFixed(2)} C ${(start.x + curve).toFixed(2)} ${start.y.toFixed(2)}, ${(end.x - curve).toFixed(2)} ${end.y.toFixed(2)}, ${end.x.toFixed(2)} ${end.y.toFixed(2)}`, 'is-up');
-    addConnector(start, 'is-up');
-  });
-
-  host.querySelectorAll('[data-influence-node="ep"]').forEach((node) => {
-    const start = point(node, 'bottom');
-    const end = { x:centerTop.x, y:centerTop.y - 7 };
-    const curve = Math.max(34, Math.min(86, (end.y - start.y) * .62));
-    addPath(`M ${start.x.toFixed(2)} ${start.y.toFixed(2)} C ${start.x.toFixed(2)} ${(start.y + curve).toFixed(2)}, ${end.x.toFixed(2)} ${(end.y - curve).toFixed(2)}, ${end.x.toFixed(2)} ${end.y.toFixed(2)}`, 'is-ep');
-    addConnector(start, 'is-ep');
-  });
-
-  host.querySelectorAll('[data-influence-node="down"]').forEach((node) => {
-    const start = { x:centerRight.x + 7, y:centerRight.y };
-    const endNode = point(node, 'left');
-    const end = { x:endNode.x - 12, y:endNode.y };
-    const curve = Math.max(42, Math.min(130, (end.x - start.x) * .52));
-    addPath(`M ${start.x.toFixed(2)} ${start.y.toFixed(2)} C ${(start.x + curve).toFixed(2)} ${start.y.toFixed(2)}, ${(end.x - curve).toFixed(2)} ${end.y.toFixed(2)}, ${end.x.toFixed(2)} ${end.y.toFixed(2)}`, 'is-down', true);
-  });
-}
-
-function bindInfluenceGraphResize(host){
-  if (!host || host.__influenceGraphResizeBound) return;
-  host.__influenceGraphResizeBound = true;
-  const render = () => {
-    syncInfluenceGraphMobileNav(host);
-    layoutInfluenceGraphSvg(host);
-  };
-  if (typeof ResizeObserver === 'function'){
-    const observer = new ResizeObserver(() => requestAnimationFrame(render));
-    observer.observe(host);
-    observer.observe(host.querySelector('.influence-graph-viewport') || host);
-    observer.observe(host.querySelector('.mp-influenceGraphStage') || host);
-    host.__influenceGraphResizeObserver = observer;
-    return;
-  }
-  window.addEventListener('resize', render, { passive:true });
-}
-
-function bindInfluenceGraphDotMotion(host){
-  const canvas = host?.querySelector?.('.mp-influenceGraphDots');
-  if (!host || !canvas || canvas.__influenceDotsBound) return;
-  const ctx = canvas.getContext?.('2d');
-  if (!ctx) return;
-  canvas.__influenceDotsBound = true;
-
-  const state = {
-    width:0,
-    height:0,
-    dpr:1,
-    x:-9999,
-    y:-9999,
-    targetX:-9999,
-    targetY:-9999,
-    active:false,
-    raf:0
-  };
-
-  const resize = () => {
-    const rect = host.getBoundingClientRect();
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const width = Math.max(1, Math.round(rect.width));
-    const height = Math.max(1, Math.round(rect.height));
-    if (width === state.width && height === state.height && dpr === state.dpr) return;
-    state.width = width;
-    state.height = height;
-    state.dpr = dpr;
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(height * dpr);
-    canvas.style.width = `${width}px`;
-    canvas.style.height = `${height}px`;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  };
-
-  const draw = () => {
-    resize();
-    ctx.clearRect(0, 0, state.width, state.height);
-    const spacing = 18;
-    const radius = 88;
-    for (let y = 1; y <= state.height + spacing; y += spacing){
-      for (let x = 1; x <= state.width + spacing; x += spacing){
-        const dx = x - state.x;
-        const dy = y - state.y;
-        const near = state.active ? Math.max(0, 1 - (Math.hypot(dx, dy) / radius)) : 0;
-        const eased = near * near * (3 - (2 * near));
-        const dotRadius = 0.78 + eased * 0.82;
-        const alpha = 0.048 + eased * 0.075;
-        ctx.beginPath();
-        ctx.arc(x, y, dotRadius, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255,255,255,${alpha.toFixed(3)})`;
-        ctx.fill();
-      }
-    }
-  };
-
-  const tick = () => {
-    state.x += (state.targetX - state.x) * 0.14;
-    state.y += (state.targetY - state.y) * 0.14;
-    draw();
-    const moving = Math.abs(state.targetX - state.x) > 0.5 || Math.abs(state.targetY - state.y) > 0.5;
-    if (state.active || moving){
-      state.raf = requestAnimationFrame(tick);
-      return;
-    }
-    state.raf = 0;
-  };
-
-  const start = () => {
-    if (!state.raf) state.raf = requestAnimationFrame(tick);
-  };
-
-  host.addEventListener('pointermove', (evt) => {
-    const rect = host.getBoundingClientRect();
-    state.targetX = evt.clientX - rect.left;
-    state.targetY = evt.clientY - rect.top;
-    if (!state.active){
-      state.x = state.targetX;
-      state.y = state.targetY;
-    }
-    state.active = true;
-    start();
-  }, { passive:true });
-
-  host.addEventListener('pointerleave', () => {
-    state.active = false;
-    state.targetX = -9999;
-    state.targetY = -9999;
-    start();
-  }, { passive:true });
-
-  if (typeof ResizeObserver === 'function'){
-    const observer = new ResizeObserver(() => requestAnimationFrame(draw));
-    observer.observe(host);
-    canvas.__influenceDotsObserver = observer;
-  } else {
-    window.addEventListener('resize', draw, { passive:true });
-  }
-
-  draw();
-}
-
-function bindInfluenceGraphJustificationTooltip(host){
-  if (!host || host.__influenceJustificationBound) return;
-  const tooltip = host.querySelector('.mp-influenceJustificationTooltip');
-  const text = tooltip?.querySelector('span');
-  if (!tooltip || !text) return;
-  host.__influenceJustificationBound = true;
-  let hideTimer = 0;
-
-  const hide = () => {
-    window.clearTimeout(hideTimer);
-    tooltip.classList.remove('is-on');
-    hideTimer = window.setTimeout(() => {
-      if (!tooltip.classList.contains('is-on')) tooltip.hidden = true;
-    }, 150);
-  };
-
-  const show = (node) => {
-    const value = String(node?.getAttribute('data-influence-justification') || '').trim();
-    if (!value) return;
-    window.clearTimeout(hideTimer);
-    text.textContent = value;
-    tooltip.hidden = false;
-    tooltip.classList.add('is-on');
-
-    const hostRect = host.getBoundingClientRect();
-    const nodeRect = node.getBoundingClientRect();
-    const width = Math.min(420, Math.max(220, hostRect.width - 24));
-    tooltip.style.width = `${width}px`;
-    const tooltipRect = tooltip.getBoundingClientRect();
-    const left = Math.max(12, Math.min(
-      hostRect.width - tooltipRect.width - 12,
-      nodeRect.left - hostRect.left + (nodeRect.width - tooltipRect.width) / 2
-    ));
-    let top = nodeRect.bottom - hostRect.top + 12;
-    if (top + tooltipRect.height > hostRect.height - 12){
-      top = Math.max(12, nodeRect.top - hostRect.top - tooltipRect.height - 12);
-    }
-    tooltip.style.left = `${left}px`;
-    tooltip.style.top = `${top}px`;
-  };
-
-  host.addEventListener('pointerover', (evt) => {
-    const node = evt.target.closest('[data-influence-justification]');
-    if (node && host.contains(node)) show(node);
-  });
-  host.addEventListener('pointerout', (evt) => {
-    const node = evt.target.closest('[data-influence-justification]');
-    if (!node || node.contains(evt.relatedTarget) || tooltip.contains(evt.relatedTarget)) return;
-    hide();
-  });
-  host.addEventListener('focusin', (evt) => {
-    const node = evt.target.closest('[data-influence-justification]');
-    if (node && host.contains(node)) show(node);
-  });
-  host.addEventListener('focusout', (evt) => {
-    const node = evt.target.closest('[data-influence-justification]');
-    if (node && !node.contains(evt.relatedTarget)) hide();
-  });
-  tooltip.addEventListener('pointerenter', () => window.clearTimeout(hideTimer));
-  tooltip.addEventListener('pointerleave', hide);
 }
 
 async function hydrateModelInfluenceGraph(root, model){
@@ -12526,20 +12089,55 @@ async function hydrateModelInfluenceGraph(root, model){
   if (!host || !model || host.dataset.loaded === '1') return;
   host.dataset.loaded = '1';
 
-  const [data, justifications] = await Promise.all([
+  // Los índices de influencias solo se piden cuando el lector se acerca.
+  if (typeof IntersectionObserver === 'function'){
+    await new Promise((resolve) => {
+      const observer = new IntersectionObserver((entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        resolve();
+      }, { rootMargin:'600px 0px' });
+      observer.observe(host);
+    });
+  }
+
+  const [{ mountLineage }, data, justifications] = await Promise.all([
+    import('/atlas/lineage.js'),
     loadInfluenceGraphData(model),
-    loadInfluenceGraphJustifications(model)
+    loadInfluenceGraphJustifications(model),
+    ensureAllSchoolsLoadedForGrouping(),
+    ensureVidaImageIndexPromise()
   ]);
+  if (!host.isConnected) return;
+
   const graph = parseInfluenceGraphData(data || {}, model, justifications);
-  if (!document.body.contains(host)) return;
-  host.innerHTML = renderInfluenceGraphContent(model, graph);
-  requestAnimationFrame(() => {
-    bindInfluenceGraphMobileNav(host);
-    syncInfluenceGraphMobileNav(host);
-    layoutInfluenceGraphSvg(host);
-    bindInfluenceGraphResize(host);
-    bindInfluenceGraphDotMotion(host);
-    bindInfluenceGraphJustificationTooltip(host);
+  const pool = new Map();
+  getAllModelsPool().forEach((entry) => [entry?.label, entry?.id].forEach((value) => {
+    const key = influenceGraphSlug(value);
+    if (key) pool.set(key, entry);
+  }));
+  const nodes = (items) => {
+    const seen = new Set([influenceGraphSlug(model.id)]);
+    return items.map((item) => lineageNode(item, pool)).filter((node) => {
+      const key = influenceGraphSlug(node.id || node.label);
+      return key && !seen.has(key) && seen.add(key);
+    });
+  };
+
+  mountLineage(host, {
+    model:{ label:model.label || model.nombre, year:model.year, authors:model.autores, image:stillThumbUrl(getVidaIndexedImageUrls(model)[0]).replace('-s.webp', '-m.webp') },
+    up:nodes(graph.up),
+    down:nodes(graph.down),
+    epistemologies:nodes(graph.epistemologies),
+    text:{
+      up:uiText('influence.influencedBy', 'Influenciado por'),
+      down:uiText('influence.influences', 'Influye en'),
+      noUp:uiText('influence.noPredecessors', 'Sin antecedentes registrados en el atlas.'),
+      noDown:uiText('influence.noSuccessors', 'Sin desarrollos posteriores registrados en el atlas.'),
+      epistemology:uiText('epistemology.label', 'Epistemología'),
+      why:uiText('influence.why', 'Por qué'),
+      more:(count) => uiText('influence.more', 'Ver {count} más', { count })
+    }
   });
 }
 
@@ -12550,6 +12148,11 @@ function bindModelInfluenceGraph(root){
   const openInfluence = async (node) => {
     const id = String(node?.getAttribute('data-id') || '').trim();
     if (!id) return;
+    // La ficha cambia dentro de la vista actual, con una sola entrada en el historial.
+    if (window.TMPS_ATLAS){
+      await window.TMPS_ATLAS.select(id);
+      return;
+    }
     if (typeof openModelFromNetworkSelection === 'function'){
       await openModelFromNetworkSelection(id);
       return;
@@ -12560,13 +12163,7 @@ function bindModelInfluenceGraph(root){
   root.addEventListener('click', (evt) => {
     const node = evt.target.closest('[data-action="open-influence-model"]');
     if (!node || !root.contains(node)) return;
-    openInfluence(node).catch((e) => console.warn('No se pudo abrir la influencia:', e));
-  });
-
-  root.addEventListener('keydown', (evt) => {
-    if (evt.key !== 'Enter' && evt.key !== ' ') return;
-    const node = evt.target.closest('[data-action="open-influence-model"]');
-    if (!node || !root.contains(node)) return;
+    if (evt.metaKey || evt.ctrlKey || evt.shiftKey || evt.altKey) return;
     evt.preventDefault();
     openInfluence(node).catch((e) => console.warn('No se pudo abrir la influencia:', e));
   });
