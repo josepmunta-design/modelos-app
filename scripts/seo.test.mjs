@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import vm from 'node:vm';
 import { buildSitemap } from './build-seo.mjs';
-import { hasCompletePublicTranslation, isIndexableModel, relatedModelsFor, renderModelPage, renderEnglishLibraryPage } from './build-model-pages.mjs';
+import { hasCompletePublicTranslation, isIndexableModel, relatedModelsFor, renderModelPage, renderEnglishLibraryPage, renderSpanishLibraryPage } from './build-model-pages.mjs';
 import { buildSchoolsIndex, renderDirectory, replaceDirectory, schoolFor } from './seo-navigation.mjs';
 
 test('sitemap no hereda fechas globales y excluye EN sin pareja ES', () => {
@@ -38,7 +38,6 @@ test('el directorio enlaza también grupos no reconocidos y no se duplica al reg
   const directory = renderDirectory(models);
   assert.ok(directory.includes('href="/modelos/a"') && directory.includes('A &amp; B'));
   assert.ok(directory.includes('href="/modelos/b"'));
-  assert.ok(directory.includes('/modelos/escuelas/cognitivo/'));
   const template = '<!-- ATLAS DIRECTORY START --><!-- ATLAS DIRECTORY END -->';
   const first = replaceDirectory(template, directory);
   assert.equal(replaceDirectory(first, directory), first);
@@ -84,7 +83,7 @@ test('hidratar conserva schema sin cambiar la vista y navegar no arrastra hrefla
     document: {getElementById: id => nodes.get(id), querySelector: () => null, createElement: create, head:{append:node => nodes.set(node.id,node)}},
     window: {TMPS_GENERATED_MODEL_SEO: {url:base+'/modelos/a', schema:'{"@type":"WebPage"}', breadcrumb:'<nav>School</nav>', related:'<nav>Related</nav>', english:base+'/en/models/a'}, MODELS_ALL:[]},
     MODELOS_LOCALE:'es', SEO_LOCALE:{shortTitle:'Atlas',language:'es',modelSuffix:'Modelo'}, SEO_LIBRARY_URL:base+'/modelos/', SEO_LIBRARY_TITLE:'Atlas', SEO_LIBRARY_DESCRIPTION:'Atlas',
-    compactSeoText: String, truncateSeoText: String, escapeHtml: String, buildModelPath: id => '/modelos/'+id
+    compactSeoText: String, truncateSeoText: String, escapeHtml: String, buildModelPath: id => '/modelos/'+id, publicModelId: String
   };
   vm.createContext(context); vm.runInContext(code,context);
   context.setLibrarySeo(); context.setModelSeo({id:'a',label:'A'});
@@ -94,6 +93,24 @@ test('hidratar conserva schema sin cambiar la vista y navegar no arrastra hrefla
   context.setModelSeo({id:'b',label:'B'});
   assert.ok(!nodes.has('seoAlternateEn'));
   assert.ok(!nodes.get('seoStructuredData').textContent.includes('Article'));
+});
+
+test('la lista general es la portada: enlaza las escuelas y aparta fronteras y epistemología', async () => {
+  const template = await fs.readFile('public/modelos/index.html', 'utf8');
+  const models = [{id:'b', label:'B', grupo:'Cognitivo', year:1990}, {id:'a', label:'A', grupo:'Sistémico', year:1950}, {id:'e', label:'E', grupo:'Epistemología', year:1900}];
+  models.push({id:'o', label:'Oculto', grupo:'Cognitivo', year:1980, __hidden:true});
+  const html = renderSpanishLibraryPage(template, models);
+  assert.ok(!html.includes('data-id="o"'));
+  assert.equal((html.match(/<h1\b/g) || []).length, 1);
+  assert.match(html, /2 modelos, de Freud a hoy/);
+  assert.match(html, /href="\/modelos\/escuelas\/cognitivo\/" data-library-school="cognitivo"/);
+  assert.ok(html.indexOf('data-id="a"') < html.indexOf('data-id="b"') && html.indexOf('data-id="b"') < html.indexOf('data-id="e"'));
+  const { redirects } = JSON.parse(await fs.readFile('vercel.json', 'utf8'));
+  assert.equal(redirects.find(rule => rule.source === '/' && !rule.has)?.destination, '/modelos/');
+  for (const old of ['/modelosnou', '/modelos/index-tarjes.html', '/index-home-backup-2026-08-30.html']) {
+    assert.equal(redirects.find(rule => rule.source === old)?.destination, '/modelos/');
+    await assert.rejects(fs.access('public' + old), old);
+  }
 });
 
 test('Vercel consolida las copias públicas sin tocar API, assets ni previews', async () => {
@@ -165,7 +182,7 @@ test('la ficha HTML se mantiene si falla su carga interactiva y se sustituye si 
     const idle = () => {};
     const scope = {
       document:{getElementById: () => ({dataset:{generatedModel:'a'}})},
-      window:{HAS_SUBSCRIPTION_ACCESS:mode}, MODELS:models, PUBLIC_LIBRARY_ACCESS:mode,
+      publicModelId:String, window:{HAS_SUBSCRIPTION_ACCESS:mode}, MODELS:models, PUBLIC_LIBRARY_ACCESS:mode,
       currentModelId:null, console:{warn:idle,error:err => {throw err;}},
       beginModelInfoPending:idle, updateModelUrl:idle, setModelInfoOpen:idle, setActiveModelInList:idle,
       openMobileModelFullscreen:idle, resetModelPanelToTop:idle, endModelInfoPending:idle,

@@ -1,14 +1,10 @@
 # Atlas de la psicoterapia
 
-La biblioteca (`/modelos/`, y `/en/models/` en inglés) es ahora la interfaz
-persistente del Atlas. Entrar por su URL limpia abre el portal de inicio, que
-presenta las cuatro perspectivas; a partir de ahí Lista, Red de afinidades,
-Mapamundi y Genealogía cambian de perspectiva dentro del mismo documento. Metamodelos mantiene su enlace
-como sección independiente; Quiz e Isomorfismos no se han incorporado todavía.
+La Lista (`/modelos/`, y `/en/models/` en inglés) es la página de inicio del
+Atlas: `/` redirige a ella. Red de afinidades, Mapamundi y Genealogía son otras
+formas de ver la misma selección, dentro del mismo documento.
 
-El HTML completo de la biblioteca anterior se conserva, sin modificaciones, en
-`public/modelos/index-biblioteca-backup-2026-09-05.html`, recuperado del commit
-`2f230c4`. El Atlas mantiene la URL pública `/modelos/`.
+Las portadas y bibliotecas anteriores se conservan, sin publicar, en `backups/`.
 
 ## Organización del código
 
@@ -20,8 +16,9 @@ El HTML completo de la biblioteca anterior se conserva, sin modificaciones, en
 - `public/modelos/legacy/library.js`: carga y cachés existentes, clasificación,
   red y renderizado de fichas. `atlasLibrary` delimita el adaptador público.
 - `public/modelos/legacy/navigation.js`: tema y utilidades existentes.
-- `public/atlas/portal.js` y `portal.css`: portal de inicio. Se carga como módulo
-  desde la cabecera para pintar antes que el Atlas y no depende de él.
+- `public/atlas/portal.js` y `portal.css`: portal anterior. No se carga.
+- `public/atlas/library-home.js` y `library-home.css`: la Lista a todo el ancho
+  (título, escuelas, buscador, tarjetas y aviso por correo).
 - `public/atlas/atlas.js`: coordinación de vistas, selección, historial y ficha.
 - `public/atlas/state.js`: estado compartido y serialización de URLs.
 - `public/atlas/data.js`: acceso al catálogo común, coordenadas e influencias.
@@ -42,9 +39,9 @@ concretas (ficha, autenticación, clasificación) sin cambiar el contrato de vis
 
 ## Datos y ficha únicos
 
-Las vistas reutilizan el catálogo de la biblioteca. Genealogía muestra todas
-las escuelas, aunque la lista tenga una escuela o búsqueda seleccionada;
-Mapamundi mantiene el resultado filtrado de la biblioteca.
+Las vistas reutilizan el catálogo de la biblioteca. La escuela elegida en la
+Lista llega marcada a Red y Mapamundi, donde los puntos de color permiten sumar
+otras. Genealogía muestra siempre todas y se abre situada en la elegida.
 Reutilizan sus peticiones autenticadas, cachés de escuelas y fichas públicas.
 Genealogía solicita únicamente el índice adicional de influencias. Mapamundi
 completa las coordenadas que faltan mediante la misma caché de fichas públicas,
@@ -62,33 +59,41 @@ sus nombres y usando la mediana de coordenadas del catálogo completo; los filtr
 no desplazan sus centros. Al abrir una ficha desde un nodo se mantienen el zoom
 y el grupo desplegado. El fondo original permite activar los nombres del mapa.
 
-## Portal de inicio
+## La Lista como inicio
 
-`/modelos/` sin parámetros es el portal: una pantalla propia con la cabecera
-editorial, las cifras reales del catálogo y cuatro tarjetas, una por vista. Cada
-tarjeta lleva una escena en canvas que anticipa su perspectiva —el índice, el
-grafo de afinidades, un globo ortográfico y un linaje que crece sobre el eje
-temporal— y sube de intensidad al enfocarla o pasar el cursor. Las siluetas
-continentales del globo se piden a `world-atlas` en reposo: si no llegan, queda
-la retícula. `prefers-reduced-motion` deja una sola imagen fija.
+El build escribe en el HTML el título, el texto, los enlaces a las escuelas y
+todas las tarjetas, así que se ve antes de que cargue la aplicación. Los scripts
+van diferidos. `atlas.js` pone `atlas-list-home` en `body` cuando la vista es
+Lista y no hay ficha abierta: el panel izquierdo ocupa todo el ancho. Al abrir
+una ficha vuelve a ser la columna de navegación, y al cerrarla se recupera el
+punto de lectura.
 
-El portal se monta desde la cabecera, antes que `atlas.js`, para aparecer sin
-esperar al catálogo. Si se elige una vista mientras el Atlas aún carga, la
-elección queda pendiente y `atlas.js` la recoge con `takePending()`; si el
-montaje nunca llega, la tarjeta navega por URL. Mientras el portal está abierto
-no escribe historial: la URL limpia le pertenece. Elegir una vista hace
-`pushState`, así que «atrás» vuelve al portal, y la marca de la cabecera lo
-reabre sin recargar. No se muestra con `?view=`, `?open=`, en `/modelos/<id>` ni
-en modo `embed`.
+- Cada escuela tiene su página, `/modelos/escuelas/<id>/`: la misma lista ya
+  filtrada, con su texto (`scripts/escuelas-contenido.json`), título y canonical.
+- Las fichas no llevan la cabecera de la Lista en su HTML, para no repetir texto
+  en cientos de páginas. Se pide a `generated-assets/library-home-<idioma>.html`
+  al cerrar la primera.
+- Al cambiar de escuela sin recargar, los textos salen de
+  `generated-assets/escuelas.json`.
+- «Cronología» abre el resumen histórico que antes ocupaba el panel derecho.
+- Las fotos se publican en WebP de 1600 px como máximo, con una miniatura de
+  160 px (`<hash>-t.webp`) para las tarjetas. Lo hace `sharp` en el build; si
+  falta, se publican los originales y no se piden miniaturas.
+- El mapa pequeño de la ficha se carga al acercarse a él.
 
 ## Estado y compatibilidad
 
 Ejemplo: `/modelos/?view=map&group=school&target=Humanista&open=<id>`.
 
-- `view`: `list`, `network`, `map`, `genealogy`. Siempre viaja en la URL; su
-  ausencia identifica al portal.
+- `view`: `network`, `map`, `genealogy`. Sin ella, la vista es la Lista.
 - `group`, `target`, `q`: clasificación, grupo y búsqueda.
-- `open`: modelo seleccionado.
+- `open`: modelo seleccionado en Red, Mapamundi o Genealogía. En la Lista cada
+  ficha usa su propia dirección, `/modelos/<id>`, y los filtros con los que se
+  llegó a ella van en `history.state`. Los enlaces antiguos con `?open=` siguen
+  funcionando.
+- Algunas fichas tienen un id en el índice de escuelas y otro en su página
+  (`logoterapia-1940` / `logoterapia-frankl-1926`). `manifest.ids` los relaciona;
+  en las direcciones se usa siempre el de la página.
 - Los filtros por tags y los controles particulares de cada vista permanecen
   en memoria durante la sesión; no se serializan todos en la URL.
 - Las rutas individuales `/modelos/<id>` y las versiones inglesas continúan
@@ -134,7 +139,7 @@ implementa pagos. Es una previsualización local, no el servidor de producción.
 - `MODEL_PAGES_OUTPUT_DIR` permite validar el build en una carpeta temporal sin
   sobrescribir páginas o sitemap locales.
 
-La verificación visual debe cubrir el portal y sus cuatro destinos, la selección
+La verificación visual debe cubrir la Lista en escritorio y móvil, las escuelas, la selección
 Lista → Mapa → Genealogía,
 filtros compartidos, Atrás/Adelante, recarga del enlace, cambio de idioma, tema
 claro/oscuro, ficha en móvil y vuelta a la red existente.

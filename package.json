@@ -17,5 +17,8 @@
     "test:billing": "node --test scripts/billing-rest.test.mjs",
     "test:escuelas": "node --test scripts/escuelas.test.mjs",
     "build:atlas-data": "node scripts/build-atlas-data.mjs"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.6"
   }
 }

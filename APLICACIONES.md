@@ -1,12 +1,11 @@
 # Aplicaciones del atlas de Tu Mentor
 
-El Atlas de la Psicoterapia es una herramienta de Tu Mentor compuesta por varias aplicaciones que observan el mismo corpus desde perspectivas distintas. La portada (`/`) actúa como entrada editorial y conduce, por ahora, a cinco recorridos públicos: Biblioteca, Genealogía, Mapamundi, Metamodelos y Quiz.
+El Atlas de la Psicoterapia es una herramienta de Tu Mentor compuesta por varias aplicaciones que observan el mismo corpus desde perspectivas distintas. La Biblioteca (`/modelos/`) es la página de inicio: `/` redirige a ella.
 
 ## Mapa de aplicaciones
 
 | Aplicación | Ruta | Qué permite hacer | Estética y lenguaje visual | Relación con el resto |
 | --- | --- | --- | --- | --- |
-| **Portada / Atlas** | `/` | Presenta el proyecto, sitúa su escala histórica y propone los cinco recorridos principales. | Portada editorial cinematográfica: archivo nocturno, negros profundos, luz tungsteno, papel envejecido, tipografía serif y acentos dorados. La interfaz se reduce al mínimo para que el relato y las imágenes lleven el peso. | Es el distribuidor central. No duplica las herramientas: introduce cada una y enlaza con su experiencia completa. |
 | **Biblioteca de modelos** | `/modelos/` | Buscar, filtrar, leer y comparar fichas de modelos psicoterapéuticos: fundamentos, autores, técnicas, influencias, dimensiones y referencias. | Archivo clínico contemporáneo, oscuro y preciso. Paneles densos, jerarquía tipográfica clara y acento verde frío para distinguir datos, filtros y relaciones. | Es la ficha base del sistema. Los modelos que aparecen en Genealogía, Mapamundi y Quiz remiten conceptualmente a esta biblioteca. |
 | **Genealogía** | `/genealogia/` | Explorar escuelas, autores, años y vínculos de influencia como un linaje histórico interactivo. | Atlas histórico nocturno: carbón, marfil y oro; líneas finas, cristal oscuro y una composición de mapa o constelación. | Convierte las fichas individuales de la Biblioteca en una red temporal de ascendencias, rupturas e influencias. |
 | **Mapamundi** | `/mapamundi/` | Situar escuelas y modelos según sus ciudades y lugares de origen, y recorrer la expansión geográfica de las ideas. | Cartografía editorial con modo oscuro y claro, textura de mapa, tonos sepia contenidos, paneles translúcidos y acento dorado. | Añade la dimensión espacial a los años y relaciones de Genealogía; cada punto representa entidades que también existen en la Biblioteca. |
@@ -15,7 +14,7 @@ El Atlas de la Psicoterapia es una herramienta de Tu Mentor compuesta por varias
 
 ## Aplicaciones en construcción
 
-Estas rutas existen en el repositorio, pero no forman parte de la navegación de la portada mientras se terminan:
+Estas rutas existen en el repositorio, pero no forman parte de la navegación mientras se terminan:
 
 - **Procesos** (`/procesos/`): organiza técnicas, procedimientos y microintervenciones por procesos y subprocesos de cambio.
 - **Isomorfismos** (`/isomorfismos/`): agrupa operaciones clínicas equivalentes que aparecen con nombres distintos en modelos y escuelas diferentes.
@@ -24,8 +23,7 @@ No deben presentarse todavía como recorridos disponibles para el público.
 
 ## Variantes y áreas auxiliares
 
-- `/modelosnou/` es una variante del explorador de modelos. No es la entrada principal mientras `/modelos/` siga siendo la Biblioteca pública.
-- `/genealogia2/` contiene una variante o iteración alternativa de Genealogía. La ruta pública presentada desde la portada es `/genealogia/`.
+- `/genealogia2/` contiene una variante o iteración alternativa de Genealogía. La ruta pública es `/genealogia/`; esta lleva `noindex`.
 - Las páginas generadas bajo `/modelos/<id>/` son versiones indexables de fichas concretas. El script `scripts/build-model-pages.mjs` las genera durante el build.
 
 ## Una estética común

@@ -1,13 +1,20 @@
 import { createStore, readRoute, routeUrl, VIEWS } from './state.js';
 import { createAtlasData } from './data.js';
 import { text } from './ui.js';
+import { createLibraryHome } from './library-home.js';
 
 export async function mountAtlas(library) {
   if (window.IS_EMBED || window.TMPS_ATLAS) return;
   const routeFromLocation = ({ includeSelected = false } = {}) => {
     const route = readRoute(location.href);
     if (route.schoolId) Object.assign(route, library.routeForSchool?.(route.schoolId) || {});
-    route.modelId = (includeSelected ? library.selectedId() : '') || library.modelIdFromPath() || route.modelId;
+    route.modelId = (includeSelected ? library.selectedId() : '') || library.modelIdFromPath() || library.indexId(route.modelId);
+    // La URL de una ficha es solo la del modelo. Los filtros con los que se llegó
+    // a ella están en el historial: así «atrás» o recargar no los pierden.
+    const saved = history.state?.atlas;
+    if (route.view === 'list' && route.modelId && saved?.modelId === route.modelId) {
+      Object.assign(route, { group: saved.group, target: saved.target, query: saved.query });
+    }
     return route;
   };
   const initial = routeFromLocation({ includeSelected: true });
@@ -17,15 +24,18 @@ export async function mountAtlas(library) {
   const header = document.getElementById('atlasHeader');
   const views = new Map(), loading = new Map();
   let transition = 0, applying = false, refreshQueued = false, profileFocus = null;
-  let profileVisible = !!initial.modelId;
+  let profileVisible = !!initial.modelId, overviewOpen = false, homeScroll = 0;
+  const home = createLibraryHome({ library, sidebar, showSchool, onTexts: () => { if (!store.get().modelId) library.syncLibrarySeo(); } });
   const labels = { list: text('Lista', 'List'), network: text('Red de afinidades', 'Affinity network'), map: text('Mapamundi', 'World map'), genealogy: text('Genealogía', 'Genealogy') };
   const spatial = () => ['map', 'genealogy'].includes(store.get().view);
 
   function writeHistory(replace = false) {
     const state = store.get();
     const schoolPath = library.schoolPathFor?.(state.group, state.target) || '';
-    const next = routeUrl(location.href, state, library.libraryPath(), schoolPath);
+    const next = routeUrl(location.href, { ...state, modelId: library.publicId(state.modelId) }, library.libraryPath(), schoolPath);
     if (next !== location.pathname + location.search + location.hash) history[replace ? 'replaceState' : 'pushState']({ atlas: state }, '', next);
+    else history.replaceState({ atlas: state }, '', next);
+    if (!state.modelId) library.syncLibrarySeo();
     window.TMPS_MODELOS_I18N?.updateLanguageLinks();
   }
   function syncControls() {
@@ -41,7 +51,50 @@ export async function mountAtlas(library) {
     document.getElementById('atlasMobileView').value = state.view;
     document.getElementById('atlasProfileActions').hidden = !state.modelId || state.view === 'network';
     panel.setAttribute('aria-label', state.view === 'network' ? labels.network : text('Ficha del modelo', 'Model profile'));
+    document.getElementById('atlasFiltersButton').textContent = state.view === 'list' && state.modelId
+      ? text('Volver a la lista', 'Back to the list') : text('Filtros y modelos', 'Filters and models');
     stage.hidden = !spatial();
+    syncListHome(state);
+  }
+  // Sin ficha abierta, la lista es la página: ocupa todo el ancho. Al abrir una
+  // ficha pasa a ser la columna de navegación, y al cerrarla vuelve a su sitio.
+  function syncListHome(state) {
+    const body = document.body;
+    const profile = !!state.modelId && profileVisible && !body.classList.contains('model-info-pending');
+    const isHome = state.view === 'list' && !profile && !overviewOpen;
+    const wasHome = body.classList.contains('atlas-list-home');
+    if (wasHome && !isHome) homeScroll = sidebar.scrollTop;
+    body.classList.toggle('atlas-list-home', isHome);
+    if (isHome) {
+      home.sync(state);
+      if (!wasHome) sidebar.scrollTop = homeScroll;
+    } else if (wasHome && profile) {
+      keepActiveInView();
+    }
+    home.syncButtons(state, overviewOpen);
+  }
+  // Las tarjetas cambian de alto durante unos fotogramas al pasar a columna: se
+  // recoloca hasta que se asientan o hasta que el lector mueve la lista.
+  function keepActiveInView() {
+    const end = performance.now() + 900, stop = new AbortController();
+    for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) sidebar.addEventListener(type, () => stop.abort(), { signal: stop.signal, passive: true });
+    const step = () => {
+      if (stop.signal.aborted || document.body.classList.contains('atlas-list-home')) return stop.abort();
+      document.querySelector('#modelsList .mi-item.active')?.scrollIntoView({ block: 'center' });
+      if (performance.now() < end) requestAnimationFrame(step); else stop.abort();
+    };
+    step();
+  }
+  async function showSchool(id) {
+    const route = id ? library.routeForSchool(id) : { group: 'all', target: '' };
+    if (!route) return;
+    applying = true; profileVisible = false; overviewOpen = false; homeScroll = 0;
+    if (store.get().modelId) { store.set({ modelId: '' }); library.closeProfile(); }
+    store.set(route);
+    await library.restoreFilters(store.get());
+    await setView('list', { restore: true });
+    writeHistory();
+    sidebar.scrollTop = 0;
   }
   function report(message, error = false) {
     notice.replaceChildren(); notice.hidden = !message;
@@ -120,6 +173,7 @@ export async function mountAtlas(library) {
   }
   function recordSelection(id, history = true) {
     if (!applying) profileVisible = !!id;
+    if (id) overviewOpen = false;
     store.set({ modelId: String(id || '') }); syncControls();
     if (history && !applying) writeHistory();
     views.get(store.get().view)?.view.update(data.filtered(), store.get());
@@ -150,7 +204,13 @@ export async function mountAtlas(library) {
     }
     return setView(name);
   }
-  window.TMPS_ATLAS = { setView, recordSelection, closeSelection, select, getState: store.get };
+  // «Lista» siempre devuelve a la lista entera, también desde una ficha.
+  function openView(name) {
+    if (name !== 'list' || store.get().view !== 'list') return setView(name);
+    overviewOpen = false;
+    if (store.get().modelId) closeSelection(); else syncControls();
+  }
+  window.TMPS_ATLAS = { setView: (name, options) => options ? setView(name, options) : openView(name), recordSelection, closeSelection, select, getState: store.get, publicId: library.publicId };
   // The profile stays the same DOM node in every view, including its section
   // navigation, public/full access behaviour and cached model data.
   const profileActions = document.getElementById('atlasProfileActions'); panel.prepend(profileActions);
@@ -159,11 +219,9 @@ export async function mountAtlas(library) {
     document.querySelector(`#atlasMobileView option[value="${name}"]`).textContent = label;
   }
   header.querySelector('.atlas-brand-title').textContent = text('Atlas de la psicoterapia', 'Atlas of psychotherapy');
-  header.querySelector('.atlas-brand').href = '/';
-  header.querySelector('.atlas-sections').setAttribute('aria-label', text('Secciones del Atlas', 'Atlas sections'));
+  header.querySelector('.atlas-brand').href = library.libraryPath();
   stage.setAttribute('aria-label', text('Vista del Atlas', 'Atlas view'));
   document.getElementById('atlasViewLabel').textContent = text('Vista', 'View');
-  document.getElementById('atlasFiltersButton').textContent = text('Filtros y modelos', 'Filters and models');
   document.getElementById('atlasCloseProfile').textContent = text('Cerrar ficha', 'Close profile');
   document.getElementById('atlasViewMap').textContent = text('Ver en mapa', 'View on map');
   document.getElementById('atlasViewGenealogy').textContent = text('Ver en genealogía', 'View in genealogy');
@@ -187,6 +245,17 @@ export async function mountAtlas(library) {
     if (event.key === 'Escape' && spatial() && store.get().modelId) closeSelection();
   });
   sidebar.addEventListener('change', () => { scheduleRefresh(); setTimeout(() => { if (!applying) writeHistory(true); }, 0); });
+  document.getElementById('libraryOverviewButton')?.addEventListener('click', () => { overviewOpen = !overviewOpen; syncControls(); });
+  document.getElementById('libraryTagsButton')?.addEventListener('click', () => library.setGroup(store.get().group === 'tags' ? 'all' : 'tags'));
+  panel.addEventListener('click', event => {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const related = event.target.closest('a[data-related-id]'), school = event.target.closest('a.fiche-related-school');
+    if (!related && !school) return;
+    event.preventDefault();
+    if (related) select(library.indexId(related.dataset.relatedId));
+    else showSchool(readRoute(school.href).schoolId);
+  });
+  document.addEventListener('atlas:profile-ready', syncControls);
   document.addEventListener('atlas:library-change', scheduleRefresh);
   document.addEventListener('atlas:filters-change', () => { scheduleRefresh(); queueMicrotask(() => { if (!applying) writeHistory(true); }); });
   window.addEventListener('popstate', restoreRoute);
@@ -197,4 +266,6 @@ export async function mountAtlas(library) {
   await library.restoreFilters(initial);
   await setView(initial.view, { replace: true });
   syncControls();
+  // La Lista es la portada: conserva el evento con el que se medían las llegadas.
+  if (document.body.classList.contains('atlas-list-home')) window.track?.('home_vista', { referrer: document.referrer || 'directo' });
 }

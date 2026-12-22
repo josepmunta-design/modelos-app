@@ -27,7 +27,7 @@ test('la comparación conserva texto público y no exporta contenido clínico ad
   const expected = {id: 'publica', title: 'Ficha pública', school: 'Sistémica', year: 1997, authors: 'Autora',
     theory: 'La formulación publicada.', ideas: ['Idea pública', 'Título'], influences: ['Influencia']};
   assert.deepEqual(buildPublicComparisonCatalog([model, {...model, id: 'stub', __seoDetail: false}, {...model, id: 'short', descripcion: 'Breve'}]), [expected]);
-  assert.match(renderModelPage(model, [], '<html><head></head><body><div id="modelInfo" class="modelPanel"></div></body></html>'), /La formulación publicada/);
+  assert.match(renderModelPage(model, [], '<html><head></head><body><!-- LIBRARY HOME START --><section id="libraryHome" data-school=""><!-- LIBRARY HEAD START --><!-- LIBRARY HEAD END --><nav><!-- LIBRARY SCHOOLS START --><!-- LIBRARY SCHOOLS END --></nav></section><!-- LIBRARY HOME END --><div id="modelInfo" class="modelPanel"></div></body></html>'), /La formulación publicada/);
 });
 
 test('las dos entradas están en la biblioteca y en las acciones de ficha, no en el grupo de vistas', async () => {

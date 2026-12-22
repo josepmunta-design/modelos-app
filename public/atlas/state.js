@@ -10,6 +10,13 @@ export function schoolIdFromPath(url) {
   return match ? decodeURIComponent(match[1]).trim() : '';
 }
 
+export function modelIdFromPath(url) {
+  const pathname = new URL(url, 'https://atlas.local').pathname;
+  const match = pathname.match(/^\/(?:modelos|en\/models)\/([^/]+)\/?$/i);
+  const id = match ? decodeURIComponent(match[1]).trim() : '';
+  return /^(?:escuelas|schools|index\.html)$/i.test(id) ? '' : id;
+}
+
 export function readRoute(url) {
   const parsed = new URL(url, 'https://atlas.local');
   const params = parsed.searchParams;
@@ -19,15 +26,22 @@ export function readRoute(url) {
     group: params.get('group') || DEFAULT_GROUP,
     target: params.get('target') || params.get('school') || schoolId,
     query: params.get('q') || '',
-    modelId: params.get('open') || '',
+    modelId: params.get('open') || modelIdFromPath(parsed),
     schoolId,
   };
 }
 
 export function routeUrl(url, state, libraryPath = '/modelos/', schoolPath = '') {
   const next = new URL(url, 'https://atlas.local');
-  next.pathname = schoolPath || libraryPath;
   for (const key of ['view', 'group', 'target', 'q', 'open', 'school']) next.searchParams.delete(key);
+  // En la lista, una ficha abierta tiene su propia dirección: es la canónica,
+  // la que se comparte y la que Google conoce. Los filtros de los que venía el
+  // lector viajan en history.state (ver atlas.js), no en la URL.
+  if (state.view === 'list' && state.modelId) {
+    next.pathname = libraryPath + encodeURIComponent(state.modelId);
+    return next.pathname + next.search + next.hash;
+  }
+  next.pathname = schoolPath || libraryPath;
   // La URL limpia ya es la lista. Solo las otras perspectivas necesitan indicar
   // la vista, tanto en la biblioteca general como en una escuela.
   if (state.view !== 'list') next.searchParams.set('view', state.view);

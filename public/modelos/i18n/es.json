@@ -536,6 +536,7 @@
   ,"taxonomy.process.I": "Configurar identidad"
   ,"taxonomy.process.AG": "Ejercer agencia"
   ,"taxonomy.process.R": "Transformar las relaciones"
+  ,"type.model.plural": "Modelos"
   ,"type.epistemologyBase.one": "Epistemología base"
   ,"type.epistemologyBase.plural": "Epistemologías base"
   ,"type.epistemologicalDerivation.one": "Derivación epistemológica"
@@ -786,4 +787,11 @@
   "atlas.library": "Biblioteca",
   "atlas.theme": "Cambiar tema",
   "atlas.view": "Vista del Atlas"
+  ,"library.news.tag": "Beta abierta"
+  ,"library.news.summary": "Avísame de las novedades"
+  ,"library.news.text": "Te aviso cuando haya modelos nuevos y tendrás precio de fundador cuando abra la suscripción."
+  ,"library.timeline": "Cronología"
+  ,"library.timelineClose": "Ver toda la lista"
+  ,"fiche.related": "Modelos relacionados"
+  ,"fiche.relatedSchool": "Ver toda la escuela: {school}"
 }

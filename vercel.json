@@ -91,7 +91,7 @@
           "value": "modelos.tumentorpsicologia.com"
         }
       ],
-      "destination": "https://apps.tumentorpsicologia.com/",
+      "destination": "https://apps.tumentorpsicologia.com/modelos/",
       "permanent": true
     },
     {
@@ -157,7 +157,7 @@
           "value": "modelos-app.vercel.app"
         }
       ],
-      "destination": "https://apps.tumentorpsicologia.com/",
+      "destination": "https://apps.tumentorpsicologia.com/modelos/",
       "permanent": true
     },
     {
@@ -216,8 +216,13 @@
       "permanent": true
     },
     {
+      "source": "/",
+      "destination": "/modelos/",
+      "permanent": true
+    },
+    {
       "source": "/index.html",
-      "destination": "/",
+      "destination": "/modelos/",
       "permanent": true
     },
     {
@@ -248,6 +253,31 @@
     {
       "source": "/genealogia/index.html",
       "destination": "/genealogia",
+      "permanent": true
+    },
+    {
+      "source": "/modelosnou",
+      "destination": "/modelos/",
+      "permanent": true
+    },
+    {
+      "source": "/modelosnou/:path*",
+      "destination": "/modelos/",
+      "permanent": true
+    },
+    {
+      "source": "/modelos/index-tarjes.html",
+      "destination": "/modelos/",
+      "permanent": true
+    },
+    {
+      "source": "/modelos/index-biblioteca-backup-2026-09-05.html",
+      "destination": "/modelos/",
+      "permanent": true
+    },
+    {
+      "source": "/index-home-backup-2026-08-30.html",
+      "destination": "/modelos/",
       "permanent": true
     }
   ],
@@ -330,6 +360,24 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/genealogia2/:path*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
+      "source": "/modelos/generated-assets/library-home-:locale.html",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
         }
       ]
     }
