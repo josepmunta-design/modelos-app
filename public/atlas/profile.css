@@ -112,23 +112,6 @@
   .ed-ficha .ed-seqStepBody{ margin-left:46px; }
 }
 
-@container atlas-profile (max-width: 720px) {
-  .ed-ficha .mp-influenceGraph{ padding:22px 14px 26px; }
-  .ed-ficha .influence-graph-track .mp-influenceGraphStage{ min-height:390px; }
-  .ed-ficha .influence-graph-track .mp-influenceNode{
-    width:min(210px,31%);
-    font-size:0.9rem;
-  }
-  .ed-ficha .influence-graph-track .mp-influenceNode.is-center{
-    width:min(270px,38%);
-    font-size:1.12rem;
-  }
-  .ed-ficha .influence-graph-track .mp-influenceNode.is-epistemology{
-    width:min(200px,25%);
-    font-size:0.72rem;
-  }
-}
-
 @container atlas-profile (max-width: 620px) {
   .ed-acc{ gap:12px; }
   .ed-ficha .ed-acc summary{ padding:16px; font-size:1.06rem; }

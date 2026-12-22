@@ -72,7 +72,7 @@
 
   async function loadMessages(locale = currentLocale) {
     const normalized = normalizeLocale(locale);
-    const response = await fetch(`/modelos/i18n/${normalized}.json?v=20261222-1`, {
+    const response = await fetch(`/modelos/i18n/${normalized}.json?v=20261222-2`, {
       headers: { Accept: 'application/json' }
     });
     if (!response.ok) throw new Error(`Could not load locale ${normalized}: HTTP ${response.status}`);
