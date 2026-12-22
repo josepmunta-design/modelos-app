@@ -19,6 +19,7 @@ const context = {
   buildModelPath: (id) => `/modelos/${id}`,
   isEpistemologiaListMode: () => false,
   buildModelCardAvatarHtml: () => '',
+  modelStillHtml: () => '',
 };
 runInNewContext(`${source.slice(start, end)}\nglobalThis.render = buildModelSectionsMarkup;`, context);
 

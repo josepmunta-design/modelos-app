@@ -1,7 +1,7 @@
 /* Atlas shell. Legacy ficha styles remain isolated in modelos/legacy. */
 .atlas-header, .atlas-stage, .atlas-profile-actions, .atlas-notice { display: none; }
 .atlas-enabled { --atlas-header-height: 68px; --atlas-sidebar-width: var(--leftPanelW, 380px); }
-.atlas-enabled body { --atlas-bg: #111412; --atlas-surface: #191d19; --atlas-ink: #f0ece2; --atlas-muted: #b4b7ac; --atlas-line: #343b32; --atlas-accent: #cfb773; }
+.atlas-enabled body { --atlas-bg: #0c0a0d; --atlas-surface: #17131a; --atlas-ink: #f4eee4; --atlas-muted: #b3aca4; --atlas-line: #302b32; --atlas-accent: #d9aa3f; }
 .atlas-enabled body.theme-light { --atlas-bg: #f4f1e8; --atlas-surface: #fffdf7; --atlas-ink: #272e27; --atlas-muted: #62695f; --atlas-line: #d9dacc; --atlas-accent: #816929; }
 .atlas-enabled body { overflow: hidden; }
 .atlas-enabled .atlas-header { display: flex; align-items:center; gap:24px; min-height:68px; position: fixed; inset: 0 0 auto; z-index: 10020; background: var(--atlas-bg); color: var(--atlas-ink); border-bottom: 1px solid var(--atlas-line); padding: 9px 78px 9px 24px; }
@@ -19,14 +19,12 @@
 .atlas-header .libraryViewToggle :is(button, a) { flex: none; width: auto; white-space: nowrap; }
 .atlas-enabled body::before, .atlas-enabled body::after { content: none !important; }
 .atlas-enabled .accessEditorialAside::after, .atlas-enabled .landingMasthead::after { content: none !important; }
-#atlasMobileView { color: var(--atlas-ink) !important; -webkit-text-fill-color: var(--atlas-ink) !important; background: var(--atlas-surface) !important; border: 1px solid var(--atlas-line) !important; opacity: 1; }
 .atlas-header button:focus-visible, .atlas-view button:focus-visible, .atlas-profile-actions button:focus-visible { outline: 2px solid var(--atlas-accent); outline-offset: 2px; }
 #atlasFiltersButton { flex-shrink:0; white-space:nowrap; border: 1px solid var(--atlas-line); background: transparent; color: var(--atlas-ink); padding: 8px 12px; border-radius: 5px; font: 12px 'Hanken Grotesk', sans-serif; cursor: pointer; }
 .atlas-header .atlasLocaleSwitch { flex-shrink:0; border-color:var(--atlas-line); background:var(--atlas-surface); }
 .atlas-header .atlasLocaleSwitch .localeSwitch__link { color:var(--atlas-muted); }
 .atlas-header .atlasLocaleSwitch .localeSwitch__link:hover,
 .atlas-header .atlasLocaleSwitch .localeSwitch__link:focus-visible { color:var(--atlas-ink); }
-.atlas-mobile-view { display: none; }
 .atlas-enabled body .app { position: fixed; inset: var(--atlas-header-height) 0 0; width: 100%; height: auto; max-height: none; padding: 0; display: block; }
 .atlas-enabled body .app > .panel.left { position: absolute !important; inset: 0 auto 0 0 !important; width: var(--atlas-sidebar-width) !important; height: 100% !important; max-height: 100% !important; max-width: none; margin: 0; padding: 18px 18px 24px; border-right: 1px solid var(--atlas-line); border-radius: 0; transform: none !important; }
 .atlas-enabled body .app > .panel.right { position: absolute !important; inset: 0 0 0 var(--atlas-sidebar-width) !important; width: auto !important; height: 100% !important; max-height: none !important; max-width: none; margin: 0; border-radius: 0; overflow-y: auto; transform: none; }
@@ -36,7 +34,7 @@
 .atlas-enabled .authMenuDropdown { top: 42px; bottom: auto; }
 .atlas-enabled .atlas-stage:not([hidden]) { display: block; position: absolute; inset: 0; background: var(--atlas-bg); color: var(--atlas-ink); overflow: hidden; }
 .atlas-enabled .atlas-spatial .app > .panel.left { display: none !important; }
-.atlas-enabled .atlas-spatial.atlas-filters-open .app > .panel.left { display: block !important; z-index: 610; background: var(--atlas-bg); }
+.atlas-enabled .atlas-spatial.atlas-filters-open .app > .panel.left { display: flex !important; z-index: 610; background: var(--atlas-bg) !important; }
 .atlas-enabled .atlas-spatial.atlas-filters-open .atlas-stage { left: var(--atlas-sidebar-width); }
 .atlas-enabled .atlas-spatial .app > .panel.right { display: none !important; }
 .atlas-enabled .atlas-spatial.atlas-profile-open .app > .panel.right { display: block !important; inset: 0 0 0 auto !important; width: min(500px, 43vw) !important; z-index: 620; background: var(--atlas-bg); border-left: 1px solid var(--atlas-line); box-shadow: -12px 0 40px #0003; }
@@ -82,10 +80,6 @@
 @media (min-width:601px) and (max-width:1280px) {
   .atlas-enabled .atlas-header { gap:16px; }
   .atlas-brand-title { font-size:24px; }
-  .atlas-views { display:none; }
-  .atlas-mobile-view { display:flex; align-items:center; margin-right:auto; min-width:0; }
-  .atlas-mobile-view > span { display:none; }
-  .atlas-mobile-view select { width:160px; max-width:100%; margin:0; padding:8px; font:12px 'Hanken Grotesk',sans-serif; }
 }
 @media (max-width: 980px) {
   .atlas-enabled .atlas-header { padding: 9px 60px 9px 15px; gap:12px; }
@@ -115,9 +109,6 @@
   .atlas-sections { display: none; }
   .atlas-header .atlasLocaleSwitch { grid-column:2; grid-row:1; margin-right:44px; justify-self:end; }
   .atlas-header .atlasLocaleSwitch .localeSwitch__link { min-width:29px; padding-inline:6px; }
-  .atlas-views { display: none; }
-  .atlas-mobile-view { grid-column:1; grid-row:2; display: flex; align-items: center; gap: 8px; color: var(--atlas-muted); font-size: 12px; }
-  .atlas-mobile-view select { width: auto; max-width: 175px; margin: 0; padding: 7px 8px; color: var(--atlas-ink); background: var(--atlas-surface); border: 1px solid var(--atlas-line); font: 12px 'Hanken Grotesk', sans-serif; }
   #atlasFiltersButton { grid-column:2; grid-row:2; padding: 7px 8px; font-size: 11px; }
   .atlas-timebar { gap: 7px; padding: 10px; }
   .atlas-timebar label { flex-wrap: wrap; gap: 3px 7px; }
@@ -128,73 +119,11 @@
   .atlas-enabled *, .atlas-enabled *::before, .atlas-enabled *::after { scroll-behavior: auto !important; }
 }
 
-/* La red conserva la navegación principal por botones también en pantallas
-   compactas; dentro de esta vista no se sustituye por un desplegable. */
-@media (max-width:1280px) {
-  .atlas-enabled body[data-atlas-view="network"] .atlas-views {
-    display:flex;
-    min-width:0;
-    margin-right:auto;
-    overflow-x:auto;
-    scrollbar-width:none;
-  }
-  .atlas-enabled body[data-atlas-view="network"] .atlas-views::-webkit-scrollbar { display:none; }
-  .atlas-enabled body[data-atlas-view="network"] .atlas-views > .compactLabel { display:none; }
-  .atlas-enabled body[data-atlas-view="network"] .atlas-mobile-view { display:none; }
-  .atlas-enabled body[data-atlas-view="network"] .atlas-header .libraryViewToggle {
-    flex-wrap:nowrap;
-    min-width:max-content;
-  }
-  .atlas-enabled body[data-atlas-view="network"] .atlas-header .libraryViewToggle :is(button, a) {
-    padding:9px 8px;
-    font-size:11px;
-  }
-}
-
 /* La red dibuja sobre todo el escenario. Su ficha contextual es un rail
    superpuesto y no debe reservar espacio cuando está cerrada. */
 .atlas-enabled body.network-mode .app > .panel.right {
   inset:0 !important;
   width:100% !important;
-}
-
-@media (max-width:600px) {
-  .atlas-enabled body[data-atlas-view="network"] .atlas-header {
-    display:flex;
-    gap:10px;
-    padding:7px 58px 7px 12px;
-  }
-  .atlas-enabled body[data-atlas-view="network"] .atlas-brand-title { font-size:20px; }
-  .atlas-enabled body[data-atlas-view="network"] .atlas-brand-kicker { display:none; }
-  .atlas-enabled body[data-atlas-view="network"] .atlas-views { grid-column:auto; grid-row:auto; }
-  .atlas-enabled body[data-atlas-view="network"] .atlas-header .libraryViewToggle :is(button, a) {
-    padding:8px 6px;
-    font-size:10px;
-  }
-  .atlas-enabled body[data-atlas-view="network"] #atlasFiltersButton,
-  .atlas-enabled body[data-atlas-view="network"] .atlasLocaleSwitch { display:none; }
-}
-
-@media (max-width:600px) {
-  .atlas-enabled body[data-atlas-view="genealogy"] .atlas-header {
-    display:flex;
-    gap:6px;
-    min-height:54px;
-    padding:7px 54px 7px 10px;
-  }
-  .atlas-enabled body[data-atlas-view="genealogy"] .atlas-brand-kicker { display:none; }
-  .atlas-enabled body[data-atlas-view="genealogy"] .atlas-brand-title { font-size:18px; white-space:nowrap; }
-  .atlas-enabled body[data-atlas-view="genealogy"] .atlas-mobile-view { flex:0 0 auto; min-width:0; margin-left:auto; }
-  .atlas-enabled body[data-atlas-view="genealogy"] .atlas-mobile-view > span { display:none; }
-  .atlas-enabled body[data-atlas-view="genealogy"] .atlas-mobile-view select { width:104px; padding:6px; font-size:11px; }
-  .atlas-enabled body[data-atlas-view="genealogy"] .atlasLocaleSwitch { flex:0 0 auto; margin-right:0; }
-  .atlas-enabled body[data-atlas-view="genealogy"] #atlasFiltersButton { display:none; }
-}
-
-@media (max-width:350px) {
-  .atlas-enabled body[data-atlas-view="genealogy"] .atlas-brand-title { font-size:0; }
-  .atlas-enabled body[data-atlas-view="genealogy"] .atlas-brand-title::after { content:'Atlas'; font-size:18px; }
-  .atlas-enabled body[data-atlas-view="genealogy"] .atlas-mobile-view select { width:96px; }
 }
 
 /* The build-time article is the visible fallback, including during hydration.

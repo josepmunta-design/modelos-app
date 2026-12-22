@@ -55,7 +55,8 @@ export function modelosDeEscuela(escuela, todosLosModelos) {
   );
 
   return todosLosModelos
-    .filter((m) => !m?.__hidden && nombres.has(normalizaGrupo(m?.grupo)))
+    // En las fichas traducidas `grupo` ya viene en inglés; el canónico va aparte.
+    .filter((m) => !m?.__hidden && nombres.has(normalizaGrupo(m?.__canonicalGroup || m?.grupo)))
     .sort((a, b) => {
       const ya = Number.isFinite(a?.year) ? a.year : Number.POSITIVE_INFINITY;
       const yb = Number.isFinite(b?.year) ? b.year : Number.POSITIVE_INFINITY;

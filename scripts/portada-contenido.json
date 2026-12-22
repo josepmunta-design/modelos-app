@@ -1,0 +1,16 @@
+{
+  "_nota": "Portada de la Lista. `destacados`: fichas de la cabecera, en orden; la primera es la que se ve al entrar. `temas`: filas por motivo de consulta; `faceta` y `valores` salen de Core/Tags/tags.json. `antes_de` coloca la fila delante de esa escuela.",
+  "destacados": [
+    "psicoanalisis-clasico-freud",
+    "terapia-gestalt-perls-1951",
+    "modelo-crecimiento-familiar-satir-1967",
+    "emdr-shapiro-1989",
+    "terapia-narrativa-white-epston",
+    "terapia-dialectica-conductual-linehan-1993"
+  ],
+  "temas": [
+    { "faceta": "foco", "valores": ["trauma"], "es": "Para trabajar el trauma", "en": "Working with trauma", "antes_de": "cognitivo" },
+    { "faceta": "formato", "valores": ["pareja", "familiar"], "es": "Con parejas y familias", "en": "With couples and families", "antes_de": "constructivista" },
+    { "faceta": "foco", "valores": ["ansiedad"], "es": "Cuando el problema es la ansiedad", "en": "When the problem is anxiety", "antes_de": "transversal" }
+  ]
+}

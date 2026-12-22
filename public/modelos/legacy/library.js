@@ -1204,7 +1204,27 @@ function setupModelCardPhotoRetry(imgEl, baseUrl){
   setPhotoImgLoading(imgEl, candidates[0] || baseUrl);
 }
 
+// Fotograma 16:9 de la tarjeta en la lista a todo el ancho. Con `lazy` y oculto
+// en la columna, el navegador no lo descarga cuando hay una ficha abierta.
+function modelStillHtml(model){
+  const url = stillThumbUrl(getVidaIndexedImageUrls(model)[0]);
+  return url ? `<img src="${escapeHtml(url)}" width="640" height="360" alt="" loading="lazy" decoding="async">` : '';
+}
+function hydrateModelCardStills(){
+  if (getGroupingModeValue() === 'network' || !window.TMPS_ATLAS_STATIC_DATA?.thumbs) return;
+  ensureVidaImageIndexPromise().then(() => {
+    const empty = getModelsListElement()?.querySelectorAll('.mi-item[data-id] .mi-still:empty') || [];
+    if (!empty.length) return;
+    const byId = new Map(getAllModelsPool().map((model) => [String(model?.id ?? '').trim(), model]));
+    empty.forEach((holder) => {
+      const model = byId.get(decodeURIComponent(holder.closest('.mi-item').dataset.id));
+      if (model) holder.innerHTML = modelStillHtml(model);
+    });
+  });
+}
+
 function hydrateModelCardAvatars(){
+  hydrateModelCardStills();
   const modelsListEl = getModelsListElement();
   if (!modelsListEl || getGroupingModeValue() === 'network') return;
 
@@ -6661,6 +6681,7 @@ function buildModelListItemMarkup(model, options = {}){
   <a href="${buildModelPath(model.id)}" class="mi-item ${active} ${marcoClass} ${dependentClass}" data-id="${safeId}"${pendeAttr} title="${escapeHtml(fullLabel)}" style="--schoolColor:${escapeHtml(schoolColor)}">
     <div class="mi-shell">
       <div class="mi-avatar">${avatarHtml}</div>
+      <div class="mi-still" aria-hidden="true">${modelStillHtml(model)}</div>
       <div class="mi-body">
         <div class="mi-top">
           <div class="mi-titleWrap">
