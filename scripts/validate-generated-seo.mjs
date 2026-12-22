@@ -46,7 +46,8 @@ for (const [locale, ids] of [['es', esIds], ['en', enIds]]) {
   for (const id of ids) {
     const url = `${base}/${prefix}/${id}`;
     assert.ok(pages.has(url), `Falta en sitemap: ${url}`);
-    assert.ok(pages.get(`${base}/${prefix}/`).links.some(link => link.href === url), `Falta en índice ${locale}: ${id}`);
+    // Las que el catálogo saca de la lista se alcanzan desde sus fichas vecinas (rastreo de abajo).
+    if (!manifest.ocultas?.includes(id)) assert.ok(pages.get(`${base}/${prefix}/`).links.some(link => link.href === url), `Falta en índice ${locale}: ${id}`);
     const html = pages.get(url).html;
     if (enIds.has(id)) {
       assert.ok(esIds.has(id), `EN sin fuente española: ${id}`);
@@ -59,19 +60,21 @@ for (const [locale, ids] of [['es', esIds], ['en', enIds]]) {
 
 for (const id of manifest.escuelas) {
   const url = `${base}/modelos/escuelas/${id}/`;
+  assert.ok(pages.has(url), `Escuela fuera del sitemap: ${id}`);
+  assert.ok(bodyOnly(pages.get(url).html).split(/\s+/).length > 300, `Escuela sin texto propio: ${id}`);
   assert.ok(pages.get(`${base}/modelos/`).links.some(link => link.href === url), `Escuela huérfana: ${id}`);
 }
 
 // Crawl only real HTML links, without the sitemap as a discovery seed.
 const reached = new Set();
-const queue = [`${base}/`];
+const queue = [`${base}/modelos/`];
 while (queue.length) {
   const url = queue.shift();
   if (reached.has(url) || !pages.has(url)) continue;
   reached.add(url);
   queue.push(...pages.get(url).links.map(link => link.origin + link.pathname));
 }
-for (const url of urls) assert.ok(reached.has(url), `Huérfana desde la home: ${url}`);
+for (const url of urls) assert.ok(reached.has(url), `Huérfana desde la Lista: ${url}`);
 for (const {links} of pages.values()) for (const link of links) {
   if (link.origin !== base || link.search || link.hash) continue;
   if (/^\/(?:modelos|en\/models)\/[^/]+$/.test(link.pathname)) {

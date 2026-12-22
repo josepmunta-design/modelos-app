@@ -343,7 +343,8 @@ export function initComparison(doc, win) {
     trigger.addEventListener('click', () => {
       const path = win.location.pathname;
       const pathId = path.startsWith(base) ? path.slice(base.length).replace(/\/$/, '') : '';
-      const currentId = win.TMPS_ATLAS?.getState().modelId || win.__CURRENT_MODEL_ID;
+      const selectedId = win.TMPS_ATLAS?.getState().modelId || win.__CURRENT_MODEL_ID;
+      const currentId = win.TMPS_ATLAS?.publicId?.(selectedId) || selectedId;
       const id = (trigger.id === 'atlasCompareProfile' && currentId) || pathId;
       const previous = selected.filter(Boolean);
       open(ID.test(id) && !previous.includes(id) ? [id] : previous, trigger);

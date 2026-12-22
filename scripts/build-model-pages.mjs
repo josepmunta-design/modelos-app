@@ -1,8 +1,8 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { buildEscuelaPages } from './build-escuela-pages.mjs';
-import { schoolFor, normalizeGroup, renderDirectory, replaceDirectory, replaceModelContent, buildSchoolsIndex } from './seo-navigation.mjs';
+import { loadEscuelasContenido, modelosDeEscuela, rangoDeAnios, schoolStructuredData } from './build-escuela-pages.mjs';
+import { schoolFor, normalizeGroup, isMainListModel, renderDirectory, renderSchoolChips, replaceBlock, replaceDirectory, replaceModelContent, buildSchoolsIndex } from './seo-navigation.mjs';
 
 const ROOT = process.cwd();
 const SOURCE_PUBLIC_DIR = path.join(ROOT, 'public');
@@ -546,6 +546,14 @@ async function readJsonFile(filePath) {
   return JSON.parse(await fs.readFile(filePath, 'utf8'));
 }
 
+// Fichas que el índice de escuelas saca de la lista (las anota build-atlas-data).
+async function loadHiddenIds() {
+  try {
+    const source = await fs.readFile(path.join(PUBLIC_DIR, 'atlas', 'generated-data', 'manifest.js'), 'utf8');
+    return new Set(JSON.parse(source.replace(/^[^=]*=/, '').replace(/;\s*$/, '')).hidden || []);
+  } catch { return new Set(); }
+}
+
 async function loadModels() {
   if (MODEL_PAGES_DATA_ROOT) {
     console.log(`Fuente: repositorio de datos local ${path.resolve(MODEL_PAGES_DATA_ROOT)}.`);
@@ -670,7 +678,8 @@ async function prepareInteractiveTemplate() {
 
   html = html.replace(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi, (match, attributes, content) => {
     const normalizedAttributes = String(attributes || '').trim();
-    if (!content.trim() || /\bsrc\s*=/i.test(normalizedAttributes) || /application\/ld\+json/i.test(normalizedAttributes)) {
+    // data-inline: arranque mínimo que debe ejecutarse antes de pintar.
+    if (!content.trim() || /\bdata-inline\b/i.test(normalizedAttributes) || /\bsrc\s*=/i.test(normalizedAttributes) || /application\/ld\+json/i.test(normalizedAttributes)) {
       return match;
     }
 
@@ -718,9 +727,8 @@ function renderGrupoLink(model, locale) {
 function modelBreadcrumbs(model, locale) {
   const school = schoolFor(model);
   return [
-    { name: locale.code === 'es' ? 'Atlas de la psicoterapia' : 'Atlas of psychotherapy', item: `${BASE_URL}/` },
-    school ? { name: school.titulo, item: `${BASE_URL}/modelos/escuelas/${school.id}/` }
-      : { name: locale.libraryName, item: `${BASE_URL}/${locale.path}/` },
+    { name: locale.code === 'es' ? 'Atlas de la psicoterapia' : 'Atlas of psychotherapy', item: `${BASE_URL}/${locale.path}/` },
+    ...(school ? [{ name: school.titulo, item: `${BASE_URL}/modelos/escuelas/${school.id}/` }] : []),
     { name: model.label, item: modelUrl(model.id, locale) }
   ];
 }
@@ -781,7 +789,9 @@ export function renderModelPage(model, allModels, interactiveTemplate, localeCod
     ]
   };
 
-  let html = replaceDirectory(interactiveTemplate);
+  // La ficha no arrastra la cabecera de la lista: su único H1 es el modelo.
+  let html = replaceBlock(replaceDirectory(interactiveTemplate), 'LIBRARY HOME', '')
+    .replace('<body class="atlas-list-home">', '<body>');
   html = html.replace(/<html\b([^>]*)\blang=(['"])[^'"]*\2/i, `<html$1lang="${locale.code}"`);
   if (localeCode === 'en') {
     html = html.replaceAll('href="/modelos/?view=', 'href="/en/models/?view=');
@@ -824,6 +834,82 @@ export function renderModelPage(model, allModels, interactiveTemplate, localeCod
   }
   html = replaceModelContent(html, renderSeoArticle(model, related, locale));
   return html;
+}
+
+// Cabecera de la Lista. `more` queda plegado: está en el HTML y a un clic.
+export function renderLibraryHead({ eyebrow, title, lead, more = [] }, locale = 'es') {
+  return `<p class="library-eyebrow" id="libraryEyebrow">${escapeHtml(eyebrow)}</p>
+          <h1 class="library-title" id="libraryTitle">${escapeHtml(title)}</h1>
+          <p class="library-lead" id="libraryLead">${escapeHtml(lead)}</p>
+          <details class="library-more" id="libraryMore"${more.length ? '' : ' hidden'}><summary>${locale === 'en' ? 'About this tradition' : 'Sobre esta tradición'}</summary><div id="libraryMoreText">${more.map(text => `<p>${escapeHtml(text)}</p>`).join('')}</div></details>`;
+}
+
+export function libraryHeadCopy(count, locale = 'es') {
+  return locale === 'en'
+    ? { eyebrow: '', title: 'Psychotherapy models', lead: `${count} models, from Freud to today: how each one explains suffering, how it understands change and what it does in session.` }
+    : { eyebrow: '', title: 'Modelos de psicoterapia', lead: `${count} modelos, de Freud a hoy: cómo explica cada uno el sufrimiento, cómo entiende el cambio y qué hace en sesión.` };
+}
+
+function schoolEyebrow(modelos) {
+  const rango = rangoDeAnios(modelos);
+  return [`${modelos.length} ${modelos.length === 1 ? 'modelo' : 'modelos'}`, rango && (rango.desde === rango.hasta ? String(rango.desde) : `${rango.desde}–${rango.hasta}`)].filter(Boolean).join(' · ');
+}
+
+// La Lista ya filtrada por una escuela, con su texto, su canonical y su schema.
+// Antes esta URL devolvía la biblioteca genérica y Google la descartaba.
+export function renderSchoolPage(escuela, modelos, allModels, interactiveTemplate) {
+  const url = `${BASE_URL}/modelos/escuelas/${escuela.id}/`;
+  const title = `${escuela.titulo} | Atlas de la psicoterapia`;
+  const ocultas = allModels.filter(model => model.__hidden && schoolFor(model)?.id === escuela.id);
+  let html = replaceDirectory(interactiveTemplate, renderDirectory([...modelos, ...ocultas]))
+    .replace('id="libraryHome" data-school=""', `id="libraryHome" data-school="${escuela.id}"`);
+  html = replaceBlock(html, 'LIBRARY HEAD', renderLibraryHead({ eyebrow: schoolEyebrow(modelos), title: escuela.titulo, lead: escuela.entradilla, more: escuela.intro }));
+  html = replaceBlock(html, 'LIBRARY SCHOOLS', renderSchoolChips(allModels, { current: escuela.id }));
+  html = replaceElementTextById(html, 'title', 'seoTitle', title);
+  html = replaceAttributeById(html, 'link', 'seoCanonical', 'href', url);
+  html = replaceAttributeById(html, 'link', 'seoAlternateEs', 'href', url);
+  html = replaceAttributeById(html, 'link', 'seoAlternateDefault', 'href', url);
+  html = removeElementById(html, 'link', 'seoAlternateEn');
+  for (const id of ['seoDescription', 'seoOgDescription', 'seoTwitterDescription']) html = replaceAttributeById(html, 'meta', id, 'content', escuela.descripcionMeta);
+  for (const id of ['seoOgTitle', 'seoTwitterTitle']) html = replaceAttributeById(html, 'meta', id, 'content', title);
+  html = replaceAttributeById(html, 'meta', 'seoOgUrl', 'content', url);
+  html = html.replace(
+    /<script\b[^>]*\bid=["']seoStructuredData["'][^>]*>[\s\S]*?<\/script>/i,
+    () => `<script id="seoStructuredData" type="application/ld+json">${safeJsonForHtml(schoolStructuredData(escuela, modelos, url))}</script>`
+  );
+  return html;
+}
+
+export function renderSpanishLibraryPage(template, models = []) {
+  let html = replaceDirectory(template, renderDirectory(models.filter(model => !model.__hidden)));
+  html = replaceBlock(html, 'LIBRARY HEAD', renderLibraryHead(libraryHeadCopy(models.filter(isMainListModel).length)));
+  return replaceBlock(html, 'LIBRARY SCHOOLS', renderSchoolChips(models));
+}
+
+// Las fichas no llevan la cabecera de la Lista en su HTML (sería texto repetido
+// en cientos de páginas). La app la pide aquí si el lector cierra la ficha.
+export function libraryHomeFragment(html) {
+  return html.match(/<!-- LIBRARY HOME START -->([\s\S]*?)<!-- LIBRARY HOME END -->/)?.[1].trim() || '';
+}
+
+async function buildSchoolPages(models, interactiveTemplate) {
+  const generadas = [], vacias = [];
+  const total = models.filter(isMainListModel).length;
+  // La clave '' es la cabecera general, sin filtro.
+  const textos = { es: { '': { ...libraryHeadCopy(total), more: [] } }, en: { '': { ...libraryHeadCopy(total, 'en'), more: [] } } };
+  for (const escuela of await loadEscuelasContenido()) {
+    const modelos = modelosDeEscuela(escuela, models);
+    // Una escuela sin modelos daría una página vacía: mejor no publicarla.
+    if (!modelos.length) { vacias.push(escuela.id); continue; }
+    const dir = path.join(MODELS_DIR, 'escuelas', escuela.id);
+    await fs.mkdir(dir, { recursive: true });
+    await fs.writeFile(path.join(dir, 'index.html'), renderSchoolPage(escuela, modelos, models, interactiveTemplate), 'utf8');
+    textos.es[escuela.id] = { eyebrow: schoolEyebrow(modelos), title: escuela.titulo, lead: escuela.entradilla, description: escuela.descripcionMeta, more: escuela.intro };
+    generadas.push(escuela.id);
+  }
+  // La app lee estos textos al cambiar de escuela sin recargar.
+  await fs.writeFile(path.join(GENERATED_ASSETS_DIR, 'escuelas.json'), JSON.stringify(textos), 'utf8');
+  return { generadas, vacias };
 }
 
 export function renderEnglishLibraryPage(interactiveTemplate, models = []) {
@@ -869,7 +955,10 @@ export function renderEnglishLibraryPage(interactiveTemplate, models = []) {
     `<script id="seoStructuredData" type="application/ld+json">${safeJsonForHtml(structuredData)}</script>`
   );
   html = html.replace('</head>', '  <meta name="translation-status" content="reviewed">\n  <meta property="og:locale:alternate" content="es_ES">\n</head>');
-  html = replaceModelContent(html, `<article class="seo-article"><h1>Atlas of psychotherapy</h1><p>${escapeHtml(description)}</p></article>`);
+  const groupLabels = Object.fromEntries(models.map(model => [schoolFor(model)?.grupo, model.grupo]).filter(([group]) => group));
+  html = replaceBlock(html, 'LIBRARY HEAD', renderLibraryHead(libraryHeadCopy(models.filter(isMainListModel).length, 'en'), 'en'));
+  html = replaceBlock(html, 'LIBRARY SCHOOLS', renderSchoolChips(models, { locale: 'en', labels: groupLabels }));
+  html = replaceModelContent(html, `<article class="seo-article"><h2>Atlas of psychotherapy</h2><p>${escapeHtml(description)}</p></article>`);
   html = replaceDirectory(html, renderDirectory(models, 'en'));
   return html;
 }
@@ -948,6 +1037,9 @@ export async function build() {
     en: uniqueModels(loaded.en, 'en')
   };
 
+  const hidden = await loadHiddenIds();
+  for (const model of [...modelsByLocale.es, ...modelsByLocale.en]) if (hidden.has(model.id)) model.__hidden = true;
+
   if (!modelsByLocale.es.length) throw new Error('No hay modelos válidos para generar.');
 
   const previous = await readPreviousManifest();
@@ -962,7 +1054,9 @@ export async function build() {
 
   await writeLocalePages(modelsByLocale.es, MODELS_DIR, interactiveTemplate, 'es', englishModelIds);
   await writeLocalePages(modelsByLocale.en, EN_MODELS_DIR, interactiveTemplate, 'en', englishModelIds, modelsByLocale.es);
-  await fs.writeFile(path.join(EN_MODELS_DIR, 'index.html'), renderEnglishLibraryPage(interactiveTemplate, modelsByLocale.en), 'utf8');
+  const englishLibrary = renderEnglishLibraryPage(interactiveTemplate, modelsByLocale.en);
+  await fs.writeFile(path.join(EN_MODELS_DIR, 'index.html'), englishLibrary, 'utf8');
+  await fs.writeFile(path.join(GENERATED_ASSETS_DIR, 'library-home-en.html'), libraryHomeFragment(englishLibrary), 'utf8');
 
   await Promise.all([['es', MODELS_DIR], ['en', EN_MODELS_DIR]].map(([locale, dir]) =>
     fs.writeFile(path.join(dir, 'compare-catalog.json'), JSON.stringify(buildPublicComparisonCatalog(modelsByLocale[locale])), 'utf8')
@@ -994,10 +1088,13 @@ export async function build() {
 
   // Las paginas de escuela reutilizan el corpus ya cargado aqui: asi no hay
   // dos fuentes de verdad ni un listado que se quede atras al crecer el Atlas.
-  const escuelas = await buildEscuelaPages(modelsByLocale.es, PUBLIC_DIR);
-  manifest.escuelas = escuelas.generadas.map((e) => e.id);
+  const escuelas = await buildSchoolPages(modelsByLocale.es, interactiveTemplate);
+  manifest.escuelas = escuelas.generadas;
+  manifest.ocultas = [...hidden];
   const libraryTemplate = await fs.readFile(APP_TEMPLATE_PATH, 'utf8');
-  await fs.writeFile(path.join(MODELS_DIR, 'index.html'), replaceDirectory(libraryTemplate, renderDirectory(modelsByLocale.es)), 'utf8');
+  const spanishLibrary = renderSpanishLibraryPage(libraryTemplate, modelsByLocale.es);
+  await fs.writeFile(path.join(MODELS_DIR, 'index.html'), spanishLibrary, 'utf8');
+  await fs.writeFile(path.join(GENERATED_ASSETS_DIR, 'library-home-es.html'), libraryHomeFragment(spanishLibrary), 'utf8');
   const schoolsTemplate = await fs.readFile(path.join(SOURCE_PUBLIC_DIR, 'escuelas', 'index.html'), 'utf8');
   await fs.mkdir(path.join(PUBLIC_DIR, 'escuelas'), { recursive: true });
   await fs.writeFile(path.join(PUBLIC_DIR, 'escuelas', 'index.html'), await buildSchoolsIndex(modelsByLocale.es, schoolsTemplate), 'utf8');

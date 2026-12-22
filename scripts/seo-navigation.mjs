@@ -8,14 +8,48 @@ export function schoolFor(model) {
   return escuelas.find(school => [school.grupo, ...(school.alias || [])].some(group => normalizeGroup(group) === normalizeGroup(model.__canonicalGroup || model.grupo)));
 }
 
+const byYear = locale => (a, b) => (Number(a.year) || 0) - (Number(b.year) || 0) || String(a.label || '').localeCompare(String(b.label || ''), locale);
+// La lista general no mezcla estos dos grupos con los modelos de terapia: se
+// llega a ellos por su propia página. Mismo criterio que baseListByGroupingMode
+// en library.js; si cambia uno, cambia el otro.
+const SEPARATE_SCHOOLS = new Set(['fronteras', 'epistemologia']);
+export const isMainListModel = model => !model.__hidden && !SEPARATE_SCHOOLS.has(schoolFor(model)?.id);
+
+export function schoolCounts(models) {
+  // Las que no entran en «Todos» van al final.
+  return escuelas.toSorted((a, b) => SEPARATE_SCHOOLS.has(a.id) - SEPARATE_SCHOOLS.has(b.id))
+    .map(school => ({ school, count: modelosDeEscuela(school, models).length })).filter(item => item.count);
+}
+
+// Accesos a cada escuela: enlaces reales en el HTML y filtros al cargar la app.
+export function renderSchoolChips(models, { locale = 'es', current = '', labels = {} } = {}) {
+  const en = locale === 'en';
+  const link = (href, id, label, count) => `<a class="library-school" href="${href}" data-library-school="${id}"${id === current ? ' aria-current="page"' : ''}>${escapeHtml(label)} <span>${count}</span></a>`;
+  return [
+    link(en ? '/en/models/' : '/modelos/', '', en ? 'All' : 'Todos', models.filter(isMainListModel).length),
+    ...schoolCounts(models).map(({ school, count }) => link(`/${en ? 'en/models/schools' : 'modelos/escuelas'}/${school.id}/`, school.id, labels[school.grupo] || school.grupo, count)),
+  ].join('');
+}
+
+export function replaceBlock(html, name, content) {
+  const pattern = new RegExp(`<!-- ${name} START -->[\\s\\S]*?<!-- ${name} END -->`);
+  if (!pattern.test(html)) throw new Error(`Falta el bloque ${name} en la plantilla`);
+  return html.replace(pattern, () => `<!-- ${name} START -->${content}<!-- ${name} END -->`);
+}
+
+// Mismo orden que pinta la app (por año, en una sola lista) para que la página
+// no cambie de sitio al cargar. Los grupos aparte van después, enlazados.
 export function renderDirectory(models, locale = 'es') {
   const en = locale === 'en';
-  const links = list => list.map(m => `<a href="/${en ? 'en/models' : 'modelos'}/${encodeURIComponent(m.id)}" class="mi-item" data-id="${encodeURIComponent(m.id)}"><div class="mi-shell"><div class="mi-avatar"><div class="mi-avatarFallback" aria-hidden="true">${escapeHtml(String(m.autores || '').split(/\s+/).slice(0, 2).map(part => part[0]).join(''))}</div></div><div class="mi-body"><div class="mi-top"><div class="mi-titleWrap"><span class="mi-accentDot" aria-hidden="true"></span><div class="mi-title">${escapeHtml(m.label)}</div></div><div class="mi-meta"><div class="mi-year">${escapeHtml(m.year ?? '-')}</div></div></div><div class="mi-sub">${escapeHtml(m.autores || '-')}</div></div></div></a>`).join('\n');
-  if (en) return links(models);
-  const groups = escuelas.map(school => ({ school, models: modelosDeEscuela(school, models) })).filter(group => group.models.length);
-  const body = groups.map(({school, models: group}) => `<section class="mi-section"><div class="mi-sectionHeader"><span class="mi-sectionLine"></span><span class="mi-sectionLabel"><a href="/modelos/escuelas/${school.id}/">${escapeHtml(school.grupo)}</a></span><span class="mi-sectionLine"></span></div>${links(group)}</section>`).join('\n');
-  const ungrouped = models.filter(m => !schoolFor(m));
-  return body + links(ungrouped);
+  const card = m => `<a href="/${en ? 'en/models' : 'modelos'}/${encodeURIComponent(m.id)}" class="mi-item" data-id="${encodeURIComponent(m.id)}"><div class="mi-shell"><div class="mi-avatar"><div class="mi-avatarFallback" aria-hidden="true">${escapeHtml(String(m.autores || '').split(/\s+/).slice(0, 2).map(part => part[0]).join(''))}</div></div><div class="mi-body"><div class="mi-top"><div class="mi-titleWrap"><span class="mi-accentDot" aria-hidden="true"></span><div class="mi-title">${escapeHtml(m.label)}</div></div><div class="mi-meta"><div class="mi-year">${escapeHtml(m.year ?? '-')}</div></div></div><div class="mi-sub">${escapeHtml(m.autores || '-')}</div><div class="mi-school">${escapeHtml(m.grupo || '')}</div></div></div></a>`;
+  const section = (label, list) => list.length ? `<section class="mi-section"><div class="mi-sectionHeader"><span class="mi-sectionLine"></span><span class="mi-sectionLabel">${escapeHtml(label)}</span><span class="mi-sectionLine"></span></div>${list.toSorted(byYear(locale)).map(card).join('\n')}</section>` : '';
+  const separate = escuelas.filter(school => SEPARATE_SCHOOLS.has(school.id)).map(school => section(en ? modelosDeEscuela(school, models)[0]?.grupo || school.grupo : school.grupo, models.filter(m => schoolFor(m)?.id === school.id)));
+  const main = models.filter(isMainListModel);
+  // Una página que solo contiene un grupo aparte lo muestra como lista normal.
+  // Fuera de la lista de la app, pero publicadas: se enlazan aparte (en español,
+  // solo desde su escuela) para que ninguna quede suelta.
+  const hidden = models.filter(m => m.__hidden);
+  return section(en ? 'Models' : 'Modelos', main) + separate.join('') + section(en ? 'More profiles' : 'Otras fichas', hidden);
 }
 
 export function replaceDirectory(html, directory = '') {

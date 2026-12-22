@@ -13,6 +13,7 @@ const context = {
   typeSectionLabel: (key) => key,
   getModelTypeInfo: (model) => ({ key: model.tipo }),
   colorForSchoolLabel: () => '#7ab6b3',
+  schoolDisplayLabel: (label) => label,
   escapeHtml: (value) => String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;'),
   currentModelId: '',
   buildModelPath: (id) => `/modelos/${id}`,

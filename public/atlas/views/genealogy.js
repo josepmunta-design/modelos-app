@@ -172,11 +172,14 @@ export async function createView(host, context) {
   host.querySelector('[data-focus]').addEventListener('click', () => focus());
   host.querySelector('[data-reset]').addEventListener('click', () => { revealedSchools.clear(); interaction.clear(); draw(); focus(); });
   host.querySelector('[data-cross]').addEventListener('change', () => { const id = interaction.pinned; interaction.clear(); if (id) pin(id); });
-  host.querySelector('[data-school-jump]').addEventListener('change', event => {
-    const school = layout.schools.find(s => s.label === event.target.value);
-    const first = layout.nodes.find(node => node.grupo === event.target.value);
+  function goToSchool(label) {
+    const school = layout.schools.find(s => s.label === label);
+    const first = layout.nodes.find(node => node.grupo === label);
     if (school) scroll.scrollTo({ left: school.center * zoom - scroll.clientWidth / 2, top: first ? Math.max(0, first.y * zoom - 120) : 0, behavior: 'auto' });
-  });
+    return !!school;
+  }
+  let pendingSchool = '';
+  host.querySelector('[data-school-jump]').addEventListener('change', event => goToSchool(event.target.value));
   scroll.addEventListener('wheel', event => {
     if (!active || !layout || !event.deltaY) return;
     event.preventDefault();
@@ -225,13 +228,13 @@ export async function createView(host, context) {
     update(_filteredModels, state) {
       const changed = selectedId !== state.modelId;
       const filters = `${state.group}:${state.target}:${state.query}`;
-      if (filterSignature !== filters) { revealedSchools.clear(); filterSignature = filters; }
+      if (filterSignature !== filters) { revealedSchools.clear(); filterSignature = filters; pendingSchool = state.group === 'school' ? state.target : ''; }
       // Keep the complete genealogy visible when the library filters one school.
       models = context.data.models(); selectedId = state.modelId; draw();
       if (changed) { if (selectedId) pin(selectedId); else interaction.clear(); if (active) focus(); }
     },
-    activate() { active = true; draw(); if (selectedId) { pin(selectedId); focus(); } else if (!scroll.scrollLeft && layout.schools.length) scroll.scrollLeft = layout.schools[0].center * zoom - scroll.clientWidth / 2; },
-    deactivate() { active = false; },
+    activate() { active = true; draw(); if (selectedId) { pin(selectedId); focus(); } else if (pendingSchool && goToSchool(pendingSchool)) { host.querySelector('[data-school-jump]').value = pendingSchool; } else if (!scroll.scrollLeft && layout.schools.length) scroll.scrollLeft = layout.schools[0].center * zoom - scroll.clientWidth / 2; },
+    deactivate() { active = false; pendingSchool = ''; },
     destroy() { resize.disconnect(); minimap.destroy(); interaction?.clear(); host.replaceChildren(); },
   };
 }

@@ -1175,7 +1175,7 @@ function setPhotoImgLoaded(imgEl){
 
 function setupModelCardPhotoRetry(imgEl, baseUrl){
   if (!imgEl || !baseUrl) return;
-  const candidates = Array.from(new Set([baseUrl, ...authorPhotoFallbackUrlsFromUrl(baseUrl)].filter(Boolean)));
+  const candidates = Array.from(new Set([photoThumbUrl(baseUrl), baseUrl, ...authorPhotoFallbackUrlsFromUrl(baseUrl)].filter(Boolean)));
   let candidateIndex = 0;
   let done = false;
   setPhotoImgLoading(imgEl);
@@ -1395,7 +1395,7 @@ function typeSectionLabel(key){
     'epistemologia-base': ['type.epistemologyBase.plural', 'Epistemologías base'],
     'derivacion-epistemologica': ['type.epistemologicalDerivation.plural', 'Derivaciones epistemológicas'],
     'metateoria-ciencia': ['type.metatheory.plural', 'Metateoría de la ciencia'],
-    modelo: ['common.model.one', 'Modelo'],
+    modelo: ['type.model.plural', 'Modelos'],
     marco: ['type.framework.plural', 'Marcos teóricos'],
     programa: ['type.program.plural', 'Programas o protocolos'],
     constructo: ['type.construct.plural', 'Constructos teóricos'],
@@ -2755,7 +2755,7 @@ ISOMORPHISM_PROMISE.then(async () => {
   
   const qs = new URLSearchParams(location.search);
   IS_EMBED = ["1","true","yes"].includes((qs.get("embed") || "").toLowerCase());
-  OPEN_ID  = (qs.get("open") || "").trim();
+  OPEN_ID  = indexModelId(qs.get("open"));
   OPEN_SCHOOL = (qs.get("school") || "").trim();
 
 
@@ -4166,6 +4166,19 @@ async function renderMiniMapBgLazy(m){
   try{
     const bgSvg = document.getElementById('miniMapSvgBg');
     if (!bgSvg) return;
+
+    // D3 y el mapa (unos 280 KB) solo se piden cuando el lector se acerca.
+    if (typeof IntersectionObserver === 'function'){
+      await new Promise((resolve) => {
+        const observer = new IntersectionObserver((entries) => {
+          if (!entries.some((entry) => entry.isIntersecting)) return;
+          observer.disconnect();
+          resolve();
+        }, { rootMargin:'400px 0px' });
+        observer.observe(bgSvg.parentElement || bgSvg);
+      });
+      if (!bgSvg.isConnected) return;
+    }
 
     const d3ok = await (D3_READY_PROMISE || ensureD3().catch(() => false));
     const topook = await (TOPO_READY_PROMISE || ensureTopojson().catch(() => false));
@@ -5603,7 +5616,7 @@ function infoFadeIn(){
 // mounting the library or replace it with an index stub after a failed fetch.
 function hasGeneratedModelFallback(id){
   const key = String(id ?? '').trim();
-  return !!key && document.getElementById('seoArticle')?.dataset.generatedModel === key;
+  return !!key && document.getElementById('seoArticle')?.dataset.generatedModel === publicModelId(key);
 }
 
 function hasInteractiveFicheDetails(model){
@@ -5631,6 +5644,7 @@ function endModelInfoPending(id){
   document.body.classList.remove('model-info-pending');
   delete document.body.dataset.pendingModelId;
   modelInfoEl?.removeAttribute('aria-busy');
+  document.dispatchEvent(new Event('atlas:profile-ready'));
 }
 
 // ================= MODO LECTURA PANEL DERECHO (SUAVE) =================
@@ -6658,6 +6672,7 @@ function buildModelListItemMarkup(model, options = {}){
           </div>
         </div>
         <div class="mi-sub">${authorText}</div>
+        <div class="mi-school">${escapeHtml(schoolDisplayLabel(model.grupo) || model.grupo || '')}</div>
       </div>
     </div>
   </a>
@@ -6785,13 +6800,15 @@ function setModelSearchOpen(open, { clear = false } = {}){
   if (clear){
     modelSearchQuery = '';
     if (modelSearchInputEl) modelSearchInputEl.value = '';
+    document.dispatchEvent(new Event('atlas:filters-change'));
     renderModelsList();
   }
 
   if (nextOpen){
     requestAnimationFrame(() => modelSearchInputEl?.focus());
   }else{
-    modelSearchOpenEl?.focus();
+    // En la lista a todo el ancho el buscador siempre está visible y no hay botón.
+    (modelSearchOpenEl?.offsetParent ? modelSearchOpenEl : modelSearchInputEl)?.focus();
   }
 }
 
@@ -8484,7 +8501,7 @@ if (window.__SMH){
             : (collection
               ? escapeHtml(uiText('overview.collection.kicker', 'Colección temática'))
               : escapeHtml(uiText('overview.school.psychotherapySchool', 'Escuela psicoterapéutica')))}</p>
-          <h1 class="school-editorialTitle">${escapeHtml(editorialTitle)}</h1>
+          <h2 class="school-editorialTitle">${escapeHtml(editorialTitle)}</h2>
           <p class="school-editorialSubtitle">${escapeHtml(subtitle)}</p>
         </div>
 
@@ -8580,7 +8597,7 @@ function renderAllModelsOverviewHtml(){
       <div class="school-editorialHero">
         <div class="school-editorialMain">
           <p class="school-editorialKicker">${escapeHtml(uiText('overview.all.kicker', 'Biblioteca completa'))}</p>
-          <h1 class="school-editorialTitle">${escapeHtml(uiText('overview.all.title', 'Todos los modelos'))}</h1>
+          <h2 class="school-editorialTitle">${escapeHtml(uiText('overview.all.title', 'Todos los modelos'))}</h2>
           <p class="school-editorialSubtitle">${escapeHtml(uiText('overview.all.subtitle', 'Historia, escuelas y conexiones en una sola mirada.'))}</p>
         </div>
 
@@ -8663,7 +8680,7 @@ function renderProcessOverviewHtml(){
       <div class="school-editorialHero">
         <div class="school-editorialMain">
           <p class="school-editorialKicker">${escapeHtml(uiText('overview.process.changeProcess', 'Proceso de cambio'))}${procId ? ` · ${escapeHtml(procId)}` : ''}</p>
-          <h1 class="school-editorialTitle">${escapeHtml(procLabel)}</h1>
+          <h2 class="school-editorialTitle">${escapeHtml(procLabel)}</h2>
           ${procSubtitle ? `<p class="school-editorialSubtitle">${escapeHtml(procSubtitle)}</p>` : ''}
         </div>
         <div class="school-editorialSide">
@@ -8719,7 +8736,7 @@ function renderDimensionOverviewHtml(){
       <div class="school-editorialHero">
         <div class="school-editorialMain">
           <p class="school-editorialKicker">${escapeHtml(uiText('overview.dimension.changeDimension', 'Dimensión de cambio'))}${dimNum ? ` · ${escapeHtml(dimNum)}` : ''}</p>
-          <h1 class="school-editorialTitle">${escapeHtml(dimName)}</h1>
+          <h2 class="school-editorialTitle">${escapeHtml(dimName)}</h2>
         </div>
         <div class="school-editorialSide">
           <p class="school-editorialIntro">${escapeHtml(dimDesc)}</p>
@@ -8760,7 +8777,7 @@ function renderTagsOverviewHtml(){
       <div class="school-editorialHero">
         <div class="school-editorialMain">
           <p class="school-editorialKicker">${escapeHtml(uiText('overview.tags.index', 'Índice transversal'))}</p>
-          <h1 class="school-editorialTitle">Tags</h1>
+          <h2 class="school-editorialTitle">Tags</h2>
           <p class="school-editorialSubtitle">${escapeHtml(uiText('overview.tags.subtitle', 'Otra forma de leer la biblioteca.'))}</p>
         </div>
 
@@ -12670,6 +12687,37 @@ function markModelAsPublicView(model){
     // 4) Render ficha de modelo (sin procesos/mjps)
     // =========================================================
    function renderModelInfo(m, opts){
+  renderModelInfoContent(m, opts);
+  if (m?.id && !window.IS_EMBED) appendRelatedModels(m);
+}
+
+// Enlaces reales a la escuela y a los modelos vecinos. Mismo criterio que
+// relatedModelsFor en build-model-pages.mjs: el HTML inicial ya los trae y aquí
+// se conservan cuando la ficha interactiva lo sustituye.
+function appendRelatedModels(m){
+  const year = Number(m.year) || 0;
+  const group = normSchoolName(m.grupo);
+  const distance = (model) => year ? Math.abs((Number(model.year) || 9999) - year) : (Number(model.year) || 9999);
+  const related = (window.MODELS_ALL || [])
+    .filter((model) => isModelVisibleInApp(model) && String(model.id) !== String(m.id) && normSchoolName(model.grupo) === group)
+    .sort((a, b) => distance(a) - distance(b) || String(a.label).localeCompare(String(b.label), MODELOS_LOCALE))
+    .slice(0, 6);
+  const collection = collectionDefinitionForSchool(m.grupo);
+  const schoolPath = isEpistemologiaModel(m)
+    ? routePathForSchool('epistemology', '')
+    : (collection ? routePathForSchool('collection', collection.id) : routePathForSchool('school', m.grupo));
+  if (!related.length && !schoolPath) return;
+  modelInfoEl.querySelector('.fiche-related')?.remove();
+  const schoolLabel = schoolDisplayLabel(m.grupo) || m.grupo || '';
+  modelInfoEl.insertAdjacentHTML('beforeend', `
+    <nav class="fiche-related" aria-label="${escapeHtml(uiText('fiche.related', 'Modelos relacionados'))}">
+      <h2>${escapeHtml(uiText('fiche.related', 'Modelos relacionados'))}</h2>
+      <ul>${related.map((model) => `<li><a href="${buildModelPath(model.id)}" data-related-id="${escapeHtml(model.id)}"><span>${escapeHtml(model.label)}</span><small>${escapeHtml([model.autores, model.year].filter(Boolean).join(' · '))}</small></a></li>`).join('')}</ul>
+      ${schoolPath ? `<a class="fiche-related-school" href="${schoolPath}">${escapeHtml(uiText('fiche.relatedSchool', `Ver toda la escuela: ${schoolLabel}`, { school:schoolLabel }))}</a>` : ''}
+    </nav>`);
+}
+
+   function renderModelInfoContent(m, opts){
   const skipGraphRender = !!(opts && opts.skipGraphRender);
   window.__RENDER_MODEL_INFO_COUNT = (window.__RENDER_MODEL_INFO_COUNT || 0) + 1;
   console.log('[PERF] renderModelInfo', window.__RENDER_MODEL_INFO_COUNT, m?.id, m?.label);
@@ -15694,7 +15742,7 @@ schoolSelect.addEventListener('change', async () => {
 // =========================
 window.__QS = window.__QS || new URLSearchParams(location.search);
 window.IS_EMBED  = ["1","true","yes"].includes((window.__QS.get("embed") || "").toLowerCase());
-window.OPEN_ID = (window.__QS.get("open") || getModelIdFromPath() || "").trim();
+window.OPEN_ID = indexModelId(window.__QS.get("open")) || getModelIdFromPath();
 
 // La clase is-embed debe estar puesta ANTES del primer render (openModel más abajo):
 // si se añade después, el primer pintado de la ficha usa el CSS de escritorio
@@ -15712,6 +15760,24 @@ function getAtlasFilteredModels(){
   if (['tags','dimension','process'].includes(mode) && !hasPremiumGroupingAccess()) return [];
   return applyGroupingFilterAndSort(baseListByGroupingMode(mode), mode)
     .filter(model => !modelSearchQuery || modelMatchesSearch(model, modelSearchQuery));
+}
+// La escuela elegida en la Lista llega ya marcada a la Red. Solo se aplica cuando
+// cambia: después mandan los puntos de color de la propia Red.
+let networkLibraryScope = 'all:';
+function followLibrarySchoolInNetwork(){
+  const scoped = ['school', 'collection'].includes(listGroupingMode) && !!groupingTarget;
+  const scope = scoped ? `${listGroupingMode}:${groupingTarget}` : 'all:';
+  if (scope === networkLibraryScope) return;
+  const schools = ensureNetworkSchoolFilters();
+  const only = scoped ? schools.filter((school) => (listGroupingMode === 'school'
+    ? school === groupingTarget
+    : collectionDefinitionForSchool(school)?.id === groupingTarget)) : [];
+  // Con el catálogo a medio cargar no hay escuelas que marcar todavía.
+  if (scoped && !only.length) return;
+  networkLibraryScope = scope;
+  const active = NETWORK_FILTER_STATE.activeSchools;
+  active.clear();
+  (only.length ? only : schools).forEach((school) => active.add(school));
 }
 let atlasLegacyViewQueue = Promise.resolve();
 const atlasLibrary = {
@@ -15734,7 +15800,17 @@ const atlasLibrary = {
     return value;
   },
   libraryPath: () => window.TMPS_MODELOS_I18N?.buildLibraryPath() || '/modelos/',
+  syncLibrarySeo: () => setLibrarySeo(),
+  schoolInfo: label => SCHOOL_INFO[label] || null,
+  setGroup: group => handleGroupingModeChange(group),
+  rangeOf: models => {
+    const years = models.map(model => Number(model.year)).filter(year => year > 0);
+    return years.length ? [Math.min(...years), Math.max(...years)] : null;
+  },
+  uiText,
   modelIdFromPath: getModelIdFromPath,
+  publicId: publicModelId,
+  indexId: indexModelId,
   hideWelcome: () => { try { hideLanding(); } catch {} },
   openModel: id => openModel(id, { updateUrl: false }),
   dismissProfile: () => {
@@ -15751,6 +15827,7 @@ const atlasLibrary = {
   setView: view => {
     atlasLegacyViewQueue = atlasLegacyViewQueue.catch(() => {}).then(async () => {
       const next = view === 'network' ? 'network' : listGroupingMode;
+      if (view === 'network') followLibrarySchoolInNetwork();
       if (groupingMode !== next) await handleGroupingModeChange(next);
       setInfoFullscreen(false); setMobileModelPanelLowered(false);
     });
@@ -15770,7 +15847,8 @@ const atlasLibrary = {
     }
     modelSearchQuery = state.query || '';
     if (modelSearchInputEl) modelSearchInputEl.value = modelSearchQuery;
-    if (modelSearchQuery) setModelSearchOpen(true);
+    // Sin foco: restaurar una búsqueda no debe abrir el teclado ni mover la página.
+    modelSearchShellEl?.classList.toggle('is-open', !!modelSearchQuery);
     renderModelsList();
   },
 };

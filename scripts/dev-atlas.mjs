@@ -20,6 +20,7 @@ const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, `http://127.0.0.1:${port}`);
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); res.end(); return; }
     if (url.pathname === '/api/billing-status') { res.writeHead(200, { 'Content-Type': mime['.json'] }); res.end('{"active":false}'); return; }
+    if (url.pathname === '/') { res.writeHead(302, { Location: '/modelos/' }); res.end(); return; }
     const aliases = { '/mapamundi/': 'map', '/genealogia/': 'genealogy' };
     const legacy = aliases[url.pathname.replace(/\/?(?:index\.html)?$/, '/')];
     if (legacy) { url.searchParams.set('view', legacy); res.writeHead(302, { Location: `/modelos/${url.search}` }); res.end(); return; }
@@ -36,7 +37,7 @@ const server = http.createServer(async (req, res) => {
       try { await fs.stat(file); }
       catch {
         if (process.env.ATLAS_REQUIRE_GENERATED === '1') throw new Error('Generated route missing');
-        file = path.extname(requested) && !requested.endsWith('index.html') ? requested : path.join(publicRoot, 'modelos', 'index.html');
+        file = path.extname(requested) && !requested.endsWith('index.html') ? requested : path.join(publicRoot, ...(url.pathname.startsWith('/en/') ? ['en', 'models'] : ['modelos']), 'index.html');
       }
     } else if (url.pathname === '/atlas' || url.pathname === '/atlas/') file = path.join(publicRoot, 'modelos', 'index.html');
     else file = inside(publicRoot, decodeURIComponent(url.pathname));

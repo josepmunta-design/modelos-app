@@ -129,3 +129,21 @@ La ficha de Soluciones devolvía el mismo HTML con estado 200 en el dominio prin
 ### Informe de lectura de Search Console
 
 Ejecutar `node scripts/search-console-report.mjs public/sitemap.xml [URL1 URL2 ...]` con `GSC_ACCESS_TOKEN` de OAuth (scope `https://www.googleapis.com/auth/webmasters.readonly`) en el entorno. Usar `GSC_SITE_URL` si la propiedad verificada es de dominio (`sc-domain:tumentorpsicologia.com`) en lugar del prefijo de URL. No guardar tokens en Git, junto al informe ni en Vercel. El comando usa la ventana de 90 días con margen para datos definitivos y propone hasta 15 fichas; inspecciona de forma opcional hasta diez URL canónicas. No envía el sitemap, no solicita indexación y no modifica las fichas. Sin rendimiento para una URL no significa que Google no la haya indexado.
+
+## Cambio del 22 de diciembre de 2026: la Lista como inicio
+
+Sustituye a lo dicho arriba sobre la portada y las escuelas.
+
+- **Escuelas.** `/modelos/escuelas/<id>/` devolvía la biblioteca general, con el
+  canonical de `/modelos/`. Ahora son 13 páginas con título, descripción, texto,
+  canonical y datos estructurados propios, y están en el sitemap.
+- **Fichas.** Al cargar la aplicación, `/modelos/<id>` se convertía en
+  `/modelos/?open=<id>` y la ficha perdía todos sus enlaces. Ahora conserva su
+  dirección, y tiene enlaces a seis fichas vecinas y a su escuela.
+- **Copias.** `/modelosnou/`, `index-tarjes.html` y dos copias de seguridad
+  estaban abiertas a los buscadores sin canonical. Están en `backups/` y sus
+  direcciones redirigen a `/modelos/`. `/genealogia2/` lleva `noindex`.
+- **Inicio.** `/` redirige de forma permanente a `/modelos/` y sale del sitemap.
+- **Identificadores.** Nueve fichas se enlazaban desde la lista con un id distinto
+  del de su página y daban error. Se corrige con `manifest.ids`; lo definitivo
+  sería unificar los ids en `tmps-data`.

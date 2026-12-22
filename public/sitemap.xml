@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://apps.tumentorpsicologia.com/</loc>
-  </url>
-  <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/" />
@@ -14,6 +11,45 @@
     <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/modelos/escuelas/psicoanalisis/</loc>
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/modelos/escuelas/conductismo/</loc>
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/modelos/escuelas/cognitivo/</loc>
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/modelos/escuelas/humanista/</loc>
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/modelos/escuelas/sistemico/</loc>
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/modelos/escuelas/constructivista/</loc>
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/modelos/escuelas/integrativo/</loc>
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/modelos/escuelas/transversal/</loc>
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/modelos/escuelas/otros/</loc>
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/modelos/escuelas/epistemologia/</loc>
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/modelos/escuelas/psicodelicos/</loc>
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/modelos/escuelas/fronteras/</loc>
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/modelos/escuelas/terapias-expresivas-y-creativas/</loc>
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/a2naikan1940</loc>
@@ -35,6 +71,9 @@
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/ace-watts-luoma-2020</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/ace-watts-luoma-2020" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/ace-watts-luoma-2020" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/ace-watts-luoma-2020" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/act-hayes-strosahl-wilson-1999</loc>
@@ -50,6 +89,9 @@
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/aedp-2000</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/aedp-2000" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/aedp-2000" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/aedp-2000" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/analisis-bioenergetico</loc>
@@ -89,15 +131,27 @@
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/art-as-therapy-kramer-1971</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/art-as-therapy-kramer-1971" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/art-as-therapy-kramer-1971" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/art-as-therapy-kramer-1971" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/attachment-based-family-therapy-abft</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/attachment-based-family-therapy-abft" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/attachment-based-family-therapy-abft" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/attachment-based-family-therapy-abft" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/attachment-therapy-coercitiva-holding-therapy-1970</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/attachment-therapy-coercitiva-holding-therapy-1970" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/attachment-therapy-coercitiva-holding-therapy-1970" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/attachment-therapy-coercitiva-holding-therapy-1970" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/attack-therapy-synanon-1958</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/attack-therapy-synanon-1958" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/attack-therapy-synanon-1958" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/attack-therapy-synanon-1958" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/autocontrol-conductual-kanfer-karoly</loc>
@@ -107,6 +161,9 @@
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/autoinvalidacion-recursiva-semerari-mancini-1987</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/autoinvalidacion-recursiva-semerari-mancini-1987" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/autoinvalidacion-recursiva-semerari-mancini-1987" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/autoinvalidacion-recursiva-semerari-mancini-1987" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/autopoiesis-maturana-varela-1972</loc>
@@ -122,6 +179,9 @@
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/biodescodificacion-descodificacion-biologica-sabbah-fleche-1990</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/biodescodificacion-descodificacion-biologica-sabbah-fleche-1990" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/biodescodificacion-descodificacion-biologica-sabbah-fleche-1990" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/biodescodificacion-descodificacion-biologica-sabbah-fleche-1990" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/biofeedback-1969</loc>
@@ -137,6 +197,9 @@
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/bioneuroemocion-corbera-2013</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/bioneuroemocion-corbera-2013" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/bioneuroemocion-corbera-2013" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/bioneuroemocion-corbera-2013" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/boot-camps-correccionales-1983</loc>
@@ -146,6 +209,9 @@
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/brainspotting-grand-2003</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/brainspotting-grand-2003" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/brainspotting-grand-2003" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/brainspotting-grand-2003" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/c1nutritional</loc>
@@ -233,6 +299,9 @@
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/constelaciones-familiares-hellinger-1993</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/constelaciones-familiares-hellinger-1993" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/constelaciones-familiares-hellinger-1993" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/constelaciones-familiares-hellinger-1993" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/construccionismo-social</loc>
@@ -260,12 +329,21 @@
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/critical-incident-stress-debriefing-mitchell-1983</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/critical-incident-stress-debriefing-mitchell-1983" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/critical-incident-stress-debriefing-mitchell-1983" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/critical-incident-stress-debriefing-mitchell-1983" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/dare-prevencion-uso-sustancias-1983</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/dare-prevencion-uso-sustancias-1983" />
     <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/dare-prevencion-uso-sustancias-1983" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/dare-prevencion-uso-sustancias-1983" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/modelos/dbt-ptsd-bohus-steil-2011</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/dbt-ptsd-bohus-steil-2011" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/dbt-ptsd-bohus-steil-2011" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/dbt-ptsd-bohus-steil-2011" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/desensibilizacion-sistematica-wolpe-1958</loc>
@@ -275,15 +353,33 @@
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/dream-back-bosnak-2026</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/dream-back-bosnak-2026" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/dream-back-bosnak-2026" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/dream-back-bosnak-2026" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/dynamic-interpersonal-therapy-lemma-target-fonagy-2010</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/dynamic-interpersonal-therapy-lemma-target-fonagy-2010" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/dynamic-interpersonal-therapy-lemma-target-fonagy-2010" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/dynamic-interpersonal-therapy-lemma-target-fonagy-2010" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/economia-fichas-ayllon-azrin-1965</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/economia-fichas-ayllon-azrin-1965" />
     <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/economia-fichas-ayllon-azrin-1965" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/economia-fichas-ayllon-azrin-1965" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/modelos/efft-lafrance</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/efft-lafrance" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/efft-lafrance" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/efft-lafrance" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/modelos/efit-johnson-campbell-2022</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/efit-johnson-campbell-2022" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/efit-johnson-campbell-2022" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/efit-johnson-campbell-2022" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/eft-greenberg-1990</loc>
@@ -293,9 +389,15 @@
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/eft-tapping-craig-1995</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/eft-tapping-craig-1995" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/eft-tapping-craig-1995" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/eft-tapping-craig-1995" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/embark-brennan-belser-2022</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/embark-brennan-belser-2022" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/embark-brennan-belser-2022" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/embark-brennan-belser-2022" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/emdr-shapiro-1989</loc>
@@ -308,6 +410,9 @@
     <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/emotion-focused-skills-training-efst-2016" />
     <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/emotion-focused-skills-training-efst-2016" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/emotion-focused-skills-training-efst-2016" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/modelos/eneagrama-personalidad-naranjo-1971</loc>
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/enhanced-cognitive-behaviour-therapy-cbt-e-fairburn-2008</loc>
@@ -347,6 +452,9 @@
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/escuela-palo-alto-mri-1959</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/escuela-palo-alto-mri-1959" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/escuela-palo-alto-mri-1959" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/escuela-palo-alto-mri-1959" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/exposicion-en-vivo-marks-1975</loc>
@@ -368,6 +476,9 @@
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/family-based-treatment-lock-le-grange-2001</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/family-based-treatment-lock-le-grange-2001" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/family-based-treatment-lock-le-grange-2001" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/family-based-treatment-lock-le-grange-2001" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/feedback-informed-treatment-duncan-miller-2000</loc>
@@ -389,6 +500,9 @@
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/formulacion-caso-evolucionista-quinones-2022</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/formulacion-caso-evolucionista-quinones-2022" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/formulacion-caso-evolucionista-quinones-2022" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/formulacion-caso-evolucionista-quinones-2022" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/functional-analytic-psychotherapy-fap-1991</loc>
@@ -398,15 +512,27 @@
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/functional-family-therapy-fft</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/functional-family-therapy-fft" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/functional-family-therapy-fft" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/functional-family-therapy-fft" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/grupos-encuentro</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/grupos-encuentro" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/grupos-encuentro" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/grupos-encuentro" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/h10dasein1943</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/h10dasein1943" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/h10dasein1943" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/h10dasein1943" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/h14psdrama1921</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/h14psdrama1921" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/h14psdrama1921" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/h14psdrama1921" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/h19ta64</loc>
@@ -446,6 +572,9 @@
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/ifio-herbine-blank-2015</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/ifio-herbine-blank-2015" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/ifio-herbine-blank-2015" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/ifio-herbine-blank-2015" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/ifs-schwartz-1991</loc>
@@ -515,6 +644,9 @@
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/k13coherence-therapy-1993</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/k13coherence-therapy-1993" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/k13coherence-therapy-1993" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/k13coherence-therapy-1993" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/k1kelly55</loc>
@@ -536,6 +668,9 @@
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/ketamine-psychedelic-therapy-kpt-krupitsky-grinenko-1992</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/ketamine-psychedelic-therapy-kpt-krupitsky-grinenko-1992" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/ketamine-psychedelic-therapy-kpt-krupitsky-grinenko-1992" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/ketamine-psychedelic-therapy-kpt-krupitsky-grinenko-1992" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/kyokan-enfoques-humanistas-japon-1948</loc>
@@ -563,6 +698,9 @@
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/logoterapia-frankl-1926</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/logoterapia-frankl-1926" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/logoterapia-frankl-1926" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/logoterapia-frankl-1926" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/manejo-contingencias-adicciones-1994</loc>
@@ -572,6 +710,9 @@
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/mantra-schmidt-treasure-2006</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/mantra-schmidt-treasure-2006" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/mantra-schmidt-treasure-2006" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/mantra-schmidt-treasure-2006" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/marco-poder-amenaza-significado-johnstone-boyle-2018</loc>
@@ -598,7 +739,16 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/mbt-fonagy-bateman-1998" />
   </url>
   <url>
+    <loc>https://apps.tumentorpsicologia.com/modelos/mcb-frp-botella-2007</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/mcb-frp-botella-2007" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/mcb-frp-botella-2007" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/mcb-frp-botella-2007" />
+  </url>
+  <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/mdma-assisted-therapy-mithoefer-maps-2005</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/mdma-assisted-therapy-mithoefer-maps-2005" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/mdma-assisted-therapy-mithoefer-maps-2005" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/mdma-assisted-therapy-mithoefer-maps-2005" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/meaning-centered-psychotherapy-breitbart-2002</loc>
@@ -608,6 +758,9 @@
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/medication-assisted-psychotherapy-map-spring-grove-1973</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/medication-assisted-psychotherapy-map-spring-grove-1973" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/medication-assisted-psychotherapy-map-spring-grove-1973" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/medication-assisted-psychotherapy-map-spring-grove-1973" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/medicina-tradicional-china-psicoemocional-1950</loc>
@@ -671,6 +824,9 @@
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/modelo-crecimiento-familiar-satir-1967</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/modelo-crecimiento-familiar-satir-1967" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/modelo-crecimiento-familiar-satir-1967" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/modelo-crecimiento-familiar-satir-1967" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/modelo-evitacion-cognitiva-borkovec</loc>
@@ -710,6 +866,9 @@
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/modelo-transteorico-cambio-prochaska-diclemente</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/modelo-transteorico-cambio-prochaska-diclemente" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/modelo-transteorico-cambio-prochaska-diclemente" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/modelo-transteorico-cambio-prochaska-diclemente" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/modelo-trifasico-trauma-herman-1992</loc>
@@ -725,6 +884,9 @@
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/multidimensional-family-therapy-mdft</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/multidimensional-family-therapy-mdft" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/multidimensional-family-therapy-mdft" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/multidimensional-family-therapy-mdft" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/multisystemic-therapy-mst</loc>
@@ -770,12 +932,21 @@
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/one-session-treatment-ost-1989</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/one-session-treatment-ost-1989" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/one-session-treatment-ost-1989" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/one-session-treatment-ost-1989" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/phri-gorman-nielson-2021</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/phri-gorman-nielson-2021" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/phri-gorman-nielson-2021" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/phri-gorman-nielson-2021" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/polaridades-semanticas</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/polaridades-semanticas" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/polaridades-semanticas" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/polaridades-semanticas" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/positive-transcultural-psychotherapy-peseschkian-1968</loc>
@@ -833,6 +1004,9 @@
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/prolonged-exposure-foa-1991</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/prolonged-exposure-foa-1991" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/prolonged-exposure-foa-1991" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/prolonged-exposure-foa-1991" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/psicoanalisis-clasico-freud</loc>
@@ -920,6 +1094,9 @@
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/psicoterapia-cognitiva-postracionalista-guidano</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/psicoterapia-cognitiva-postracionalista-guidano" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/psicoterapia-cognitiva-postracionalista-guidano" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/psicoterapia-cognitiva-postracionalista-guidano" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/psicoterapia-cognitivo-narrativa-goncalves-1994</loc>
@@ -941,6 +1118,9 @@
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/psicoterapia-constructivista-neimeyer</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/psicoterapia-constructivista-neimeyer" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/psicoterapia-constructivista-neimeyer" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/psicoterapia-constructivista-neimeyer" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/psicoterapia-constructivista-procesos-cambio-mahoney</loc>
@@ -959,6 +1139,15 @@
     <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/psicoterapia-del-han-1990" />
     <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/psicoterapia-del-han-1990" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/psicoterapia-del-han-1990" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/modelos/psicoterapia-existencial-rollo-may-1960</loc>
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/modelos/psicoterapia-existencial-van-deurzen-1988</loc>
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/modelos/psicoterapia-existencial-yalom-1980</loc>
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/psicoterapia-grupos-operativos-pichon-riviere-1958</loc>
@@ -986,6 +1175,9 @@
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/psicoterapia-psilocibina-generica</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/psicoterapia-psilocibina-generica" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/psicoterapia-psilocibina-generica" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/psicoterapia-psilocibina-generica" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/psicoterapia-trauma-colectivo-reconciliacion-2000</loc>
@@ -1001,6 +1193,9 @@
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/psilocybin-psychological-support-psi-carhart-harris-2016</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/psilocybin-psychological-support-psi-carhart-harris-2016" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/psilocybin-psychological-support-psi-carhart-harris-2016" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/psilocybin-psychological-support-psi-carhart-harris-2016" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/qigong-terapeutico-1979</loc>
@@ -1010,6 +1205,9 @@
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/rebirthing-respiracion-renacimiento-orr-1970</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/rebirthing-respiracion-renacimiento-orr-1970" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/rebirthing-respiracion-renacimiento-orr-1970" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/rebirthing-respiracion-renacimiento-orr-1970" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/rebt-terapia-racional-emotiva-ellis</loc>
@@ -1019,6 +1217,9 @@
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/recovered-memory-therapy-1980</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/recovered-memory-therapy-1980" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/recovered-memory-therapy-1980" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/recovered-memory-therapy-1980" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/relaciones-objeto-fairbairn</loc>
@@ -1039,10 +1240,28 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/relajacion-jacobson-benson" />
   </url>
   <url>
+    <loc>https://apps.tumentorpsicologia.com/modelos/res-model-poetry-therapy-mazza-1999</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/res-model-poetry-therapy-mazza-1999" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/res-model-poetry-therapy-mazza-1999" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/res-model-poetry-therapy-mazza-1999" />
+  </url>
+  <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/respiracion-holotropica-grof-1975</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/respiracion-holotropica-grof-1975" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/respiracion-holotropica-grof-1975" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/respiracion-holotropica-grof-1975" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/modelos/ro-dbt-lynch-2013</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/ro-dbt-lynch-2013" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/ro-dbt-lynch-2013" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/ro-dbt-lynch-2013" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/roots-to-thrive-kat-dames-2018</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/roots-to-thrive-kat-dames-2018" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/roots-to-thrive-kat-dames-2018" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/roots-to-thrive-kat-dames-2018" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/ruler-yale-emotional-intelligence-2012</loc>
@@ -1058,9 +1277,15 @@
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/rupturas-reparacion-alianza-safran-muran-2000</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/rupturas-reparacion-alianza-safran-muran-2000" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/rupturas-reparacion-alianza-safran-muran-2000" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/rupturas-reparacion-alianza-safran-muran-2000" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/s13eftp1999</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/s13eftp1999" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/s13eftp1999" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/s13eftp1999" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/s20linares</loc>
@@ -1069,16 +1294,16 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/s20linares" />
   </url>
   <url>
-    <loc>https://apps.tumentorpsicologia.com/modelos/s21nardone</loc>
-    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/s21nardone" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/s21nardone" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/s21nardone" />
-  </url>
-  <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/scared-straight-rahway-1976</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/scared-straight-rahway-1976" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/scared-straight-rahway-1976" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/scared-straight-rahway-1976" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/self-determination-therapy-deci-ryan-1985</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/self-determination-therapy-deci-ryan-1985" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/self-determination-therapy-deci-ryan-1985" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/self-determination-therapy-deci-ryan-1985" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/self-dialogico-hermans</loc>
@@ -1088,6 +1313,9 @@
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/sensorimotor-ogden-2001</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/sensorimotor-ogden-2001" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/sensorimotor-ogden-2001" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/sensorimotor-ogden-2001" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/sistemica-cibernetica</loc>
@@ -1103,12 +1331,21 @@
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/six-phases-resilience-selvini-2022</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/six-phases-resilience-selvini-2022" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/six-phases-resilience-selvini-2022" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/six-phases-resilience-selvini-2022" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/somatic-experiencing-levine-1997</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/somatic-experiencing-levine-1997" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/somatic-experiencing-levine-1997" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/somatic-experiencing-levine-1997" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/stair-cloitre-2002</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/stair-cloitre-2002" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/stair-cloitre-2002" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/stair-cloitre-2002" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/sullivan-psicoanalisis-interpersonal</loc>
@@ -1166,12 +1403,21 @@
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/teoria-polivagal-porges-1995</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/teoria-polivagal-porges-1995" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/teoria-polivagal-porges-1995" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/teoria-polivagal-porges-1995" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/terapia-breve-mri-1974</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/terapia-breve-mri-1974" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/terapia-breve-mri-1974" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/terapia-breve-mri-1974" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/terapia-centrada-en-la-persona-rogers-1951</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/terapia-centrada-en-la-persona-rogers-1951" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/terapia-centrada-en-la-persona-rogers-1951" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/terapia-centrada-en-la-persona-rogers-1951" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/terapia-centrada-soluciones-1982</loc>
@@ -1211,6 +1457,9 @@
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/terapia-conversion-sogice-1890</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/terapia-conversion-sogice-1890" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/terapia-conversion-sogice-1890" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/terapia-conversion-sogice-1890" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/terapia-de-esquemas-young-1990</loc>
@@ -1220,6 +1469,9 @@
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/terapia-de-la-realidad-1965</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/terapia-de-la-realidad-1965" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/terapia-de-la-realidad-1965" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/terapia-de-la-realidad-1965" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/terapia-dialectica-conductual-linehan-1993</loc>
@@ -1240,16 +1492,16 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/terapia-estrategica-1967" />
   </url>
   <url>
+    <loc>https://apps.tumentorpsicologia.com/modelos/terapia-estrategica-breve-nardone</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/terapia-estrategica-breve-nardone" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/terapia-estrategica-breve-nardone" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/terapia-estrategica-breve-nardone" />
+  </url>
+  <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/terapia-existencial-humanista-bugental</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/terapia-existencial-humanista-bugental" />
     <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/terapia-existencial-humanista-bugental" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/terapia-existencial-humanista-bugental" />
-  </url>
-  <url>
-    <loc>https://apps.tumentorpsicologia.com/modelos/terapia-existencial-may-yalom-1961</loc>
-    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/terapia-existencial-may-yalom-1961" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/terapia-existencial-may-yalom-1961" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/terapia-existencial-may-yalom-1961" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/terapia-experiencial-1970</loc>
@@ -1259,12 +1511,21 @@
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/terapia-experiencial-profunda-clave-emocional-laso-canevaro-2022</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/terapia-experiencial-profunda-clave-emocional-laso-canevaro-2022" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/terapia-experiencial-profunda-clave-emocional-laso-canevaro-2022" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/terapia-experiencial-profunda-clave-emocional-laso-canevaro-2022" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/terapia-familiar-bowen-1960</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/terapia-familiar-bowen-1960" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/terapia-familiar-bowen-1960" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/terapia-familiar-bowen-1960" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/terapia-familiar-estructural-1965</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/terapia-familiar-estructural-1965" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/terapia-familiar-estructural-1965" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/terapia-familiar-estructural-1965" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/terapia-familiar-simbolico-experiencial-1969</loc>
@@ -1316,6 +1577,9 @@
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/terapia-narrativa-white-epston</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/terapia-narrativa-white-epston" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/terapia-narrativa-white-epston" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/terapia-narrativa-white-epston" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/terapia-pareja-conductual-tradicional-1979</loc>
@@ -1325,6 +1589,9 @@
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/terapia-primal-janov-1970</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/terapia-primal-janov-1970" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/terapia-primal-janov-1970" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/terapia-primal-janov-1970" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/terapia-racional-autoinstruccional-meichenbaum-1971</loc>
@@ -1334,6 +1601,9 @@
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/terapia-regresion-vidas-pasadas-1978</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/terapia-regresion-vidas-pasadas-1978" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/terapia-regresion-vidas-pasadas-1978" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/terapia-regresion-vidas-pasadas-1978" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/terapia-transpersonal-1968</loc>
@@ -1343,9 +1613,15 @@
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/terapias-catarticas-abreactivas-breuer-freud-1895</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/terapias-catarticas-abreactivas-breuer-freud-1895" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/terapias-catarticas-abreactivas-breuer-freud-1895" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/terapias-catarticas-abreactivas-breuer-freud-1895" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/tf-cbt-cohen-mannarino-deblinger-2004</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/tf-cbt-cohen-mannarino-deblinger-2004" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/tf-cbt-cohen-mannarino-deblinger-2004" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/tf-cbt-cohen-mannarino-deblinger-2004" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/tfp-transference-focused-psychotherapy-kernberg-1995</loc>
@@ -1355,12 +1631,21 @@
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/thought-field-therapy-callahan-1980</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/thought-field-therapy-callahan-1980" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/thought-field-therapy-callahan-1980" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/thought-field-therapy-callahan-1980" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/thrive-psychedelic-integration-adkins-singh-assis-2025</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/thrive-psychedelic-integration-adkins-singh-assis-2025" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/thrive-psychedelic-integration-adkins-singh-assis-2025" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/thrive-psychedelic-integration-adkins-singh-assis-2025" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/trid-cbt-ozdel-turkcapar-2025</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/trid-cbt-ozdel-turkcapar-2025" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/trid-cbt-ozdel-turkcapar-2025" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/trid-cbt-ozdel-turkcapar-2025" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/twelve-step-facilitation-nowinski-baker-carroll-1992</loc>
@@ -1405,6 +1690,12 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/winnicott-objeto-transicional-ambiente" />
   </url>
   <url>
+    <loc>https://apps.tumentorpsicologia.com/modelos/written-exposure-therapy-sloan-marx-2012</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/written-exposure-therapy-sloan-marx-2012" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/written-exposure-therapy-sloan-marx-2012" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/written-exposure-therapy-sloan-marx-2012" />
+  </url>
+  <url>
     <loc>https://apps.tumentorpsicologia.com/modelos/yoga-terapeutico-moderno-iyengar-1969</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/yoga-terapeutico-moderno-iyengar-1969" />
     <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/yoga-terapeutico-moderno-iyengar-1969" />
@@ -1429,6 +1720,12 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/abbt-roemer-orsillo-2007" />
   </url>
   <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/ace-watts-luoma-2020</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/ace-watts-luoma-2020" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/ace-watts-luoma-2020" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/ace-watts-luoma-2020" />
+  </url>
+  <url>
     <loc>https://apps.tumentorpsicologia.com/en/models/act-hayes-strosahl-wilson-1999</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/act-hayes-strosahl-wilson-1999" />
     <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/act-hayes-strosahl-wilson-1999" />
@@ -1439,6 +1736,12 @@
     <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/activacion-conductual-jacobson-1996" />
     <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/activacion-conductual-jacobson-1996" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/activacion-conductual-jacobson-1996" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/aedp-2000</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/aedp-2000" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/aedp-2000" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/aedp-2000" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/en/models/analisis-bioenergetico</loc>
@@ -1477,10 +1780,40 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/aprendizaje-social-bandura-1977" />
   </url>
   <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/art-as-therapy-kramer-1971</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/art-as-therapy-kramer-1971" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/art-as-therapy-kramer-1971" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/art-as-therapy-kramer-1971" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/attachment-based-family-therapy-abft</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/attachment-based-family-therapy-abft" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/attachment-based-family-therapy-abft" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/attachment-based-family-therapy-abft" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/attachment-therapy-coercitiva-holding-therapy-1970</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/attachment-therapy-coercitiva-holding-therapy-1970" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/attachment-therapy-coercitiva-holding-therapy-1970" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/attachment-therapy-coercitiva-holding-therapy-1970" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/attack-therapy-synanon-1958</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/attack-therapy-synanon-1958" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/attack-therapy-synanon-1958" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/attack-therapy-synanon-1958" />
+  </url>
+  <url>
     <loc>https://apps.tumentorpsicologia.com/en/models/autocontrol-conductual-kanfer-karoly</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/autocontrol-conductual-kanfer-karoly" />
     <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/autocontrol-conductual-kanfer-karoly" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/autocontrol-conductual-kanfer-karoly" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/autoinvalidacion-recursiva-semerari-mancini-1987</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/autoinvalidacion-recursiva-semerari-mancini-1987" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/autoinvalidacion-recursiva-semerari-mancini-1987" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/autoinvalidacion-recursiva-semerari-mancini-1987" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/en/models/autopoiesis-maturana-varela-1972</loc>
@@ -1495,6 +1828,12 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/balint-falla-basica-regresion-benigna" />
   </url>
   <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/biodescodificacion-descodificacion-biologica-sabbah-fleche-1990</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/biodescodificacion-descodificacion-biologica-sabbah-fleche-1990" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/biodescodificacion-descodificacion-biologica-sabbah-fleche-1990" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/biodescodificacion-descodificacion-biologica-sabbah-fleche-1990" />
+  </url>
+  <url>
     <loc>https://apps.tumentorpsicologia.com/en/models/biofeedback-1969</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/biofeedback-1969" />
     <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/biofeedback-1969" />
@@ -1507,10 +1846,22 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/bion-teoria-pensar-contencion" />
   </url>
   <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/bioneuroemocion-corbera-2013</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/bioneuroemocion-corbera-2013" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/bioneuroemocion-corbera-2013" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/bioneuroemocion-corbera-2013" />
+  </url>
+  <url>
     <loc>https://apps.tumentorpsicologia.com/en/models/boot-camps-correccionales-1983</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/boot-camps-correccionales-1983" />
     <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/boot-camps-correccionales-1983" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/boot-camps-correccionales-1983" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/brainspotting-grand-2003</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/brainspotting-grand-2003" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/brainspotting-grand-2003" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/brainspotting-grand-2003" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/en/models/c1nutritional</loc>
@@ -1597,6 +1948,12 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/confucianismo-psicologia-moral-puentes-contemporaneos-1980" />
   </url>
   <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/constelaciones-familiares-hellinger-1993</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/constelaciones-familiares-hellinger-1993" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/constelaciones-familiares-hellinger-1993" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/constelaciones-familiares-hellinger-1993" />
+  </url>
+  <url>
     <loc>https://apps.tumentorpsicologia.com/en/models/construccionismo-social</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/construccionismo-social" />
     <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/construccionismo-social" />
@@ -1621,10 +1978,22 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/constructivismo-genetico-piaget-1936" />
   </url>
   <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/critical-incident-stress-debriefing-mitchell-1983</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/critical-incident-stress-debriefing-mitchell-1983" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/critical-incident-stress-debriefing-mitchell-1983" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/critical-incident-stress-debriefing-mitchell-1983" />
+  </url>
+  <url>
     <loc>https://apps.tumentorpsicologia.com/en/models/dare-prevencion-uso-sustancias-1983</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/dare-prevencion-uso-sustancias-1983" />
     <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/dare-prevencion-uso-sustancias-1983" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/dare-prevencion-uso-sustancias-1983" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/dbt-ptsd-bohus-steil-2011</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/dbt-ptsd-bohus-steil-2011" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/dbt-ptsd-bohus-steil-2011" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/dbt-ptsd-bohus-steil-2011" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/en/models/desensibilizacion-sistematica-wolpe-1958</loc>
@@ -1633,16 +2002,52 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/desensibilizacion-sistematica-wolpe-1958" />
   </url>
   <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/dream-back-bosnak-2026</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/dream-back-bosnak-2026" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/dream-back-bosnak-2026" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/dream-back-bosnak-2026" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/dynamic-interpersonal-therapy-lemma-target-fonagy-2010</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/dynamic-interpersonal-therapy-lemma-target-fonagy-2010" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/dynamic-interpersonal-therapy-lemma-target-fonagy-2010" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/dynamic-interpersonal-therapy-lemma-target-fonagy-2010" />
+  </url>
+  <url>
     <loc>https://apps.tumentorpsicologia.com/en/models/economia-fichas-ayllon-azrin-1965</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/economia-fichas-ayllon-azrin-1965" />
     <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/economia-fichas-ayllon-azrin-1965" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/economia-fichas-ayllon-azrin-1965" />
   </url>
   <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/efft-lafrance</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/efft-lafrance" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/efft-lafrance" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/efft-lafrance" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/efit-johnson-campbell-2022</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/efit-johnson-campbell-2022" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/efit-johnson-campbell-2022" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/efit-johnson-campbell-2022" />
+  </url>
+  <url>
     <loc>https://apps.tumentorpsicologia.com/en/models/eft-greenberg-1990</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/eft-greenberg-1990" />
     <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/eft-greenberg-1990" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/eft-greenberg-1990" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/eft-tapping-craig-1995</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/eft-tapping-craig-1995" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/eft-tapping-craig-1995" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/eft-tapping-craig-1995" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/embark-brennan-belser-2022</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/embark-brennan-belser-2022" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/embark-brennan-belser-2022" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/embark-brennan-belser-2022" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/en/models/emdr-shapiro-1989</loc>
@@ -1693,6 +2098,12 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/ert-mennin-fresco-2013" />
   </url>
   <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/escuela-palo-alto-mri-1959</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/escuela-palo-alto-mri-1959" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/escuela-palo-alto-mri-1959" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/escuela-palo-alto-mri-1959" />
+  </url>
+  <url>
     <loc>https://apps.tumentorpsicologia.com/en/models/exposicion-en-vivo-marks-1975</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/exposicion-en-vivo-marks-1975" />
     <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/exposicion-en-vivo-marks-1975" />
@@ -1709,6 +2120,12 @@
     <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/expressive-therapies-continuum-kagin-lusebrink-1978" />
     <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/expressive-therapies-continuum-kagin-lusebrink-1978" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/expressive-therapies-continuum-kagin-lusebrink-1978" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/family-based-treatment-lock-le-grange-2001</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/family-based-treatment-lock-le-grange-2001" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/family-based-treatment-lock-le-grange-2001" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/family-based-treatment-lock-le-grange-2001" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/en/models/feedback-informed-treatment-duncan-miller-2000</loc>
@@ -1729,10 +2146,40 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/focusing-gendlin-1961" />
   </url>
   <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/formulacion-caso-evolucionista-quinones-2022</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/formulacion-caso-evolucionista-quinones-2022" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/formulacion-caso-evolucionista-quinones-2022" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/formulacion-caso-evolucionista-quinones-2022" />
+  </url>
+  <url>
     <loc>https://apps.tumentorpsicologia.com/en/models/functional-analytic-psychotherapy-fap-1991</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/functional-analytic-psychotherapy-fap-1991" />
     <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/functional-analytic-psychotherapy-fap-1991" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/functional-analytic-psychotherapy-fap-1991" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/functional-family-therapy-fft</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/functional-family-therapy-fft" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/functional-family-therapy-fft" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/functional-family-therapy-fft" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/grupos-encuentro</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/grupos-encuentro" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/grupos-encuentro" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/grupos-encuentro" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/h10dasein1943</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/h10dasein1943" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/h10dasein1943" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/h10dasein1943" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/h14psdrama1921</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/h14psdrama1921" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/h14psdrama1921" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/h14psdrama1921" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/en/models/h19ta64</loc>
@@ -1769,6 +2216,12 @@
     <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/ibct-christensen-jacobson-1995" />
     <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/ibct-christensen-jacobson-1995" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/ibct-christensen-jacobson-1995" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/ifio-herbine-blank-2015</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/ifio-herbine-blank-2015" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/ifio-herbine-blank-2015" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/ifio-herbine-blank-2015" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/en/models/ifs-schwartz-1991</loc>
@@ -1837,6 +2290,12 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/k_kublerross69" />
   </url>
   <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/k13coherence-therapy-1993</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/k13coherence-therapy-1993" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/k13coherence-therapy-1993" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/k13coherence-therapy-1993" />
+  </url>
+  <url>
     <loc>https://apps.tumentorpsicologia.com/en/models/k1kelly55</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/k1kelly55" />
     <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/k1kelly55" />
@@ -1853,6 +2312,12 @@
     <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/kernberg-relaciones-objetales-modernas" />
     <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/kernberg-relaciones-objetales-modernas" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/kernberg-relaciones-objetales-modernas" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/ketamine-psychedelic-therapy-kpt-krupitsky-grinenko-1992</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/ketamine-psychedelic-therapy-kpt-krupitsky-grinenko-1992" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/ketamine-psychedelic-therapy-kpt-krupitsky-grinenko-1992" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/ketamine-psychedelic-therapy-kpt-krupitsky-grinenko-1992" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/en/models/kyokan-enfoques-humanistas-japon-1948</loc>
@@ -1879,10 +2344,22 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/locus-de-control-rotter-1966" />
   </url>
   <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/logoterapia-frankl-1926</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/logoterapia-frankl-1926" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/logoterapia-frankl-1926" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/logoterapia-frankl-1926" />
+  </url>
+  <url>
     <loc>https://apps.tumentorpsicologia.com/en/models/manejo-contingencias-adicciones-1994</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/manejo-contingencias-adicciones-1994" />
     <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/manejo-contingencias-adicciones-1994" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/manejo-contingencias-adicciones-1994" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/mantra-schmidt-treasure-2006</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/mantra-schmidt-treasure-2006" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/mantra-schmidt-treasure-2006" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/mantra-schmidt-treasure-2006" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/en/models/marco-poder-amenaza-significado-johnstone-boyle-2018</loc>
@@ -1909,10 +2386,28 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/mbt-fonagy-bateman-1998" />
   </url>
   <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/mcb-frp-botella-2007</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/mcb-frp-botella-2007" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/mcb-frp-botella-2007" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/mcb-frp-botella-2007" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/mdma-assisted-therapy-mithoefer-maps-2005</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/mdma-assisted-therapy-mithoefer-maps-2005" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/mdma-assisted-therapy-mithoefer-maps-2005" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/mdma-assisted-therapy-mithoefer-maps-2005" />
+  </url>
+  <url>
     <loc>https://apps.tumentorpsicologia.com/en/models/meaning-centered-psychotherapy-breitbart-2002</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/meaning-centered-psychotherapy-breitbart-2002" />
     <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/meaning-centered-psychotherapy-breitbart-2002" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/meaning-centered-psychotherapy-breitbart-2002" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/medication-assisted-psychotherapy-map-spring-grove-1973</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/medication-assisted-psychotherapy-map-spring-grove-1973" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/medication-assisted-psychotherapy-map-spring-grove-1973" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/medication-assisted-psychotherapy-map-spring-grove-1973" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/en/models/medicina-tradicional-china-psicoemocional-1950</loc>
@@ -1975,6 +2470,12 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/modelo-cognitivo-trastorno-obsesivo-compulsivo-mancini-2001" />
   </url>
   <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/modelo-crecimiento-familiar-satir-1967</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/modelo-crecimiento-familiar-satir-1967" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/modelo-crecimiento-familiar-satir-1967" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/modelo-crecimiento-familiar-satir-1967" />
+  </url>
+  <url>
     <loc>https://apps.tumentorpsicologia.com/en/models/modelo-evitacion-cognitiva-borkovec</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/modelo-evitacion-cognitiva-borkovec" />
     <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/modelo-evitacion-cognitiva-borkovec" />
@@ -2011,6 +2512,12 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/modelo-transaccional-estres-lazarus-folkman-1984" />
   </url>
   <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/modelo-transteorico-cambio-prochaska-diclemente</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/modelo-transteorico-cambio-prochaska-diclemente" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/modelo-transteorico-cambio-prochaska-diclemente" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/modelo-transteorico-cambio-prochaska-diclemente" />
+  </url>
+  <url>
     <loc>https://apps.tumentorpsicologia.com/en/models/modelo-trifasico-trauma-herman-1992</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/modelo-trifasico-trauma-herman-1992" />
     <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/modelo-trifasico-trauma-herman-1992" />
@@ -2021,6 +2528,12 @@
     <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/movimiento-potencial-humano-esalen" />
     <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/movimiento-potencial-humano-esalen" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/movimiento-potencial-humano-esalen" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/multidimensional-family-therapy-mdft</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/multidimensional-family-therapy-mdft" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/multidimensional-family-therapy-mdft" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/multidimensional-family-therapy-mdft" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/en/models/multisystemic-therapy-mst</loc>
@@ -2063,6 +2576,24 @@
     <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/o2sewb2000" />
     <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/o2sewb2000" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/o2sewb2000" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/one-session-treatment-ost-1989</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/one-session-treatment-ost-1989" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/one-session-treatment-ost-1989" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/one-session-treatment-ost-1989" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/phri-gorman-nielson-2021</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/phri-gorman-nielson-2021" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/phri-gorman-nielson-2021" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/phri-gorman-nielson-2021" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/polaridades-semanticas</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/polaridades-semanticas" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/polaridades-semanticas" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/polaridades-semanticas" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/en/models/positive-transcultural-psychotherapy-peseschkian-1968</loc>
@@ -2117,6 +2648,12 @@
     <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/programas-refuerzo-ferster-skinner-1957" />
     <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/programas-refuerzo-ferster-skinner-1957" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/programas-refuerzo-ferster-skinner-1957" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/prolonged-exposure-foa-1991</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/prolonged-exposure-foa-1991" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/prolonged-exposure-foa-1991" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/prolonged-exposure-foa-1991" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/en/models/psicoanalisis-clasico-freud</loc>
@@ -2203,6 +2740,12 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/psicoterapia-basada-psicologia-india-1990" />
   </url>
   <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/psicoterapia-cognitiva-postracionalista-guidano</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/psicoterapia-cognitiva-postracionalista-guidano" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/psicoterapia-cognitiva-postracionalista-guidano" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/psicoterapia-cognitiva-postracionalista-guidano" />
+  </url>
+  <url>
     <loc>https://apps.tumentorpsicologia.com/en/models/psicoterapia-cognitivo-narrativa-goncalves-1994</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/psicoterapia-cognitivo-narrativa-goncalves-1994" />
     <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/psicoterapia-cognitivo-narrativa-goncalves-1994" />
@@ -2219,6 +2762,12 @@
     <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/psicoterapia-comunitaria-ubuntu-1995" />
     <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/psicoterapia-comunitaria-ubuntu-1995" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/psicoterapia-comunitaria-ubuntu-1995" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/psicoterapia-constructivista-neimeyer</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/psicoterapia-constructivista-neimeyer" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/psicoterapia-constructivista-neimeyer" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/psicoterapia-constructivista-neimeyer" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/en/models/psicoterapia-constructivista-procesos-cambio-mahoney</loc>
@@ -2263,6 +2812,12 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/psicoterapia-psicodinamica-breve" />
   </url>
   <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/psicoterapia-psilocibina-generica</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/psicoterapia-psilocibina-generica" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/psicoterapia-psilocibina-generica" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/psicoterapia-psilocibina-generica" />
+  </url>
+  <url>
     <loc>https://apps.tumentorpsicologia.com/en/models/psicoterapia-trauma-colectivo-reconciliacion-2000</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/psicoterapia-trauma-colectivo-reconciliacion-2000" />
     <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/psicoterapia-trauma-colectivo-reconciliacion-2000" />
@@ -2275,16 +2830,34 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/psicoterapia-trauma-sociopolitico-1985" />
   </url>
   <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/psilocybin-psychological-support-psi-carhart-harris-2016</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/psilocybin-psychological-support-psi-carhart-harris-2016" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/psilocybin-psychological-support-psi-carhart-harris-2016" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/psilocybin-psychological-support-psi-carhart-harris-2016" />
+  </url>
+  <url>
     <loc>https://apps.tumentorpsicologia.com/en/models/qigong-terapeutico-1979</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/qigong-terapeutico-1979" />
     <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/qigong-terapeutico-1979" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/qigong-terapeutico-1979" />
   </url>
   <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/rebirthing-respiracion-renacimiento-orr-1970</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/rebirthing-respiracion-renacimiento-orr-1970" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/rebirthing-respiracion-renacimiento-orr-1970" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/rebirthing-respiracion-renacimiento-orr-1970" />
+  </url>
+  <url>
     <loc>https://apps.tumentorpsicologia.com/en/models/rebt-terapia-racional-emotiva-ellis</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/rebt-terapia-racional-emotiva-ellis" />
     <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/rebt-terapia-racional-emotiva-ellis" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/rebt-terapia-racional-emotiva-ellis" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/recovered-memory-therapy-1980</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/recovered-memory-therapy-1980" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/recovered-memory-therapy-1980" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/recovered-memory-therapy-1980" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/en/models/relaciones-objeto-fairbairn</loc>
@@ -2305,6 +2878,30 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/relajacion-jacobson-benson" />
   </url>
   <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/res-model-poetry-therapy-mazza-1999</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/res-model-poetry-therapy-mazza-1999" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/res-model-poetry-therapy-mazza-1999" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/res-model-poetry-therapy-mazza-1999" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/respiracion-holotropica-grof-1975</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/respiracion-holotropica-grof-1975" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/respiracion-holotropica-grof-1975" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/respiracion-holotropica-grof-1975" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/ro-dbt-lynch-2013</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/ro-dbt-lynch-2013" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/ro-dbt-lynch-2013" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/ro-dbt-lynch-2013" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/roots-to-thrive-kat-dames-2018</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/roots-to-thrive-kat-dames-2018" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/roots-to-thrive-kat-dames-2018" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/roots-to-thrive-kat-dames-2018" />
+  </url>
+  <url>
     <loc>https://apps.tumentorpsicologia.com/en/models/ruler-yale-emotional-intelligence-2012</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/ruler-yale-emotional-intelligence-2012" />
     <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/ruler-yale-emotional-intelligence-2012" />
@@ -2317,22 +2914,46 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/rumination-focused-cbt-watkins-2011" />
   </url>
   <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/rupturas-reparacion-alianza-safran-muran-2000</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/rupturas-reparacion-alianza-safran-muran-2000" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/rupturas-reparacion-alianza-safran-muran-2000" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/rupturas-reparacion-alianza-safran-muran-2000" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/s13eftp1999</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/s13eftp1999" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/s13eftp1999" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/s13eftp1999" />
+  </url>
+  <url>
     <loc>https://apps.tumentorpsicologia.com/en/models/s20linares</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/s20linares" />
     <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/s20linares" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/s20linares" />
   </url>
   <url>
-    <loc>https://apps.tumentorpsicologia.com/en/models/s21nardone</loc>
-    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/s21nardone" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/s21nardone" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/s21nardone" />
+    <loc>https://apps.tumentorpsicologia.com/en/models/scared-straight-rahway-1976</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/scared-straight-rahway-1976" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/scared-straight-rahway-1976" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/scared-straight-rahway-1976" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/self-determination-therapy-deci-ryan-1985</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/self-determination-therapy-deci-ryan-1985" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/self-determination-therapy-deci-ryan-1985" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/self-determination-therapy-deci-ryan-1985" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/en/models/self-dialogico-hermans</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/self-dialogico-hermans" />
     <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/self-dialogico-hermans" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/self-dialogico-hermans" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/sensorimotor-ogden-2001</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/sensorimotor-ogden-2001" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/sensorimotor-ogden-2001" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/sensorimotor-ogden-2001" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/en/models/sistemica-cibernetica</loc>
@@ -2345,6 +2966,24 @@
     <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/sit-inoculacion-estres-meichenbaum-1977" />
     <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/sit-inoculacion-estres-meichenbaum-1977" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/sit-inoculacion-estres-meichenbaum-1977" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/six-phases-resilience-selvini-2022</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/six-phases-resilience-selvini-2022" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/six-phases-resilience-selvini-2022" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/six-phases-resilience-selvini-2022" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/somatic-experiencing-levine-1997</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/somatic-experiencing-levine-1997" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/somatic-experiencing-levine-1997" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/somatic-experiencing-levine-1997" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/stair-cloitre-2002</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/stair-cloitre-2002" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/stair-cloitre-2002" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/stair-cloitre-2002" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/en/models/sullivan-psicoanalisis-interpersonal</loc>
@@ -2401,6 +3040,24 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/teoria-necesidades-humanas-maslow-1943" />
   </url>
   <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/teoria-polivagal-porges-1995</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/teoria-polivagal-porges-1995" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/teoria-polivagal-porges-1995" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/teoria-polivagal-porges-1995" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/terapia-breve-mri-1974</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/terapia-breve-mri-1974" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/terapia-breve-mri-1974" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/terapia-breve-mri-1974" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/terapia-centrada-en-la-persona-rogers-1951</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/terapia-centrada-en-la-persona-rogers-1951" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/terapia-centrada-en-la-persona-rogers-1951" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/terapia-centrada-en-la-persona-rogers-1951" />
+  </url>
+  <url>
     <loc>https://apps.tumentorpsicologia.com/en/models/terapia-centrada-soluciones-1982</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/terapia-centrada-soluciones-1982" />
     <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/terapia-centrada-soluciones-1982" />
@@ -2437,10 +3094,22 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/terapia-contextual-boszormenyi-nagy" />
   </url>
   <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/terapia-conversion-sogice-1890</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/terapia-conversion-sogice-1890" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/terapia-conversion-sogice-1890" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/terapia-conversion-sogice-1890" />
+  </url>
+  <url>
     <loc>https://apps.tumentorpsicologia.com/en/models/terapia-de-esquemas-young-1990</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/terapia-de-esquemas-young-1990" />
     <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/terapia-de-esquemas-young-1990" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/terapia-de-esquemas-young-1990" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/terapia-de-la-realidad-1965</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/terapia-de-la-realidad-1965" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/terapia-de-la-realidad-1965" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/terapia-de-la-realidad-1965" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/en/models/terapia-dialectica-conductual-linehan-1993</loc>
@@ -2461,22 +3130,40 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/terapia-estrategica-1967" />
   </url>
   <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/terapia-estrategica-breve-nardone</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/terapia-estrategica-breve-nardone" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/terapia-estrategica-breve-nardone" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/terapia-estrategica-breve-nardone" />
+  </url>
+  <url>
     <loc>https://apps.tumentorpsicologia.com/en/models/terapia-existencial-humanista-bugental</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/terapia-existencial-humanista-bugental" />
     <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/terapia-existencial-humanista-bugental" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/terapia-existencial-humanista-bugental" />
   </url>
   <url>
-    <loc>https://apps.tumentorpsicologia.com/en/models/terapia-existencial-may-yalom-1961</loc>
-    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/terapia-existencial-may-yalom-1961" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/terapia-existencial-may-yalom-1961" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/terapia-existencial-may-yalom-1961" />
-  </url>
-  <url>
     <loc>https://apps.tumentorpsicologia.com/en/models/terapia-experiencial-1970</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/terapia-experiencial-1970" />
     <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/terapia-experiencial-1970" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/terapia-experiencial-1970" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/terapia-experiencial-profunda-clave-emocional-laso-canevaro-2022</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/terapia-experiencial-profunda-clave-emocional-laso-canevaro-2022" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/terapia-experiencial-profunda-clave-emocional-laso-canevaro-2022" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/terapia-experiencial-profunda-clave-emocional-laso-canevaro-2022" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/terapia-familiar-bowen-1960</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/terapia-familiar-bowen-1960" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/terapia-familiar-bowen-1960" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/terapia-familiar-bowen-1960" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/terapia-familiar-estructural-1965</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/terapia-familiar-estructural-1965" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/terapia-familiar-estructural-1965" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/terapia-familiar-estructural-1965" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/en/models/terapia-familiar-simbolico-experiencial-1969</loc>
@@ -2527,10 +3214,22 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/terapia-metacognitiva-wells-1990" />
   </url>
   <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/terapia-narrativa-white-epston</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/terapia-narrativa-white-epston" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/terapia-narrativa-white-epston" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/terapia-narrativa-white-epston" />
+  </url>
+  <url>
     <loc>https://apps.tumentorpsicologia.com/en/models/terapia-pareja-conductual-tradicional-1979</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/terapia-pareja-conductual-tradicional-1979" />
     <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/terapia-pareja-conductual-tradicional-1979" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/terapia-pareja-conductual-tradicional-1979" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/terapia-primal-janov-1970</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/terapia-primal-janov-1970" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/terapia-primal-janov-1970" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/terapia-primal-janov-1970" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/en/models/terapia-racional-autoinstruccional-meichenbaum-1971</loc>
@@ -2539,16 +3238,52 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/terapia-racional-autoinstruccional-meichenbaum-1971" />
   </url>
   <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/terapia-regresion-vidas-pasadas-1978</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/terapia-regresion-vidas-pasadas-1978" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/terapia-regresion-vidas-pasadas-1978" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/terapia-regresion-vidas-pasadas-1978" />
+  </url>
+  <url>
     <loc>https://apps.tumentorpsicologia.com/en/models/terapia-transpersonal-1968</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/terapia-transpersonal-1968" />
     <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/terapia-transpersonal-1968" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/terapia-transpersonal-1968" />
   </url>
   <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/terapias-catarticas-abreactivas-breuer-freud-1895</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/terapias-catarticas-abreactivas-breuer-freud-1895" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/terapias-catarticas-abreactivas-breuer-freud-1895" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/terapias-catarticas-abreactivas-breuer-freud-1895" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/tf-cbt-cohen-mannarino-deblinger-2004</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/tf-cbt-cohen-mannarino-deblinger-2004" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/tf-cbt-cohen-mannarino-deblinger-2004" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/tf-cbt-cohen-mannarino-deblinger-2004" />
+  </url>
+  <url>
     <loc>https://apps.tumentorpsicologia.com/en/models/tfp-transference-focused-psychotherapy-kernberg-1995</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/tfp-transference-focused-psychotherapy-kernberg-1995" />
     <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/tfp-transference-focused-psychotherapy-kernberg-1995" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/tfp-transference-focused-psychotherapy-kernberg-1995" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/thought-field-therapy-callahan-1980</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/thought-field-therapy-callahan-1980" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/thought-field-therapy-callahan-1980" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/thought-field-therapy-callahan-1980" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/thrive-psychedelic-integration-adkins-singh-assis-2025</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/thrive-psychedelic-integration-adkins-singh-assis-2025" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/thrive-psychedelic-integration-adkins-singh-assis-2025" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/thrive-psychedelic-integration-adkins-singh-assis-2025" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/trid-cbt-ozdel-turkcapar-2025</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/trid-cbt-ozdel-turkcapar-2025" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/trid-cbt-ozdel-turkcapar-2025" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/trid-cbt-ozdel-turkcapar-2025" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/en/models/twelve-step-facilitation-nowinski-baker-carroll-1992</loc>
@@ -2591,6 +3326,12 @@
     <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/winnicott-objeto-transicional-ambiente" />
     <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/winnicott-objeto-transicional-ambiente" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/winnicott-objeto-transicional-ambiente" />
+  </url>
+  <url>
+    <loc>https://apps.tumentorpsicologia.com/en/models/written-exposure-therapy-sloan-marx-2012</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://apps.tumentorpsicologia.com/modelos/written-exposure-therapy-sloan-marx-2012" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://apps.tumentorpsicologia.com/en/models/written-exposure-therapy-sloan-marx-2012" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apps.tumentorpsicologia.com/modelos/written-exposure-therapy-sloan-marx-2012" />
   </url>
   <url>
     <loc>https://apps.tumentorpsicologia.com/en/models/yoga-terapeutico-moderno-iyengar-1969</loc>

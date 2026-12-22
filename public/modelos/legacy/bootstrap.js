@@ -4,12 +4,23 @@ var IS_EMBED = false;
 var OPEN_ID = "";
 var OPEN_SCHOOL = "";
 
+// Algunas fichas tienen un id en el índice y otro en su página publicada. En las
+// direcciones se usa siempre el publicado; dentro de la app, el del índice.
+function publicModelId(id){
+  const key = String(id || '').trim();
+  return window.TMPS_ATLAS_STATIC_DATA?.ids?.[key] || key;
+}
+function indexModelId(id){
+  const key = String(id || '').trim();
+  return Object.entries(window.TMPS_ATLAS_STATIC_DATA?.ids || {}).find(([, value]) => value === key)?.[0] || key;
+}
+
 function getModelIdFromPath(){
-  return window.TMPS_MODELOS_I18N?.getModelId(location.pathname) || '';
+  return indexModelId(window.TMPS_MODELOS_I18N?.getModelId(location.pathname));
 }
 
 function buildModelPath(id){
-  return window.TMPS_MODELOS_I18N?.buildModelPath(id) || '/modelos/';
+  return window.TMPS_MODELOS_I18N?.buildModelPath(publicModelId(id)) || '/modelos/';
 }
 
 function updateModelUrl(id, options = {}){
@@ -27,7 +38,7 @@ function updateModelUrl(id, options = {}){
   const method = options.replace ? 'replaceState' : 'pushState';
 
   history[method](
-    { modelId: cleanId },
+    { ...(options.replace ? history.state : null), modelId: cleanId },
     '',
     nextPath + location.search
   );
@@ -131,7 +142,40 @@ function setSeoAlternate(id, href){
   link.href = href;
 }
 
+// Lo que el build escribió en el <head> de esta página. Si es la de una escuela,
+// hay que conservarlo: antes se pisaba con el título y el canonical generales.
+const GENERATED_PAGE_HEAD = {
+  url: document.getElementById('seoCanonical')?.href || '',
+  title: document.title,
+  description: document.getElementById('seoDescription')?.content || '',
+  schema: document.getElementById('seoStructuredData')?.textContent || ''
+};
+
+function setSchoolSeo(schoolId){
+  const url = `${SEO_LIBRARY_URL}escuelas/${encodeURIComponent(schoolId)}/`;
+  const generated = GENERATED_PAGE_HEAD.url === url ? GENERATED_PAGE_HEAD : null;
+  const text = window.TMPS_SCHOOL_TEXTS?.[schoolId];
+  const title = generated?.title || (text ? `${text.title} | ${SEO_LOCALE.shortTitle}` : SEO_LIBRARY_TITLE);
+  const description = generated?.description || text?.description || SEO_LIBRARY_DESCRIPTION;
+  document.title = title;
+  const canonical = document.getElementById('seoCanonical');
+  if (canonical) canonical.href = url;
+  setSeoAlternate('seoAlternateEs', url);
+  setSeoAlternate('seoAlternateEn', '');
+  setSeoAlternate('seoAlternateDefault', url);
+  document.getElementById('seoDescription')?.setAttribute('content', description);
+  for (const id of ['#seoOgTitle', '#seoTwitterTitle']) setSeoMeta(id, title);
+  for (const id of ['#seoOgDescription', '#seoTwitterDescription']) setSeoMeta(id, description);
+  setSeoMeta('#seoOgUrl', url);
+  const structuredData = document.getElementById('seoStructuredData');
+  if (structuredData) structuredData.textContent = generated?.schema || JSON.stringify({
+    '@context': 'https://schema.org', '@type': 'CollectionPage', '@id': `${url}#webpage`, url, name: title, description, inLanguage: SEO_LOCALE.language
+  });
+}
+
 function setLibrarySeo(){
+  const schoolId = MODELOS_LOCALE === 'es' ? window.TMPS_MODELOS_I18N?.getSchoolId?.() : '';
+  if (schoolId) return setSchoolSeo(schoolId);
   document.title = SEO_LIBRARY_TITLE;
   const canonical = document.getElementById('seoCanonical');
   if (canonical) canonical.href = SEO_LIBRARY_URL;
@@ -181,8 +225,8 @@ function setModelSeo(model){
   document.title = title;
   const canonical = document.getElementById('seoCanonical');
   if (canonical) canonical.href = url;
-  const esUrl = `https://apps.tumentorpsicologia.com/modelos/${encodeURIComponent(id)}`;
-  const enUrl = `https://apps.tumentorpsicologia.com/en/models/${encodeURIComponent(id)}`;
+  const esUrl = `https://apps.tumentorpsicologia.com/modelos/${encodeURIComponent(publicModelId(id))}`;
+  const enUrl = `https://apps.tumentorpsicologia.com/en/models/${encodeURIComponent(publicModelId(id))}`;
   setSeoAlternate('seoAlternateEs', esUrl);
   const generated = window.TMPS_GENERATED_MODEL_SEO?.url === url ? window.TMPS_GENERATED_MODEL_SEO : null;
   const reviewedEnglish = generated?.english === enUrl || (MODELOS_LOCALE === 'en' && model?.__translation?.status === 'reviewed');
@@ -199,8 +243,7 @@ function setModelSeo(model){
 
   const structuredData = document.getElementById('seoStructuredData');
   const breadcrumbs = [
-    { name: SEO_LOCALE.shortTitle, item: 'https://apps.tumentorpsicologia.com/' },
-    { name: MODELOS_LOCALE === 'en' ? 'Models' : 'Modelos', item: SEO_LIBRARY_URL },
+    { name: SEO_LOCALE.shortTitle, item: SEO_LIBRARY_URL },
     { name: label, item: url }
   ];
   if (structuredData) structuredData.textContent = generated?.schema || JSON.stringify({
@@ -304,6 +347,14 @@ function proxyDataUrl(path){
   const staticUrl = window.TMPS_ATLAS_STATIC_DATA?.files?.[clean];
   if (staticUrl) return staticUrl;
   return `${API_BASE}/api/data?path=${encodeURIComponent(clean)}`;
+}
+
+// Miniatura que genera el build junto a cada foto publicada (<hash>-t.webp).
+function photoThumbUrl(url){
+  const raw = String(url || '');
+  return window.TMPS_ATLAS_STATIC_DATA?.thumbs && raw.startsWith('/atlas/generated-data/files/')
+    ? raw.replace(/\.\w+$/, '-t.webp')
+    : '';
 }
 
 function isProxyUrl(url){

@@ -126,6 +126,17 @@ test('the clean library URL opens the list; every view stays addressable', () =>
   }
 });
 
+test('an open fiche in the list has its own address and filters stay out of it', () => {
+  const state = { ...createStore({}).get(), group: 'school', target: 'Cognitivo', query: 'beck', modelId: 'terapia-cognitiva-beck' };
+  const url = routeUrl('https://example.test/modelos/?group=school&target=Cognitivo&q=beck&open=x&theme=light', state, '/modelos/', '/modelos/escuelas/cognitivo/');
+  assert.equal(url, '/modelos/terapia-cognitiva-beck?theme=light');
+  assert.equal(readRoute(url).modelId, 'terapia-cognitiva-beck');
+  assert.equal(routeUrl(url, state, '/en/models/'), '/en/models/terapia-cognitiva-beck?theme=light');
+  assert.equal(readRoute('/modelos/?open=antiguo').modelId, 'antiguo', 'Los enlaces viejos siguen abriendo la ficha');
+  assert.equal(readRoute('/modelos/index.html').modelId, '');
+  assert.equal(readRoute('/en/models/schools/cognitivo/').modelId, '');
+});
+
 test('school routes open the filtered app', () => {
   const route = readRoute('/modelos/escuelas/psicoanalisis/');
   assert.equal(route.schoolId, 'psicoanalisis');

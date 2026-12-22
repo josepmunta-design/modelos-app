@@ -15,3 +15,6 @@
 
 # Catálogos de comparación regenerados a partir de las fichas públicas.
 /public/modelos/compare-catalog.json
+
+# Dependencias de build (sharp, para las miniaturas).
+/node_modules/

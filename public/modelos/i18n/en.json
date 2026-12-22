@@ -536,6 +536,7 @@
   ,"taxonomy.process.I": "Configure identity"
   ,"taxonomy.process.AG": "Exercise agency"
   ,"taxonomy.process.R": "Transform relationships"
+  ,"type.model.plural": "Models"
   ,"type.epistemologyBase.one": "Foundational epistemology"
   ,"type.epistemologyBase.plural": "Foundational epistemologies"
   ,"type.epistemologicalDerivation.one": "Epistemological derivation"
@@ -786,4 +787,11 @@
   "atlas.library": "Library",
   "atlas.theme": "Change theme",
   "atlas.view": "Atlas view"
+  ,"library.news.tag": "Open beta"
+  ,"library.news.summary": "Keep me posted"
+  ,"library.news.text": "I will let you know when new models are added, and you will get the founder price when subscriptions open."
+  ,"library.timeline": "Timeline"
+  ,"library.timelineClose": "See the full list"
+  ,"fiche.related": "Related models"
+  ,"fiche.relatedSchool": "See the whole school: {school}"
 }

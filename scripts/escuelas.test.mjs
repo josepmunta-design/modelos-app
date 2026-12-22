@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
 
 import {
   loadEscuelasContenido,
-  modelosDeEscuela,
-  renderEscuelaPage
+  modelosDeEscuela
 } from './build-escuela-pages.mjs';
+import { renderSchoolPage } from './build-model-pages.mjs';
 import { buildSitemap } from './build-seo.mjs';
 
 const ESCUELA = {
@@ -57,17 +58,22 @@ test('la lista se ordena por año y los modelos sin año van al final', () => {
   );
 });
 
-test('la página trae el texto, los enlaces a cada ficha y sus datos estructurados', () => {
-  const html = renderEscuelaPage(ESCUELA, modelosDeEscuela(ESCUELA, MODELOS));
+test('la página es la lista filtrada, con su texto, sus enlaces y sus datos estructurados', async () => {
+  const template = await fs.readFile('public/modelos/index.html', 'utf8');
+  const html = renderSchoolPage(ESCUELA, modelosDeEscuela(ESCUELA, MODELOS), MODELOS, template);
 
-  assert.match(html, /<h1>Terapia sistémica y familiar<\/h1>/);
+  assert.equal((html.match(/<h1\b/g) || []).length, 1);
+  assert.match(html, /<h1[^>]*>Terapia sistémica y familiar<\/h1>/);
+  assert.match(html, /<title id="seoTitle">Terapia sistémica y familiar \| /);
+  assert.match(html, /data-library-school="sistemico" aria-current="page"/);
+  assert.doesNotMatch(html, /hreflang="en"/);
   assert.match(html, /Primer párrafo de la introducción/);
-  assert.match(html, /rel="canonical" href="https:\/\/apps\.tumentorpsicologia\.com\/escuelas\/sistemico\/"/);
+  assert.match(html, /rel="canonical" href="https:\/\/apps\.tumentorpsicologia\.com\/modelos\/escuelas\/sistemico\/"/);
   assert.match(html, /href="\/modelos\/palo-alto-1959"/);
   assert.match(html, /href="\/modelos\/equipos-reflexivos-1987"/);
-  assert.match(html, /"@type": "ItemList"/);
-  assert.match(html, /"@type": "BreadcrumbList"/);
-  assert.match(html, /"numberOfItems": 3/);
+  assert.match(html, /"@type":\s*"ItemList"/);
+  assert.match(html, /"@type":\s*"BreadcrumbList"/);
+  assert.match(html, /"numberOfItems":\s*3/);
 
   // La ficha de otra escuela no debe aparecer aqui.
   assert.doesNotMatch(html, /act-1999/);
@@ -93,15 +99,17 @@ test('el contenido editorial está completo para las 13 escuelas', async () => {
   }
 });
 
-test('el sitemap deja las escuelas dentro de la app y no publica las rutas antiguas', () => {
+test('el sitemap anuncia cada escuela en su dirección actual, no en las antiguas', () => {
   const xml = buildSitemap({
     modelIdsByLocale: { es: ['palo-alto-1959'], en: [] },
     lastModified: '2026-09-08',
     escuelaIds: ['sistemico', 'cognitivo']
   });
 
-  assert.doesNotMatch(xml, /\/escuelas\/sistemico\//);
-  assert.doesNotMatch(xml, /\/escuelas\/cognitivo\//);
+  assert.match(xml, /<loc>https:\/\/apps\.tumentorpsicologia\.com\/modelos\/escuelas\/sistemico\/<\/loc>/);
+  assert.match(xml, /<loc>https:\/\/apps\.tumentorpsicologia\.com\/modelos\/escuelas\/cognitivo\/<\/loc>/);
+  assert.doesNotMatch(xml, /\.com\/escuelas\//);
+  assert.doesNotMatch(xml, /<loc>https:\/\/apps\.tumentorpsicologia\.com\/<\/loc>/, 'La raíz redirige: no va en el sitemap');
   assert.doesNotMatch(xml, /\/escuelas\/terapias-expresivas-y-creativas\//);
   assert.doesNotMatch(xml, /\/metamodelos\//);
 });

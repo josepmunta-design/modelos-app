@@ -27,7 +27,7 @@ const TEMPLATE = `<!doctype html>
   <meta name="robots" content="index,follow">
   <script id="seoStructuredData" type="application/ld+json">{}</script>
 </head>
-<body><div id="modelInfo" class="modelPanel"></div></body>
+<body><!-- LIBRARY HOME START --><section id="libraryHome" data-school=""><!-- LIBRARY HEAD START --><!-- LIBRARY HEAD END --><nav><!-- LIBRARY SCHOOLS START --><!-- LIBRARY SCHOOLS END --></nav></section><!-- LIBRARY HOME END --><div id="modelInfo" class="modelPanel"></div></body>
 </html>`;
 
 const MODEL = {
@@ -88,7 +88,8 @@ test('la portada inglesa se genera como página estática indexable', () => {
   assert.match(html, /hreflang="es" href="https:\/\/apps\.tumentorpsicologia\.com\/modelos\/"/);
   assert.match(html, /hreflang="en" href="https:\/\/apps\.tumentorpsicologia\.com\/en\/models\/"/);
   assert.match(html, /"@type": "CollectionPage"/);
-  assert.match(html, /<h1>Atlas of psychotherapy<\/h1>/);
+  assert.match(html, /id="libraryTitle">Psychotherapy models<\/h1>/);
+  assert.equal((html.match(/<h1\b/g) || []).length, 1);
 });
 
 test('la fusión usada por el build conserva orden y claves canónicas', () => {

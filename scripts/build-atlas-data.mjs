@@ -4,6 +4,9 @@ import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 
 const image = /\.(?:jpe?g|png|webp|gif|svg)$/i;
+const raster = /\.(?:jpe?g|png|webp)$/i;
+const MAX_WIDTH = 1600;
+const THUMB_WIDTH = 160;
 const json = /\.json$/i;
 const graphFields = [
   'graficaProcesos', 'grafica_procesos', 'procesosGrafica', 'procesos_grafica',
@@ -34,6 +37,46 @@ export function shouldPublish(file, open, published) {
   return (image.test(file) && file.startsWith('Core/imagenes/'))
     || (json.test(file) && /^Core\/(?:Tags|Influencias)\//.test(file))
     || (json.test(file) && /^Core\/i18n\/[a-z]{2}\/documentos\//.test(file));
+}
+
+// sharp solo hace falta en el build. Si no está instalado, se publican los
+// originales y el navegador no pide miniaturas (manifest.thumbs = false).
+async function loadSharp() {
+  try { return (await import('sharp')).default; }
+  catch { console.warn('[imagenes] sharp no disponible: se publican los originales, sin miniaturas.'); return null; }
+}
+
+// Devuelve la versión que se publica: WebP y como máximo MAX_WIDTH, salvo que
+// el original ya pese menos. Un archivo ilegible se publica tal cual.
+export async function optimizeImage(sharp, bytes, extension) {
+  if (!sharp) return { bytes, extension };
+  try {
+    const output = await sharp(bytes).rotate().resize({ width: MAX_WIDTH, withoutEnlargement: true }).webp({ quality: 80 }).toBuffer();
+    return output.length < bytes.length ? { bytes: output, extension: '.webp' } : { bytes, extension };
+  } catch { return { bytes, extension }; }
+}
+
+const isOff = value => value === false || value === 0 || /^(?:off|false|no|0)$/i.test(String(value ?? '').trim());
+
+// El índice de escuelas y la ficha no siempre usan el mismo identificador
+// (p. ej. logoterapia-1940 y logoterapia-frankl-1926). La página publicada es la
+// de la ficha; `ids` lleva de uno a otro. `hidden` son las fichas que el índice
+// saca de la lista.
+export async function catalogNotes(selected, read) {
+  const ids = {}, hidden = [];
+  const json = async file => JSON.parse((await read(file)).toString('utf8'));
+  for (const school of await json('Core/escuelas/index.json')) {
+    const file = `Core/${String(school.file || '').replace(/^Core\//, '')}`;
+    if (!selected.has(file)) continue;
+    await Promise.all(((await json(file)).modelos || []).map(async entry => {
+      const target = String(entry.file || '').replace(/^(?:Core\/)?modelos\//, 'Core/modelos-publicos/');
+      if (!selected.has(target)) return;
+      const { id } = await json(target);
+      if (id && entry.id && id !== entry.id) ids[entry.id] = id;
+      if (id && (entry.hideInModels === true || isOff(entry.modelos) || isOff(entry.models))) hidden.push(id);
+    }));
+  }
+  return { ids: Object.fromEntries(Object.entries(ids).sort()), hidden: hidden.sort() };
 }
 
 async function walk(root, prefix = '') {
@@ -98,11 +141,15 @@ export async function buildAtlasData({
   // Fixed generated subtree only; clear old open data when building private mode.
   await fs.rm(output, { recursive: true, force: true });
   await fs.mkdir(path.join(output, 'files'), { recursive: true });
-  const manifest = { open, files: {}, profiles: '' };
+  const sharp = selected.some(file => raster.test(file)) ? await loadSharp() : null;
+  const cache = new Map(), readOnce = file => { if (!cache.has(file)) cache.set(file, read(file)); return cache.get(file); };
+  const manifest = { open, thumbs: !!sharp, ...await catalogNotes(new Set(selected), readOnce), files: {}, profiles: '' };
   const profiles = {};
   let cursor = 0, total = 0;
   async function write(bytes, extension) {
-    const hash = createHash('sha256').update(bytes).digest('hex');
+    // 80 bits bastan para no colisionar y aligeran mucho el manifiesto, que
+    // descarga cada visita.
+    const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 20);
     const filename = `${hash}${extension}`;
     await fs.writeFile(path.join(output, 'files', filename), bytes);
     return `/atlas/generated-data/files/${filename}`;
@@ -110,14 +157,23 @@ export async function buildAtlasData({
   await Promise.all(Array.from({ length: 8 }, async () => {
     while (cursor < selected.length) {
       const file = selected[cursor++];
-      let bytes = await read(file);
+      let bytes = await readOnce(file);
+      cache.delete(file);
       if (json.test(file)) {
         const data = JSON.parse(bytes.toString('utf8'));
         if (file.startsWith('Core/modelos/')) profiles[file.slice('Core/'.length)] = graphProfile(data);
         bytes = Buffer.from(JSON.stringify(data));
       }
-      manifest.files[file] = await write(bytes, path.extname(file).toLowerCase());
+      let extension = path.extname(file).toLowerCase();
+      if (raster.test(file)) ({ bytes, extension } = await optimizeImage(sharp, bytes, extension));
+      manifest.files[file] = await write(bytes, extension);
       total += bytes.length;
+      // Miniatura para las tarjetas de la lista, junto al original: <hash>-t.webp
+      if (sharp && raster.test(file) && file.startsWith('Core/fotos/')) {
+        const target = path.join(path.resolve(publicDir), manifest.files[file].replace(/\.\w+$/, '-t.webp'));
+        try { await sharp(bytes).resize({ width: THUMB_WIDTH, withoutEnlargement: true }).webp({ quality: 78 }).toFile(target); }
+        catch { /* la tarjeta usa el original si falta la miniatura */ }
+      }
     }
   }));
   if (open) {

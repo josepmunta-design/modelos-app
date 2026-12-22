@@ -113,6 +113,19 @@ export async function createView(host, context) {
     syncGroupFilters();
     draw();
   }
+  // La escuela elegida en la Lista llega ya marcada; los puntos de color permiten
+  // sumar otras o volver a verlas todas.
+  let scope = 'all:';
+  function followLibrary(state) {
+    const next = ['school', 'collection'].includes(state.group) ? `${state.group}:${state.target}` : 'all:';
+    if (next === scope) return false;
+    scope = next;
+    const only = filterGroups.find(group => group.id === next || (state.group === 'school' && group.groups.includes(state.target)));
+    enabledGroups.clear();
+    (only ? [only] : filterGroups).forEach(group => enabledGroups.add(group.id));
+    syncGroupFilters();
+    return true;
+  }
   let models = [], selectedId = '', markers = new Map(), signature = '', initialFit = false, timer = null, active = false;
   const slider = host.querySelector('input'), output = host.querySelector('output'), play = host.querySelector('[data-play]');
   const years = context.data.models().map(modelYear).filter(Boolean);
@@ -216,7 +229,7 @@ export async function createView(host, context) {
   // the ficha. Do not block the first useful map on those optional requests.
   context.data.locate().then(() => { if (active) { models = context.data.mapFiltered(); draw(); } }).catch(() => {});
   return {
-    update(_nextModels, state) { const changed = selectedId !== state.modelId; models = context.data.mapFiltered(); selectedId = state.modelId; draw(); if (changed) focusSelection(); },
+    update(_nextModels, state) { const changed = selectedId !== state.modelId, moved = followLibrary(state); models = context.data.mapFiltered(); selectedId = state.modelId; draw(); if (changed) focusSelection(); else if (moved && active && !selectedId) fit(); },
     activate() { active = true; map.invalidateSize({ animate: false }); draw(); focusSelection(); },
     deactivate() { active = false; stop(); },
     destroy() { stop(); resize.disconnect(); themeObserver.disconnect(); map.remove(); },
