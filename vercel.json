@@ -261,7 +261,7 @@
       "permanent": true
     },
     {
-      "source": "/modelosnou/:path*",
+      "source": "/modelosnou/(.*)",
       "destination": "/modelos/",
       "permanent": true
     },
@@ -364,7 +364,16 @@
       ]
     },
     {
-      "source": "/genealogia2/:path*",
+      "source": "/genealogia2",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
+      "source": "/genealogia2/(.*)",
       "headers": [
         {
           "key": "X-Robots-Tag",
