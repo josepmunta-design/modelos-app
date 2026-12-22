@@ -357,6 +357,11 @@ function photoThumbUrl(url){
     : '';
 }
 
+// Fotograma 16:9 junto a cada imagen de vida publicada (<hash>-s.webp).
+function stillThumbUrl(url){
+  return photoThumbUrl(url).replace(/-t\.webp$/, '-s.webp');
+}
+
 function isProxyUrl(url){
   const raw = String(url || '').trim();
   if (!raw) return false;

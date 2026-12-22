@@ -83,6 +83,18 @@ test('author photos are published lighter and with a thumbnail', async t => {
   assert.equal((await sharp(await fs.readFile(path.join(publicDir, url.replace(/\.\w+$/, '-t.webp')))).metadata()).width, 160);
 });
 
+test('life images get a card still and a mobile header next to the original', async t => {
+  const { default: sharp } = await import('sharp');
+  const { source, publicDir } = await fixture(t);
+  await fs.mkdir(path.join(source, 'data/Core/imagenes/vida'), { recursive: true });
+  await sharp({ create: { width: 1800, height: 1012, channels: 3, background: '#432' } }).jpeg().toFile(path.join(source, 'data/Core/imagenes/vida/Autora.jpg'));
+  const manifest = await buildAtlasData({ dataRoot: source, publicDir, open: true });
+  const url = manifest.files['Core/imagenes/vida/Autora.jpg'];
+  for (const [size, width] of [['s', 640], ['m', 1000]]) {
+    assert.equal((await sharp(await fs.readFile(path.join(publicDir, url.replace(/\.\w+$/, `-${size}.webp`)))).metadata()).width, width);
+  }
+});
+
 test('the manifest maps catalogue ids to published ids and lists hidden fiches', async t => {
   const { source, publicDir, records } = await fixture(t);
   records['Core/escuelas/school.json'].modelos[0].id = 'a-1940';

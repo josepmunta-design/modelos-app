@@ -27,7 +27,7 @@ const TEMPLATE = `<!doctype html>
   <meta name="robots" content="index,follow">
   <script id="seoStructuredData" type="application/ld+json">{}</script>
 </head>
-<body><!-- LIBRARY HOME START --><section id="libraryHome" data-school=""><!-- LIBRARY HEAD START --><!-- LIBRARY HEAD END --><nav><!-- LIBRARY SCHOOLS START --><!-- LIBRARY SCHOOLS END --></nav></section><!-- LIBRARY HOME END --><div id="modelInfo" class="modelPanel"></div></body>
+<body><!-- LIBRARY HOME START --><section id="libraryHome" data-school=""><!-- LIBRARY BILLBOARD START --><!-- LIBRARY BILLBOARD END --><!-- LIBRARY STILL START --><!-- LIBRARY STILL END --><!-- LIBRARY HEAD START --><!-- LIBRARY HEAD END --><!-- LIBRARY ROWS START --><!-- LIBRARY ROWS END --><nav><!-- LIBRARY SCHOOLS START --><!-- LIBRARY SCHOOLS END --></nav></section><!-- LIBRARY HOME END --><div id="modelInfo" class="modelPanel"></div></body>
 </html>`;
 
 const MODEL = {

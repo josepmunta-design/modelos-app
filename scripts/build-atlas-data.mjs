@@ -7,6 +7,7 @@ const image = /\.(?:jpe?g|png|webp|gif|svg)$/i;
 const raster = /\.(?:jpe?g|png|webp)$/i;
 const MAX_WIDTH = 1600;
 const THUMB_WIDTH = 160;
+const STILL_WIDTHS = { s: 640, m: 1000 };
 const json = /\.json$/i;
 const graphFields = [
   'graficaProcesos', 'grafica_procesos', 'procesosGrafica', 'procesos_grafica',
@@ -173,6 +174,15 @@ export async function buildAtlasData({
         const target = path.join(path.resolve(publicDir), manifest.files[file].replace(/\.\w+$/, '-t.webp'));
         try { await sharp(bytes).resize({ width: THUMB_WIDTH, withoutEnlargement: true }).webp({ quality: 78 }).toFile(target); }
         catch { /* la tarjeta usa el original si falta la miniatura */ }
+      }
+      // Imágenes 16:9 de la portada: fotograma de tarjeta (-s) y cabecera en móvil (-m).
+      if (sharp && raster.test(file) && file.startsWith('Core/imagenes/vida/')) {
+        await Promise.all(Object.entries(STILL_WIDTHS).map(async ([suffix, width]) => {
+          const target = path.join(path.resolve(publicDir), manifest.files[file].replace(/\.\w+$/, `-${suffix}.webp`));
+          // Un archivo ilegible se publica tal cual también aquí: nunca falta la URL.
+          const still = await sharp(bytes).resize({ width, withoutEnlargement: true }).webp({ quality: 72 }).toBuffer().catch(() => bytes);
+          await fs.writeFile(target, still);
+        }));
       }
     }
   }));

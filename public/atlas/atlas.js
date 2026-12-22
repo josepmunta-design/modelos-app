@@ -25,7 +25,7 @@ export async function mountAtlas(library) {
   const views = new Map(), loading = new Map();
   let transition = 0, applying = false, refreshQueued = false, profileFocus = null;
   let profileVisible = !!initial.modelId, overviewOpen = false, homeScroll = 0;
-  const home = createLibraryHome({ library, sidebar, showSchool, onTexts: () => { if (!store.get().modelId) library.syncLibrarySeo(); } });
+  const home = createLibraryHome({ library, sidebar, showSchool, openModel: id => select(library.indexId(id)), onTexts: () => { if (!store.get().modelId) library.syncLibrarySeo(); } });
   const labels = { list: text('Lista', 'List'), network: text('Red de afinidades', 'Affinity network'), map: text('Mapamundi', 'World map'), genealogy: text('Genealogía', 'Genealogy') };
   const spatial = () => ['map', 'genealogy'].includes(store.get().view);
 
@@ -45,14 +45,13 @@ export async function mountAtlas(library) {
     document.body.classList.toggle('atlas-has-selection', !!state.modelId);
     document.body.classList.toggle('atlas-profile-open', !!state.modelId && profileVisible);
     header.querySelectorAll('[data-view-mode]').forEach(button => {
+      if (button.dataset.viewMode === state.view && !button.classList.contains('is-active')) button.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       button.classList.toggle('is-active', button.dataset.viewMode === state.view);
       button.setAttribute('aria-pressed', String(button.dataset.viewMode === state.view));
     });
-    document.getElementById('atlasMobileView').value = state.view;
     document.getElementById('atlasProfileActions').hidden = !state.modelId || state.view === 'network';
     panel.setAttribute('aria-label', state.view === 'network' ? labels.network : text('Ficha del modelo', 'Model profile'));
-    document.getElementById('atlasFiltersButton').textContent = state.view === 'list' && state.modelId
-      ? text('Volver a la lista', 'Back to the list') : text('Filtros y modelos', 'Filters and models');
+    document.getElementById('atlasFiltersButton').textContent = text('Filtros', 'Filters');
     stage.hidden = !spatial();
     syncListHome(state);
   }
@@ -65,6 +64,9 @@ export async function mountAtlas(library) {
     const wasHome = body.classList.contains('atlas-list-home');
     if (wasHome && !isHome) homeScroll = sidebar.scrollTop;
     body.classList.toggle('atlas-list-home', isHome);
+    // Con toda la biblioteca a la vista, la lista se presenta como cartelera.
+    body.classList.toggle('atlas-showcase', isHome && state.group === 'all' && !state.query && home.hasShowcase());
+    home.syncSchool(state);
     if (isHome) {
       home.sync(state);
       if (!wasHome) sidebar.scrollTop = homeScroll;
@@ -88,11 +90,13 @@ export async function mountAtlas(library) {
   async function showSchool(id) {
     const route = id ? library.routeForSchool(id) : { group: 'all', target: '' };
     if (!route) return;
+    // En el mapa y la genealogía el selector filtra sin salir de la vista.
+    const view = spatial() ? store.get().view : 'list';
     applying = true; profileVisible = false; overviewOpen = false; homeScroll = 0;
     if (store.get().modelId) { store.set({ modelId: '' }); library.closeProfile(); }
     store.set(route);
     await library.restoreFilters(store.get());
-    await setView('list', { restore: true });
+    await setView(view, { restore: true });
     writeHistory();
     sidebar.scrollTop = 0;
   }
@@ -182,7 +186,7 @@ export async function mountAtlas(library) {
     profileVisible = false;
     store.set({ modelId: '' }); library.closeProfile(); syncControls(); writeHistory();
     views.get(store.get().view)?.view.update(data.filtered(), store.get());
-    if (profileFocus?.isConnected) profileFocus.focus();
+    if (profileFocus?.isConnected) profileFocus.focus({ preventScroll: true });
     else header.querySelector(`[data-view-mode="${store.get().view}"]`)?.focus();
   }
   async function restoreRoute() {
@@ -216,7 +220,6 @@ export async function mountAtlas(library) {
   const profileActions = document.getElementById('atlasProfileActions'); panel.prepend(profileActions);
   for (const [name, label] of Object.entries(labels)) {
     header.querySelector(`[data-view-mode="${name}"]`).textContent = label;
-    document.querySelector(`#atlasMobileView option[value="${name}"]`).textContent = label;
   }
   header.querySelector('.atlas-brand-title').textContent = text('Atlas de la psicoterapia', 'Atlas of psychotherapy');
   header.querySelector('.atlas-brand').href = library.libraryPath();
@@ -233,12 +236,10 @@ export async function mountAtlas(library) {
       setView(button.dataset.viewMode);
     });
   });
-  document.getElementById('atlasMobileView').addEventListener('change', event => setView(event.target.value));
   document.getElementById('atlasViewMap').addEventListener('click', () => showSelectedInSpatialView('map'));
   document.getElementById('atlasViewGenealogy').addEventListener('click', () => showSelectedInSpatialView('genealogy'));
   document.getElementById('atlasCloseProfile').addEventListener('click', closeSelection);
   document.getElementById('atlasFiltersButton').addEventListener('click', event => {
-    if (!spatial() && store.get().view !== 'network' && store.get().modelId && matchMedia('(max-width: 980px)').matches) return closeSelection();
     const open = document.body.classList.toggle('atlas-filters-open'); event.currentTarget.setAttribute('aria-expanded', String(open));
   });
   document.addEventListener('keydown', event => {

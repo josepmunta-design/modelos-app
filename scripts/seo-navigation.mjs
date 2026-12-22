@@ -1,9 +1,14 @@
+import fs from 'node:fs/promises';
 import { SCHOOLS } from '../public/assets/escuelas/catalog.js';
 import { loadEscuelasContenido, modelosDeEscuela } from './build-escuela-pages.mjs';
 
 export const escuelas = await loadEscuelasContenido();
+// Los colores de escuela se definen una sola vez, en la app.
+const colors = new Map([...(await fs.readFile(new URL('../public/modelos/legacy/library.js', import.meta.url), 'utf8'))
+  .matchAll(/\{ key:'([^']+)',\s*color:'(#\w+)' \}/g)].map(([, key, value]) => [normalizeGroup(key), value]));
+export function schoolColor(group) { return colors.get(normalizeGroup(group)) || '#D9AA3F'; }
 export const escapeHtml = value => String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
-export const normalizeGroup = value => String(value ?? '').normalize('NFD').replace(/\p{Diacritic}/gu, '').trim().toLowerCase().replace(/\s+/g, ' ');
+export function normalizeGroup(value) { return String(value ?? '').normalize('NFD').replace(/\p{Diacritic}/gu, '').trim().toLowerCase().replace(/\s+/g, ' '); }
 export function schoolFor(model) {
   return escuelas.find(school => [school.grupo, ...(school.alias || [])].some(group => normalizeGroup(group) === normalizeGroup(model.__canonicalGroup || model.grupo)));
 }
@@ -21,14 +26,15 @@ export function schoolCounts(models) {
     .map(school => ({ school, count: modelosDeEscuela(school, models).length })).filter(item => item.count);
 }
 
-// Accesos a cada escuela: enlaces reales en el HTML y filtros al cargar la app.
-export function renderSchoolChips(models, { locale = 'es', current = '', labels = {} } = {}) {
-  const en = locale === 'en';
-  const link = (href, id, label, count) => `<a class="library-school" href="${href}" data-library-school="${id}"${id === current ? ' aria-current="page"' : ''}>${escapeHtml(label)} <span>${count}</span></a>`;
-  return [
-    link(en ? '/en/models/' : '/modelos/', '', en ? 'All' : 'Todos', models.filter(isMainListModel).length),
-    ...schoolCounts(models).map(({ school, count }) => link(`/${en ? 'en/models/schools' : 'modelos/escuelas'}/${school.id}/`, school.id, labels[school.grupo] || school.grupo, count)),
-  ].join('');
+// Selector de escuela: enlaces reales en el HTML y filtros al cargar la app.
+export function renderSchoolPicker(models, { locale = 'es', current = '', labels = {} } = {}) {
+  const en = locale === 'en', all = en ? 'All schools' : 'Todas las escuelas';
+  const link = (href, id, label, count, tint) => `<a class="library-school" href="${href}" data-library-school="${id}"${id === current ? ' aria-current="page"' : ''}${tint ? ` style="--schoolColor:${tint}"` : ''}><span class="library-school-name">${escapeHtml(label)}</span> <span class="library-school-count">${count}</span></a>`;
+  const schools = schoolCounts(models).map(item => ({ ...item, label: labels[item.school.grupo] || item.school.grupo }));
+  return `<summary><span id="librarySchoolCurrent">${escapeHtml(schools.find(item => item.school.id === current)?.label || all)}</span></summary><nav id="librarySchools" aria-label="${en ? 'Schools' : 'Escuelas'}">${[
+    link(en ? '/en/models/' : '/modelos/', '', all, models.filter(isMainListModel).length),
+    ...schools.map(({ school, count, label }) => link(`/${en ? 'en/models/schools' : 'modelos/escuelas'}/${school.id}/`, school.id, label, count, schoolColor(school.grupo))),
+  ].join('')}</nav>`;
 }
 
 export function replaceBlock(html, name, content) {

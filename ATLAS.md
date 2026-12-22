@@ -18,7 +18,10 @@ Las portadas y bibliotecas anteriores se conservan, sin publicar, en `backups/`.
 - `public/modelos/legacy/navigation.js`: tema y utilidades existentes.
 - `public/atlas/portal.js` y `portal.css`: portal anterior. No se carga.
 - `public/atlas/library-home.js` y `library-home.css`: la Lista a todo el ancho
-  (título, escuelas, buscador, tarjetas y aviso por correo).
+  (cartelera, filas por escuela, buscador, tarjetas y aviso por correo).
+- `public/atlas/controls.css`: aspecto único de selectores, pestañas, buscador y
+  filtros en todas las vistas. Va el último; los controles nuevos se añaden aquí.
+- `scripts/build-showcase.mjs`: escribe la cartelera y las filas en el HTML.
 - `public/atlas/atlas.js`: coordinación de vistas, selección, historial y ficha.
 - `public/atlas/state.js`: estado compartido y serialización de URLs.
 - `public/atlas/data.js`: acceso al catálogo común, coordenadas e influencias.
@@ -70,6 +73,14 @@ punto de lectura.
 
 - Cada escuela tiene su página, `/modelos/escuelas/<id>/`: la misma lista ya
   filtrada, con su texto (`scripts/escuelas-contenido.json`), título y canonical.
+- Con todos los modelos y sin búsqueda ni tags, `body` lleva `atlas-showcase` y
+  se ve la cartelera: seis modelos destacados, una fila por décadas, las filas de
+  temas y una por escuela. Al buscar o elegir escuela pasa a la cuadrícula.
+- Los destacados y los temas se eligen en `scripts/portada-contenido.json`; el
+  build avisa de los destacados cuyo id no existe y los omite. Las filas de escuela salen solas del catálogo.
+- El selector de escuelas es el mismo `<details id="librarySchoolPicker">` en
+  todas las vistas. En Red, Mapamundi y Genealogía filtra sin salir de la vista.
+- El aviso «Imagen recreada con IA» acompaña siempre a la imagen grande.
 - Las fichas no llevan la cabecera de la Lista en su HTML, para no repetir texto
   en cientos de páginas. Se pide a `generated-assets/library-home-<idioma>.html`
   al cerrar la primera.
@@ -78,7 +89,8 @@ punto de lectura.
 - «Cronología» abre el resumen histórico que antes ocupaba el panel derecho.
 - Las fotos se publican en WebP de 1600 px como máximo, con una miniatura de
   160 px (`<hash>-t.webp`) para las tarjetas. Lo hace `sharp` en el build; si
-  falta, se publican los originales y no se piden miniaturas.
+  falta, se publican los originales y no se piden miniaturas. Las de
+  `Core/imagenes/vida/` tienen además `-s.webp` (640 px) y `-m.webp` (1000 px).
 - El mapa pequeño de la ficha se carga al acercarse a él.
 
 ## Estado y compatibilidad
