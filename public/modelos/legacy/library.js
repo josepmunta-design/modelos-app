@@ -2824,35 +2824,58 @@ function specialItemText(item){
   return String(item?.definicion || item?.descripcion || item?.texto || item?.resumen || '');
 }
 
+// Cada bloque: título con serifa y texto a la vista. El ejemplo clínico, que es
+// lo más largo, se abre aparte.
+function specialEntry(item, tag = 'h4', fallback){
+  const text = specialItemText(item);
+  return `<${tag}>${escapeHtml(specialItemTitle(item, fallback))}</${tag}>${text ? `<p>${escapeHtml(text)}</p>` : ''}`;
+}
+
 function renderSpecialTaxonomy(data){
-  const groups = data.flatMap((entry) => Array.isArray(entry?.items)
-    ? [{ title:specialItemTitle(entry, uiText('architecture.category', 'Categoría')), items:entry.items }]
-    : [{ title:String(entry?.categoria || ''), items:[entry] }]);
-  return `<div class="ed-arch-taxonomy">${groups.map((group) => `
-    <section class="ed-arch-group">
-      ${group.title ? `<p class="ed-arch-overline">${escapeHtml(group.title)}</p>` : ''}
-      ${group.items.map((item) => `<details class="ed-arch-taxItem">
-        <summary><span>${escapeHtml(specialItemTitle(item))}</span><span class="ed-arch-plus">+</span></summary>
-        <div class="ed-arch-taxBody">${specialItemText(item) ? `<p>${escapeHtml(specialItemText(item))}</p>` : ''}
-        ${item?.ejemploClinico ? `<p><strong>${escapeHtml(uiText('architecture.clinicalExample', 'Ejemplo clínico'))}</strong>${escapeHtml(item.ejemploClinico)}</p>` : ''}
-        ${Array.isArray(item?.relaciones) && item.relaciones.length ? `<p><strong>${escapeHtml(uiText('architecture.relationships', 'Relaciones'))}</strong>${escapeHtml(item.relaciones.join(' · '))}</p>` : ''}</div>
-      </details>`).join('')}
-    </section>`).join('')}</div>`;
+  const groups = [];
+  data.forEach((entry) => {
+    const grouped = Array.isArray(entry?.items);
+    const title = grouped ? specialItemTitle(entry, uiText('architecture.category', 'Categoría')) : String(entry?.categoria || '');
+    const last = groups[groups.length - 1];
+    if (!grouped && last && !last.grouped && last.title === title) last.items.push(entry);
+    else groups.push({ grouped, title, text:grouped ? specialItemText(entry) : '', items:grouped ? entry.items : [entry] });
+  });
+  const item = (entry, overline = '') => `<li>${overline ? `<p class="ed-arch-overline">${escapeHtml(overline)}</p>` : ''}${specialEntry(entry)}
+    ${Array.isArray(entry?.relaciones) && entry.relaciones.length ? `<p class="arch-aside"><b>${escapeHtml(uiText('architecture.relationships', 'Relaciones'))}</b> ${escapeHtml(entry.relaciones.join(' · '))}</p>` : ''}
+    ${entry?.ejemploClinico ? `<details><summary>${escapeHtml(uiText('architecture.clinicalExample', 'Ejemplo clínico'))}</summary><p>${escapeHtml(entry.ejemploClinico)}</p></details>` : ''}</li>`;
+  // Sin grupos de verdad, la categoría es el antetítulo de cada tarjeta.
+  if (groups.every((group) => !group.grouped && group.items.length === 1) || (groups.length === 1 && !groups[0].title)){
+    return `<ul class="arch-cards">${groups.flatMap((group) => group.items.map((entry) => item(entry, group.title))).join('')}</ul>`;
+  }
+  return `<div class="ed-arch-taxonomy">${groups.map((group) => `<section class="arch-group"><header>${group.title ? `<h4>${escapeHtml(group.title)}</h4>` : ''}${group.text ? `<p>${escapeHtml(group.text)}</p>` : ''}</header><ul class="arch-cards">${group.items.map((entry) => item(entry)).join('')}</ul></section>`).join('')}</div>`;
 }
 
 function renderSpecialHierarchy(data){
   const levels = [...data].sort((a,b) => Number(a?.orden ?? a?.posicion ?? 0) - Number(b?.orden ?? b?.posicion ?? 0));
-  return `<ol class="ed-arch-hierarchy">${levels.map((item, index) => `<li style="width:${100 - (index / Math.max(levels.length - 1, 1)) * 32}%;--levelTone:${Math.min(70,18 + index * 6)}%;--levelFill:${Math.min(18,3 + index * 1.5)}%">
-    <span class="ed-arch-index">${String(index + 1).padStart(2,'0')}</span><div><h4>${escapeHtml(specialItemTitle(item, uiText('architecture.level', 'Nivel {number}', { number:index + 1 })))}</h4>${specialItemText(item) ? `<p>${escapeHtml(specialItemText(item))}</p>` : ''}</div>
+  const last = Math.max(levels.length - 1, 1);
+  return `<ol class="ed-arch-hierarchy">${levels.map((item, index) => `<li style="--level-inset:${(index / last * 15).toFixed(2)}%;--level-tone:${Math.round(30 - index / last * 22)}%">
+    <span class="arch-number">${index + 1}</span><div>${specialEntry(item, 'h4', uiText('architecture.level', 'Nivel {number}', { number:index + 1 }))}</div>
   </li>`).join('')}</ol>`;
 }
 
+// Anillo en el centro y pasos a los lados, en el sentido de las agujas del reloj:
+// la mitad derecha baja y la izquierda sube. En el HTML van siempre en orden.
 function renderSpecialCycle(data){
-  const count = Math.max(data.length, 1);
-  return `<div class="ed-arch-cycle" style="--cycle-count:${count}"><div class="ed-arch-cycleCore">${escapeHtml(uiText('architecture.cycle', 'Ciclo'))}</div>${data.map((item,index) => {
-    const angle = (index * 360 / count) - 90;
-    return `<article style="--angle:${angle}deg" tabindex="0"><span>${String(index + 1).padStart(2,'0')}</span><h4>${escapeHtml(specialItemTitle(item))}</h4>${specialItemText(item) ? `<p>${escapeHtml(specialItemText(item))}</p>` : ''}</article>`;
-  }).join('')}</div>`;
+  const count = Math.max(data.length, 1), half = Math.ceil(count / 2), step = 360 / count, radius = 84;
+  const at = (angle, distance = radius) => [100 + Math.cos(angle * Math.PI / 180) * distance, 100 + Math.sin(angle * Math.PI / 180) * distance];
+  const angleOf = (index) => -90 + (index + .5) * step;
+  const pad = Math.min(16, step * .3);
+  const arcs = data.map((_, index) => {
+    const from = at(angleOf(index) + pad), end = angleOf(index + 1) - pad, to = at(end);
+    const tip = at(end + 3.6), a = at(end - 1.2, radius - 3.4), b = at(end - 1.2, radius + 3.4);
+    return `<path d="M${from.map(n => n.toFixed(2))}A${radius} ${radius} 0 0 1 ${to.map(n => n.toFixed(2))}"></path><path class="is-tip" d="M${tip.map(n => n.toFixed(2))}L${a.map(n => n.toFixed(2))}L${b.map(n => n.toFixed(2))}Z"></path>`;
+  }).join('');
+  const side = (from, to, name) => `<ol class="arch-steps is-${name}" start="${from + 1}">${data.slice(from, to).map((item, index) => `<li data-link-from="step-${from + index}"><span class="arch-number" data-link-anchor>${from + index + 1}</span><div>${specialEntry(item)}</div></li>`).join('')}</ol>`;
+  return `<div class="ed-arch-cycle" data-arch-links><svg class="arch-links" aria-hidden="true"></svg>
+    ${side(0, half, 'right')}
+    <div class="arch-ring" aria-hidden="true"><svg viewBox="0 0 200 200">${arcs}</svg>${data.map((_, index) => { const [x, y] = at(angleOf(index)); return `<span data-link-key="step-${index}" style="left:${(x / 2).toFixed(2)}%;top:${(y / 2).toFixed(2)}%">${index + 1}</span>`; }).join('')}<strong>${escapeHtml(uiText('architecture.cycle', 'Ciclo'))}</strong></div>
+    ${side(half, count, 'left')}
+    <p class="arch-return">${escapeHtml(uiText('architecture.cycleReturn', 'Y vuelve al paso 1'))}</p></div>`;
 }
 
 function renderSpecialMap(input){
@@ -2942,7 +2965,7 @@ function renderSpecialMap(input){
           if(!yBands.length || Math.abs(y-yBands[yBands.length-1])>5) yBands.push(y);
         });
       const rows=Math.max(1,yBands.length || Math.ceil(zoneNodes.length/4));
-      const requiredZoneHeight=64+(rows*72)+(Math.max(0,rows-1)*18)+28;
+      const requiredZoneHeight=92+(rows*92)+(Math.max(0,rows-1)*24)+28;
       automaticMapHeight=Math.max(automaticMapHeight,requiredZoneHeight/(zoneHeightPct/100));
     });
   }
@@ -2967,67 +2990,95 @@ function renderSpecialMap(input){
   const legendItems=Array.isArray(module.leyenda?.items) && module.leyenda.items.length ? module.leyenda.items : typeSet.map(type => ({ tipo:type, etiqueta:type.charAt(0).toUpperCase()+type.slice(1) }));
   const showLegend=module.leyenda?.visible===true || config.mostrarLeyenda===true || (module.leyenda?.visible!==false && config.mostrarLeyenda!==false && typeSet.length>1);
   const legend=showLegend ? `<div class="ed-arch-mapLegend">${legendItems.map(item => `<span><i class="is-${safeClass(item.tipo)}"></i>${escapeHtml(item.etiqueta || item.tipo)}</span>`).join('')}</div>` : '';
-  return `<div class="ed-arch-mapVisual">${layerToolbar}<div class="ed-arch-map" data-label-mode="${labelMode}" data-mobile-mode="${escapeHtml(config.modoMovil || 'zoom')}" data-avoid-overlap="${config.evitarSolapamientos!==false}" data-node-gap="${Math.max(0,Math.min(80,Number(config.separacionNodos)||16))}" style="--map-rows:${maxRows};--map-min-height:${mapMinHeight}px">${zones}<svg viewBox="0 0 100 100" preserveAspectRatio="none" role="group" aria-label="${escapeHtml(uiText('architecture.mapRelationships', 'Relaciones del mapa conceptual'))}"><defs><marker id="${markerId}" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1L11 6L1 11Z"></path></marker></defs>${edgeMarkup}</svg>${labels}${nodes.map((node,index) => { const id=String(node.id || index),p=positions.get(id); const role=safeClass(node.rolVisual,'principal'),size=safeClass(node.tamano,'medio'),isCenter=id===centerId || role==='nucleo'; return `<article tabindex="0" class="${isCenter ? 'is-center ' : ''}is-role-${role} is-size-${size}" data-arch-node="${escapeHtml(id)}" data-arch-column="${p.column}" data-base-x="${p.x}" data-base-y="${p.y}" data-node-title="${escapeHtml(specialItemTitle(node))}" data-node-description="${escapeHtml(specialItemText(node))}" data-zone="${escapeHtml(node.zona || '')}" style="left:${p.x}%;top:${p.y}%"><span>${String(index + 1).padStart(2,'0')}</span><h4>${escapeHtml(specialItemTitle(node))}</h4></article>`; }).join('')}</div>${legend}
-  <aside class="ed-arch-mapReader" hidden><span>${escapeHtml(uiText('architecture.reading', 'Lectura'))}</span><div><h5></h5><p></p></div></aside><div class="ed-arch-mapNotes">${nodes.map((node,index) => `<details${index===0 ? ' open' : ''}><summary><span>${String(index + 1).padStart(2,'0')}</span>${escapeHtml(specialItemTitle(node))}<i>+</i></summary>${specialItemText(node) ? `<p>${escapeHtml(specialItemText(node))}</p>` : ''}</details>`).join('')}</div></div>`;
+  return `<div class="ed-arch-mapVisual">${layerToolbar}<div class="arch-scroll"><div class="ed-arch-map" data-label-mode="${labelMode}" data-mobile-mode="${escapeHtml(config.modoMovil || 'zoom')}" data-avoid-overlap="${config.evitarSolapamientos!==false}" data-node-gap="${Math.max(0,Math.min(80,Number(config.separacionNodos)||16))}" style="--map-rows:${maxRows};--map-min-height:${mapMinHeight}px">${zones}<svg viewBox="0 0 100 100" preserveAspectRatio="none" role="group" aria-label="${escapeHtml(uiText('architecture.mapRelationships', 'Relaciones del mapa conceptual'))}"><defs><marker id="${markerId}" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1.5L11 6L1 10.5Z"></path></marker></defs>${edgeMarkup}</svg>${labels}${nodes.map((node,index) => { const id=String(node.id || index),p=positions.get(id); const role=safeClass(node.rolVisual,'principal'),size=safeClass(node.tamano,'medio'),isCenter=id===centerId || role==='nucleo'; return `<article tabindex="0" class="${isCenter ? 'is-center ' : ''}is-role-${role} is-size-${size}" data-arch-node="${escapeHtml(id)}" data-arch-column="${p.column}" data-base-x="${p.x}" data-base-y="${p.y}" data-node-title="${escapeHtml(specialItemTitle(node))}" data-node-description="${escapeHtml(specialItemText(node))}" data-zone="${escapeHtml(node.zona || '')}" style="left:${p.x}%;top:${p.y}%"><span>${index + 1}</span><h4>${escapeHtml(specialItemTitle(node))}</h4></article>`; }).join('')}</div></div>${legend}
+  <aside class="ed-arch-mapReader" hidden><span>${escapeHtml(uiText('architecture.reading', 'Lectura'))}</span><div><h5></h5><p></p></div></aside><ol class="ed-arch-mapNotes">${nodes.map((node,index) => specialItemText(node) ? `<li data-note="${escapeHtml(String(node.id || index))}"><span class="arch-number">${index + 1}</span><div>${specialEntry(node)}</div></li>` : '').join('')}</ol></div>`;
 }
 
 function renderSpecialMatrix(data){
   const cfg = Array.isArray(data) ? { filas:data } : data;
-  const columns = Array.isArray(cfg.columnas) ? cfg.columnas : [];
+  const columns = (Array.isArray(cfg.columnas) ? cfg.columnas : []).map((col) => specialItemTitle(col, String(col)));
   const rows = Array.isArray(cfg.filas) ? cfg.filas : [];
-  return `<div class="ed-arch-matrixWrap"><table class="ed-arch-matrix"><thead><tr><th></th>${columns.map(col => `<th>${escapeHtml(specialItemTitle(col, String(col)))}</th>`).join('')}</tr></thead><tbody>${rows.map(row => {
+  // data-col repite la cabecera: en estrecho, cada fila se lee como una tarjeta.
+  return `<div class="ed-arch-matrixWrap"><table class="ed-arch-matrix" style="--cols:${columns.length}"><thead><tr><td></td>${columns.map((col) => `<th scope="col">${escapeHtml(col)}</th>`).join('')}</tr></thead><tbody>${rows.map((row) => {
     const cells = Array.isArray(row.celdas) ? row.celdas : [];
-    return `<tr><th>${escapeHtml(specialItemTitle(row))}</th>${columns.map((_,i) => { const cell=cells[i] || {}; return `<td>${cell.titulo ? `<strong>${escapeHtml(cell.titulo)}</strong>` : ''}${specialItemText(cell) ? `<span>${escapeHtml(specialItemText(cell))}</span>` : ''}</td>`; }).join('')}</tr>`;
+    return `<tr><th scope="row">${escapeHtml(specialItemTitle(row))}</th>${columns.map((col, i) => { const cell = cells[i] || {}, text = specialItemText(cell); return `<td data-col="${escapeHtml(col)}">${cell.titulo ? `<strong>${escapeHtml(cell.titulo)}</strong>` : ''}${text ? `<span>${escapeHtml(text)}</span>` : ''}</td>`; }).join('')}</tr>`;
   }).join('')}</tbody></table></div>`;
 }
 
 function renderSpecialTimeline(data){
-  return `<ol class="ed-arch-timeline">${data.map((item,index) => `<li><span class="ed-arch-time">${escapeHtml(String(item.fecha || item.year || item.periodo || index + 1))}</span><div><h4>${escapeHtml(specialItemTitle(item))}</h4>${specialItemText(item) ? `<p>${escapeHtml(specialItemText(item))}</p>` : ''}</div></li>`).join('')}</ol>`;
+  return `<ol class="ed-arch-timeline">${data.map((item, index) => {
+    const date = String(item.fecha || item.year || item.periodo || index + 1);
+    return `<li><span class="arch-date${date.length > 5 ? ' is-long' : ''}">${escapeHtml(date)}</span>${specialEntry(item)}</li>`;
+  }).join('')}</ol>`;
 }
 
-function renderSpecialTreeNode(node, depth = 0, branch = null){
+const specialTreeChildren = (node) => Array.isArray(node?.opciones) ? node.opciones : (Array.isArray(node?.hijos) ? node.hijos : []);
+const specialTreeTarget = (child) => {
+  const nested = child && typeof child === 'object' ? (child.nodo || child.siguiente || child.destino || child.hijo) : null;
+  return nested && typeof nested === 'object' ? nested : child;
+};
+const specialTreeDepth = (node, limit = 9) => limit <= 0 ? 0 : 1 + Math.max(0, ...specialTreeChildren(node).map((child) => specialTreeDepth(specialTreeTarget(child), limit - 1)));
+
+function specialTreeBranch(child, index, total){
+  let label = String(child?.respuesta || child?.condicion || child?.opcion || child?.etiquetaRama || child?.rama || child?.etiqueta || '').trim();
+  if (!label && total === 2) label = index === 0 ? uiText('common.yes', 'Sí') : uiText('common.no', 'No');
+  if (!label) label = uiText('architecture.option', 'Opción {number}', { number:index + 1 });
+  const normalized = label.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const tone = /^(si|yes|verdadero|presente|cumple)\b/.test(normalized) ? 'yes' : (/^(no|false|falso|ausente)\b/.test(normalized) ? 'no' : 'neutral');
+  return { label, tone };
+}
+
+function renderSpecialTreeNode(node, key, branch = null, parentKey = '', depth = 0){
   if (!node || typeof node !== 'object') return '';
-  const children = Array.isArray(node.opciones) ? node.opciones : (Array.isArray(node.hijos) ? node.hijos : []);
-  const targetOf=(child) => {
-    const nested=child && typeof child==='object' ? (child.nodo || child.siguiente || child.destino || child.hijo) : null;
-    return nested && typeof nested==='object' ? nested : child;
-  };
-  const countLeaves=(candidate,remaining=8) => {
-    if(!candidate || typeof candidate!=='object' || remaining<=0) return 1;
-    const descendants=Array.isArray(candidate.opciones) ? candidate.opciones : (Array.isArray(candidate.hijos) ? candidate.hijos : []);
-    return descendants.length ? descendants.reduce((sum,child)=>sum+countLeaves(targetOf(child),remaining-1),0) : 1;
-  };
-  const normalizeBranch=(child,index,total) => {
-    const nested=child && typeof child==='object' ? (child.nodo || child.siguiente || child.destino || child.hijo) : null;
-    const target=targetOf(child);
-    let label=String(child?.respuesta || child?.condicion || child?.opcion || child?.etiquetaRama || child?.rama || child?.etiqueta || '').trim();
-    if(!label && total===2) label=index===0 ? uiText('common.yes', 'Sí') : uiText('common.no', 'No');
-    if(!label) label=uiText('architecture.option', 'Opción {number}', { number:index + 1 });
-    const normalized=label.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-    const tone=/^(si|yes|verdadero|presente|cumple)$/.test(normalized) ? 'yes' : (/^(no|false|falso|ausente|no cumple)$/.test(normalized) ? 'no' : 'neutral');
-    return {target,label,tone};
-  };
-  const branches=children.map((child,index) => normalizeBranch(child,index,children.length));
-  const leafCounts=branches.map(item=>countLeaves(item.target,8-depth));
-  const leafCount=Math.max(1,leafCounts.reduce((sum,count)=>sum+count,0));
-  const busLeft=branches.length ? leafCounts[0]/(leafCount*2)*100 : 50;
-  const busRight=branches.length ? leafCounts[leafCounts.length-1]/(leafCount*2)*100 : 50;
-  const branchClass=branch ? ` is-branch-${branch.tone}` : '';
-  return `<li class="${branchClass.trim()}" data-tree-depth="${depth}" style="--leaf-count:${leafCount}">${branch ? `<span class="ed-arch-branchLabel">${escapeHtml(branch.label)}</span>` : ''}<article><p class="ed-arch-overline">${escapeHtml(String(node.tipo || (children.length ? uiText('architecture.question', 'Pregunta') : uiText('architecture.result', 'Resultado'))))}</p><h4>${escapeHtml(String(node.pregunta || node.resultado || specialItemTitle(node)))}</h4>${specialItemText(node) ? `<p>${escapeHtml(specialItemText(node))}</p>` : ''}</article>${branches.length && depth < 8 ? `<ul style="--branch-count:${branches.length};--bus-left:${busLeft.toFixed(3)}%;--bus-right:${busRight.toFixed(3)}%">${branches.map(item => renderSpecialTreeNode(item.target,depth+1,item)).join('')}</ul>` : ''}</li>`;
+  const children = depth < 8 ? specialTreeChildren(node) : [];
+  const text = specialItemText(node);
+  return `<li class="${branch ? `is-branch-${branch.tone}` : 'is-root'}"><article data-link-key="${key}"${parentKey ? ` data-link-from="${parentKey}"` : ''}>${branch ? `<p class="arch-branch">${escapeHtml(branch.label)}</p>` : ''}<h4>${escapeHtml(String(node.pregunta || node.resultado || specialItemTitle(node)))}</h4>${text ? `<p>${escapeHtml(text)}</p>` : ''}</article>${children.length ? `<ul>${children.map((child, index) => renderSpecialTreeNode(specialTreeTarget(child), `${key}-${index}`, specialTreeBranch(child, index, children.length), key, depth + 1)).join('')}</ul>` : ''}</li>`;
 }
 
 function renderSpecialDecisionTree(data){
   const roots = Array.isArray(data) ? data : [data];
-  return `<div class="ed-arch-tree"><ul>${roots.map(node => renderSpecialTreeNode(node)).join('')}</ul></div>`;
+  const levels = Math.max(1, ...roots.map((node) => specialTreeDepth(node)));
+  return `<div class="ed-arch-tree" data-arch-links data-levels="${levels}" style="--levels:${levels}"><svg class="arch-links" aria-hidden="true"></svg><ul>${roots.map((node, index) => renderSpecialTreeNode(node, `node-${index}`)).join('')}</ul></div>`;
 }
 
+// Los puntos van en su posición real del eje; los textos, en columnas iguales
+// para que no se pisen, y una curva une cada punto con el suyo.
 function renderSpecialContinuum(data){
   const cfg = Array.isArray(data) ? { posiciones:data } : data;
   const points = Array.isArray(cfg.posiciones) ? cfg.posiciones : [];
-  return `<div class="ed-arch-continuum"><div class="ed-arch-poles"><strong>${escapeHtml(String(cfg.extremoIzquierdo || uiText('architecture.initialPole', 'Polo inicial')))}</strong><strong>${escapeHtml(String(cfg.extremoDerecho || uiText('architecture.finalPole', 'Polo final')))}</strong></div><div class="ed-arch-scale">${points.map((point,index) => {
-    const position = Math.max(0,Math.min(100,Number(point.posicion ?? (points.length > 1 ? index*100/(points.length-1) : 50))));
-    return `<article style="left:${position}%"><span></span><h4>${escapeHtml(specialItemTitle(point))}</h4>${specialItemText(point) ? `<p>${escapeHtml(specialItemText(point))}</p>` : ''}</article>`;
-  }).join('')}${Number.isFinite(Number(cfg.marcador)) ? `<i class="ed-arch-marker" style="left:${Math.max(0,Math.min(100,Number(cfg.marcador)))}%"></i>` : ''}</div></div>`;
+  const clamp = (value) => Math.max(0, Math.min(100, Number(value)));
+  const positions = points.map((point, index) => clamp(point.posicion ?? (points.length > 1 ? index * 100 / (points.length - 1) : 50)));
+  return `<div class="ed-arch-continuum" style="--points:${Math.max(points.length, 1)}">
+    <div class="arch-poles"><strong>${escapeHtml(String(cfg.extremoIzquierdo || uiText('architecture.initialPole', 'Polo inicial')))}</strong><strong>${escapeHtml(String(cfg.extremoDerecho || uiText('architecture.finalPole', 'Polo final')))}</strong></div>
+    <div class="arch-axis" aria-hidden="true">${positions.map((x) => `<i style="left:${x}%"></i>`).join('')}</div>
+    <svg class="arch-drops" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">${positions.map((x, index) => { const to = (index + .5) * 100 / points.length; return `<path d="M${x} 0C${x} 24 ${to} 16 ${to} 40"></path>`; }).join('')}</svg>
+    <ol>${points.map((point) => `<li>${specialEntry(point)}</li>`).join('')}</ol></div>`;
+}
+
+// Curvas entre elementos ya colocados por el CSS (ciclo y árbol). Cada
+// data-link-from busca su data-link-key dentro del mismo diagrama.
+function syncSpecialLinks(scope){
+  scope?.querySelectorAll?.('[data-arch-links]').forEach((root) => {
+    const svg = root.querySelector(':scope > .arch-links'), box = root.getBoundingClientRect();
+    svg.replaceChildren();
+    if (!box.width || getComputedStyle(svg).display === 'none') return;
+    svg.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
+    const keys = new Map([...root.querySelectorAll('[data-link-key]')].map((element) => [element.dataset.linkKey, element]));
+    root.querySelectorAll('[data-link-from]').forEach((target) => {
+      const source = keys.get(target.dataset.linkFrom);
+      if (!source) return;
+      const a = source.getBoundingClientRect(), b = target.getBoundingClientRect();
+      const anchor = target.querySelector('[data-link-anchor]')?.getBoundingClientRect() || b;
+      const forward = b.left + b.width / 2 > a.left + a.width / 2;
+      const x1 = (forward ? a.right : a.left) - box.left, y1 = a.top + a.height / 2 - box.top;
+      const x2 = (forward ? b.left - 8 : b.right + 8) - box.left, y2 = anchor.top + anchor.height / 2 - box.top;
+      const bend = (x2 - x1) * .5;
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', `M${x1} ${y1}C${x1 + bend} ${y1} ${x2 - bend} ${y2} ${x2} ${y2}`);
+      path.style.stroke = getComputedStyle(target).getPropertyValue('--branch-color').trim();
+      svg.append(path);
+    });
+  });
 }
 
 const GENO_CATEGORY_INFO = {
@@ -3091,42 +3142,24 @@ function renderSpecialGenogram(data){
   const arrows = (Array.isArray(cfg.flechas) ? cfg.flechas : []).filter(Boolean);
   const clamp = (value,min,max,fallback) => Number.isFinite(Number(value)) ? Math.max(min,Math.min(max,Number(value))) : fallback;
   const safeClass = (value,fallback='relacion') => String(value || fallback).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9_-]+/g,'-');
-  const measuredBoxes = boxes.map((box,index) => {
-    const width=clamp(box.ancho,18,34,24);
-    const charsPerLine=Math.max(25,Math.round(width*1.75));
-    const title=String(box.titulo || box.id || uiText('architecture.box', 'Recuadro {number}', { number:index + 1 }));
-    const body=String(box.texto || box.descripcion || '');
-    const estimatedHeight=58 + Math.ceil(title.length/(charsPerLine*.82))*20 + Math.ceil(body.length/charsPerLine)*18;
-    return { box,index,width,estimatedHeight:clamp(estimatedHeight,104,260,140) };
-  });
-  const requestedHeight=clamp(cfg.altura,560,1100,700);
-  const requiredHeight=measuredBoxes.reduce((sum,item)=>sum+item.estimatedHeight,0) + Math.max(0,measuredBoxes.length-1)*18 + 76;
-  const stageHeight=Math.max(requestedHeight,requiredHeight);
+  // Algunas fichas traen los nombres en mayúsculas; aquí se leen como texto normal.
+  const plain = (value) => { const text=String(value || '').trim(); return text.length>3 && text===text.toLocaleUpperCase() ? text.charAt(0)+text.slice(1).toLocaleLowerCase() : text; };
   const positions = new Map();
   people.forEach((person,index) => {
     const sex=safeClass(person.sexo || person.genero,'otro');
     const shape = (sex==='mujer'||sex==='femenino') ? 'ellipse' : ((sex==='otro'||sex==='no-binario') ? 'diamond' : 'rect');
     positions.set(String(person.id || `persona-${index+1}`), {
-      x:clamp(person.x,5,95,15 + (index%4)*23), y:clamp(person.y,7,93,18 + Math.floor(index/4)*28), kind:'person', shape
+      x:clamp(person.x,5,95,15 + (index%4)*23), y:clamp(person.y,7,93,18 + Math.floor(index/4)*28), shape
     });
   });
-  const arrangedBoxes=measuredBoxes.map((item) => {
-    const halfH=item.estimatedHeight/stageHeight*50;
-    return {...item,halfH,desiredY:clamp(item.box.y,halfH+4,96-halfH,16+item.index*28)};
-  }).sort((a,b)=>a.desiredY-b.desiredY);
-  let cursor=4;
-  const gap=18/stageHeight*100;
-  arrangedBoxes.forEach((item) => {
-    item.y=Math.max(item.desiredY,cursor+item.halfH);
-    cursor=item.y+item.halfH+gap;
-  });
-  const excess=Math.max(0,cursor-gap-96);
-  arrangedBoxes.forEach((item) => {
-    item.y-=excess;
-    const halfW=item.width/2;
-    const x=clamp(item.box.x,halfW+2,98-halfW,80);
-    positions.set(String(item.box.id || `recuadro-${item.index+1}`), {x,y:item.y,kind:'box',shape:'rect'});
-  });
+  // La familia ocupa todo el lienzo: se conserva la disposición de los datos y se
+  // reparte el espacio que antes tapaban las lecturas, que ahora van debajo.
+  const placed=[...positions.values()], xs=placed.map((p) => p.x), ys=placed.map((p) => p.y);
+  const spread=(value,min,max,from,to) => max-min<1 ? (from+to)/2 : from+(value-min)*(to-from)/(max-min);
+  const generations=[...new Set(ys.map((y) => Math.round(y/8)))].length;
+  const stageHeight=Math.max(260,130+(generations-1)*205);
+  const [minX,maxX,minY,maxY]=[Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)];
+  placed.forEach((p) => { p.x=spread(p.x,minX,maxX,11,89); p.y=spread(p.y,minY,maxY,4500/stageHeight,100-6500/stageHeight); });
   const markerId = `ed-geno-arrow-${String(people[0]?.id || boxes[0]?.id || 'genograma').replace(/[^a-z0-9_-]/gi,'')}`;
   const edgeRow = (edge,index,isArrow) => {
     const fromId=String(edge.desde || edge.origen || edge.source || ''), toId=String(edge.hasta || edge.destino || edge.target || '');
@@ -3155,23 +3188,38 @@ function renderSpecialGenogram(data){
     .map(({edge,index}) => {
       const text=String(edge.etiqueta || edge.texto || '').trim();
       const fromId=String(edge.desde || edge.origen || edge.source || ''), toId=String(edge.hasta || edge.destino || edge.target || '');
-      if(!text || !positions.has(fromId) || !positions.has(toId)) return '';
+      if(!text || !positions.has(fromId) || !positions.has(toId) || classifyGenoEdgeKind(safeClass(edge.tipo,'relacion'), false).isParental) return '';
       return `<button type="button" class="ed-geno-edgeLabel" data-edge-label="${index}" data-edge-id="ed-geno-edge-${index}">${escapeHtml(text)}</button>`;
     }).join('');
+  const drawn=(edge) => positions.has(String(edge.desde || edge.origen || edge.source || '')) && positions.has(String(edge.hasta || edge.destino || edge.target || ''));
   const typeSet=[...new Set([
-    ...relations.map(edge => classifyGenoEdgeKind(safeClass(edge.tipo,'relacion'), false).category),
-    ...arrows.map(edge => classifyGenoEdgeKind(safeClass(edge.tipo,'anotacion'), true).category)
+    ...relations.filter(drawn).map(edge => classifyGenoEdgeKind(safeClass(edge.tipo,'relacion'), false).category),
+    ...arrows.filter(drawn).map(edge => classifyGenoEdgeKind(safeClass(edge.tipo,'anotacion'), true).category)
   ])];
+  // Cada lectura dice en texto a quién se refiere, en vez de cruzar el dibujo con flechas.
+  const nameOf=new Map(people.map((person,index) => [String(person.id || `persona-${index+1}`), plain(person.nombre || person.titulo || person.id)]));
+  const notes=boxes.map((box,index) => {
+    const id=String(box.id || `recuadro-${index+1}`), groups=new Map();
+    [...relations,...arrows].forEach((edge) => {
+      const from=String(edge.desde || edge.origen || edge.source || ''), to=String(edge.hasta || edge.destino || edge.target || '');
+      const other=from===id ? to : (to===id ? from : '');
+      if(!nameOf.has(other)) return;
+      const verb=String(edge.etiqueta || edge.texto || '').trim();
+      groups.set(verb,[...(groups.get(verb) || []),nameOf.get(other)]);
+    });
+    const body=String(box.texto || box.descripcion || '');
+    const about=[...groups].map(([verb,names]) => `<p class="arch-aside">${verb ? `<b>${escapeHtml(verb)}</b> ` : ''}${escapeHtml(names.join(' · '))}</p>`).join('');
+    return `<li><div>${box.etiqueta ? `<p class="ed-arch-overline">${escapeHtml(plain(box.etiqueta))}</p>` : ''}<h4>${escapeHtml(plain(box.titulo || id))}</h4>${body ? `<p>${escapeHtml(body)}</p>` : ''}${about}</div></li>`;
+  }).join('');
   const relationLegend = typeSet.length ? `<div class="ed-geno-legendRelations">${typeSet.map(type => { const info=getGenoCategoryInfo(type); return `<span title="${escapeHtml(info.meaning)}"><i class="is-${type}"></i>${escapeHtml(info.label)}</span>`; }).join('')}</div>` : '';
-  return `<div class="ed-geno-shell"><div class="ed-geno-stage${boxes.length ? ' has-notes' : ''}" style="--geno-height:${stageHeight}px">
+  return `<div class="ed-geno-shell"><div class="ed-geno-stage" style="--geno-height:${stageHeight}px">
     <svg aria-hidden="true"><defs><marker id="${markerId}" viewBox="0 0 8 8" refX="6.6" refY="4" markerWidth="7.5" markerHeight="7.5" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0.5 0.5L7.5 4L0.5 7.5Z"></path></marker></defs>${edgeMarkup}</svg>
     ${labels}
-    ${people.map((person,index) => { const id=String(person.id || `persona-${index+1}`), p=positions.get(id), sex=safeClass(person.sexo || person.genero,'otro'), title=String(person.nombre || person.titulo || id), desc=String(person.descripcion || person.nota || ''); return `<article tabindex="0" class="ed-geno-person is-${sex}${person.fallecido ? ' is-deceased' : ''}${person.identificado || person.pacienteIdentificado ? ' is-index' : ''}" data-geno-node="${escapeHtml(id)}" data-geno-shape="${p.shape}" data-node-title="${escapeHtml(title)}" data-node-description="${escapeHtml(desc)}" style="left:${p.x}%;top:${p.y}%" title="${escapeHtml(desc)}"><span class="ed-geno-symbol" aria-hidden="true"></span><h4>${escapeHtml(title)}</h4>${person.fecha || person.year ? `<p>${escapeHtml(String(person.fecha || person.year))}</p>` : ''}</article>`; }).join('')}
-    ${measuredBoxes.map(({box,index,width}) => { const id=String(box.id || `recuadro-${index+1}`), p=positions.get(id), title=String(box.titulo || id), body=String(box.texto || box.descripcion || ''); return `<article tabindex="0" class="ed-geno-box" data-geno-node="${escapeHtml(id)}" data-geno-shape="rect" data-node-title="${escapeHtml(title)}" data-node-description="${escapeHtml(body)}" style="left:${p.x}%;top:${p.y}%;width:${width}%"><p class="ed-arch-overline">${escapeHtml(box.etiqueta || uiText('architecture.reading', 'Lectura'))}</p><h4>${escapeHtml(title)}</h4>${body ? `<p>${escapeHtml(body)}</p>` : ''}</article>`; }).join('')}
+    ${people.map((person,index) => { const id=String(person.id || `persona-${index+1}`), p=positions.get(id), sex=safeClass(person.sexo || person.genero,'otro'), title=nameOf.get(id) || id, desc=String(person.descripcion || person.nota || ''); return `<article tabindex="0" class="ed-geno-person is-${sex}${person.fallecido ? ' is-deceased' : ''}${person.identificado || person.pacienteIdentificado ? ' is-index' : ''}" data-geno-node="${escapeHtml(id)}" data-geno-shape="${p.shape}" data-node-title="${escapeHtml(title)}" data-node-description="${escapeHtml(desc)}" style="left:${p.x}%;top:${p.y}%" title="${escapeHtml(desc)}"><span class="ed-geno-symbol" aria-hidden="true"></span><h4>${escapeHtml(title)}</h4>${person.fecha || person.year ? `<p>${escapeHtml(String(person.fecha || person.year))}</p>` : ''}</article>`; }).join('')}
   </div>
   <aside class="ed-geno-reader" hidden><span>${escapeHtml(uiText('architecture.reading', 'Lectura'))}</span><div><h5></h5><p></p></div></aside>
   <div class="ed-geno-legend"><span><i class="is-hombre"></i>${escapeHtml(uiText('genogram.man', 'Hombre'))}</span><span><i class="is-mujer"></i>${escapeHtml(uiText('genogram.woman', 'Mujer'))}</span><span><i class="is-otro"></i>${escapeHtml(uiText('genogram.other', 'Otro / no especificado'))}</span><span><b></b>${escapeHtml(uiText('genogram.identifiedPerson', 'Persona identificada'))}</span></div>
-  ${relationLegend}</div>`;
+  ${relationLegend}</div>${notes ? `<ul class="ed-arch-mapNotes is-plain">${notes}</ul>` : ''}`;
 }
 
 function renderUnknownSpecialModule(module){
@@ -3202,7 +3250,7 @@ function ArquitecturaModelo(model){
   const tabs = modules.length > 1 ? `<div class="ed-arch-tabsNav"><button class="ed-arch-tabsArrow" type="button" data-arch-scroll="-1" aria-label="${escapeHtml(uiText('architecture.previousModules', 'Módulos anteriores'))}">&larr;</button><div class="ed-arch-tabs" role="tablist">${modules.map((module,index) => `<button type="button" role="tab" aria-selected="${index===0}" data-arch-tab="${escapeHtml(module.id)}">${escapeHtml(module.titulo)}</button>`).join('')}</div><button class="ed-arch-tabsArrow" type="button" data-arch-scroll="1" aria-label="${escapeHtml(uiText('architecture.nextModules', 'Módulos siguientes'))}">&rarr;</button></div>` : '';
   return `<section class="ed-chapter ed-architecture" id="ed-section-architecture" data-smh-section data-smh-label="${escapeHtml(uiText('architecture.label', 'Arquitectura'))}" data-smh-unnumbered>
     <header class="ed-arch-head"><p class="ed-chap-kicker">${escapeHtml(uiText('architecture.kicker', 'Estructura conceptual'))}</p><h2>${escapeHtml(uiText('architecture.title', 'Arquitectura del modelo'))}</h2><p>${escapeHtml(uiText('architecture.description', 'Una lectura visual de la organización interna que distingue a este modelo.'))}</p></header>
-    ${tabs}<div class="ed-arch-panels">${modules.map((module,index) => `<article class="ed-arch-module" data-arch-panel="${escapeHtml(module.id)}"${index ? ' hidden' : ''}><header><p class="ed-arch-type">${escapeHtml(module.tipo || uiText('architecture.module', 'módulo'))}</p><h3>${escapeHtml(module.titulo)}</h3>${module.descripcion ? `<p>${escapeHtml(module.descripcion)}</p>` : ''}</header>${renderSpecialModuleContent(module)}${module.fuente ? `<footer><span>${escapeHtml(uiText('architecture.source', 'Fuente'))}</span>${escapeHtml(module.fuente)}</footer>` : ''}</article>`).join('')}</div>
+    ${tabs}<div class="ed-arch-panels">${modules.map((module,index) => `<article class="ed-arch-module" data-arch-panel="${escapeHtml(module.id)}"${index ? ' hidden' : ''}><header><p class="ed-arch-type">${escapeHtml(uiText(`architecture.type.${module.tipo}`, module.tipo || uiText('architecture.module', 'módulo')))}</p><h3>${escapeHtml(module.titulo)}</h3>${module.descripcion ? `<p>${escapeHtml(module.descripcion)}</p>` : ''}</header>${renderSpecialModuleContent(module)}${module.fuente ? `<footer><span>${escapeHtml(uiText('architecture.source', 'Fuente'))}</span>${escapeHtml(module.fuente)}</footer>` : ''}</article>`).join('')}</div>
   </section>`;
 }
 
@@ -3228,8 +3276,10 @@ function syncSpecialMapEdges(scope){
       return [...zoneHeaders.values()].filter(zone => x>=zone.left&&x<=zone.right&&y>=zone.top&&y<=zone.bottom).sort((a,b)=>(a.right-a.left)*(a.bottom-a.top)-(b.right-b.left)*(b.bottom-b.top))[0];
     };
     nodeElements.forEach(node => {
+      node.style.maxWidth='';
       const zone=resolveNodeZone(node);
       if(!zone) return;
+      node.style.maxWidth=`${Math.max(120,zone.right-zone.left-16)}px`;
       const rect=node.getBoundingClientRect(),top=rect.top-mapRect.top;
       if(top<zone.headerBottom+16){
         const desired=Math.min(zone.bottom-rect.height/2-14,zone.headerBottom+16+rect.height/2);
@@ -3251,7 +3301,7 @@ function syncSpecialMapEdges(scope){
         state.y=Math.max(state.bounds.top,Math.min(state.bounds.bottom,state.y));
       };
       states.forEach(clampState);
-      for(let pass=0;pass<12;pass++){
+      for(let pass=0;pass<40;pass++){
         let changed=false;
         for(let i=0;i<states.length;i++) for(let j=i+1;j<states.length;j++){
           const a=states[i],b=states[j];
@@ -3259,13 +3309,18 @@ function syncSpecialMapEdges(scope){
           const overlapY=(a.height+b.height)/2+gap-Math.abs(b.y-a.y);
           if(overlapX<=0 || overlapY<=0) continue;
           changed=true;
-          if(overlapX<overlapY){
-            const direction=b.x>=a.x?1:-1,shift=overlapX/2+.5;
-            a.x-=direction*shift; b.x+=direction*shift;
-          }else{
-            const direction=b.y>=a.y?1:-1,shift=overlapY/2+.5;
-            a.y-=direction*shift; b.y+=direction*shift;
-          }
+          // Se separan por donde menos haya que mover, salvo que en ese eje no quepan.
+          const part=(axis,low,high,overlap) => {
+            const [first,second]=b[axis]>=a[axis] ? [a,b] : [b,a];
+            const before=Math.max(0,first[axis]-first.bounds[low]),after=Math.max(0,second.bounds[high]-second[axis]);
+            return {fits:before+after>=overlap,apply(){
+              const half=overlap/2+.5,back=Math.min(before,Math.max(half,overlap+1-after));
+              first[axis]-=back; second[axis]+=Math.min(after,overlap+1-back);
+            }};
+          };
+          const across=part('x','left','right',overlapX),down=part('y','top','bottom',overlapY);
+          const useX=across.fits===down.fits ? overlapX<overlapY : across.fits;
+          (useX ? across : down).apply();
           clampState(a); clampState(b);
         }
         if(!changed) break;
@@ -3274,7 +3329,7 @@ function syncSpecialMapEdges(scope){
     }
     const nodes=new Map([...map.querySelectorAll('[data-arch-node]')].map((node) => {
       const rect=node.getBoundingClientRect();
-      return [node.dataset.archNode,{ left:rect.left-mapRect.left, right:rect.right-mapRect.left, top:rect.top-mapRect.top, bottom:rect.bottom-mapRect.top, x:(rect.left+rect.right)/2-mapRect.left, y:(rect.top+rect.bottom)/2-mapRect.top, column:Number(node.dataset.archColumn)||0 }];
+      return [node.dataset.archNode,{ left:rect.left-mapRect.left, right:rect.right-mapRect.left, top:rect.top-mapRect.top, bottom:rect.bottom-mapRect.top, x:(rect.left+rect.right)/2-mapRect.left, y:(rect.top+rect.bottom)/2-mapRect.top, column:Number(node.dataset.archColumn)||0, zone:resolveNodeZone(node) }];
     }));
     svg.setAttribute('viewBox',`0 0 ${mapRect.width} ${mapRect.height}`);
     svg.setAttribute('preserveAspectRatio','none');
@@ -3296,31 +3351,19 @@ function syncSpecialMapEdges(scope){
       const start=portPoint(a,path.dataset.sourcePort,b),end=portPoint(b,path.dataset.targetPort,a);
       const siblings=paths.filter(item => [item.dataset.edgeFrom,item.dataset.edgeTo].sort().join('::')===[path.dataset.edgeFrom,path.dataset.edgeTo].sort().join('::'));
       const siblingIndex=siblings.indexOf(path),parallelOffset=(siblingIndex-(siblings.length-1)/2)*14;
-      let d;
-      if(path.dataset.trace==='recto'){
-        d=`M ${start.x} ${start.y} L ${end.x} ${end.y}`;
-      }else if(path.dataset.trace==='curvo'){
-        const mx=(start.x+end.x)/2,my=(start.y+end.y)/2,dx=end.x-start.x,dy=end.y-start.y,length=Math.max(1,Math.hypot(dx,dy));
-        const bend=(siblings.length>1?parallelOffset:(index%2?18:-18));
-        d=`M ${start.x} ${start.y} Q ${mx-dy/length*bend} ${my+dx/length*bend} ${end.x} ${end.y}`;
-      } else {
-        const sourceHorizontal=['izquierda','derecha'].includes(start.side),targetHorizontal=['izquierda','derecha'].includes(end.side);
-        if(sourceHorizontal && targetHorizontal){
-          const middle=(start.x+end.x)/2+parallelOffset;
-          d=`M ${start.x} ${start.y} H ${middle} V ${end.y} H ${end.x}`;
-        }else if(!sourceHorizontal && !targetHorizontal){
-          const middle=(start.y+end.y)/2+parallelOffset;
-          d=`M ${start.x} ${start.y} V ${middle} H ${end.x} V ${end.y}`;
-        }else if(sourceHorizontal){
-          d=`M ${start.x} ${start.y} H ${end.x+parallelOffset} V ${end.y}`;
-        } else {
-          d=`M ${start.x} ${start.y} V ${end.y+parallelOffset} H ${end.x}`;
-        }
-      }
+      // Una sola curva suave que sale y entra perpendicular al borde de cada nodo.
+      const heading={ derecha:[1,0], izquierda:[-1,0], arriba:[0,-1], abajo:[0,1] };
+      const [ax,ay]=heading[start.side] || [0,0],[bx,by]=heading[end.side] || [0,0];
+      const room=(point,node) => ({ arriba:point.y-(node.zone?.headerBottom ?? 0)-4, abajo:(node.zone?.bottom ?? mapRect.height)-point.y-4, izquierda:point.x, derecha:mapRect.width-point.x })[point.side] ?? Infinity;
+      const loop=start.side===end.side;
+      const reach=Math.min(Math.max(30,Math.hypot(end.x-start.x,end.y-start.y)*.42),loop ? Math.max(18,Math.min(room(start,a),room(end,b)))/.75 : Infinity);
+      const shift=(point,dx,dy) => { point.x+=Math.abs(dy)*parallelOffset; point.y+=Math.abs(dx)*parallelOffset; };
+      shift(start,ax,ay); shift(end,bx,by);
+      const d=`M ${start.x} ${start.y} C ${start.x+ax*reach} ${start.y+ay*reach}, ${end.x+bx*reach} ${end.y+by*reach}, ${end.x} ${end.y}`;
       path.setAttribute('d',d);
       svg.querySelector(`[data-edge-hit="${path.dataset.edgeIndex}"]`)?.setAttribute('d',d);
       const dot=svg.querySelector(`[data-edge-dot="${path.dataset.edgeIndex}"]`);
-      if (dot){ dot.setAttribute('cx',start.x); dot.setAttribute('cy',start.y); dot.setAttribute('r','4'); }
+      if (dot){ dot.setAttribute('cx',start.x); dot.setAttribute('cy',start.y); dot.setAttribute('r','2.5'); }
       const label=map.querySelector(`[data-edge-label="${path.dataset.edgeIndex}"]`);
       if(label && typeof path.getTotalLength==='function'){
         const length=Math.max(1,path.getTotalLength());
@@ -3337,7 +3380,7 @@ function syncSpecialMapEdges(scope){
           let angle=Math.atan2(dy,dx)*180/Math.PI;
           if(angle>90) angle-=180; if(angle<-90) angle+=180;
           const orientation=label.dataset.labelOrientation || 'auto';
-          const alignToLine=orientation==='linea' || (orientation==='auto' && path.dataset.trace!=='ortogonal' && Math.abs(angle)<=58);
+          const alignToLine=orientation==='linea';
           if(!alignToLine) angle=0;
           const x=point.x+(-dy/tangentLength)*offset,y=point.y+(dx/tangentLength)*offset;
           const radians=Math.abs(angle)*Math.PI/180;
@@ -3373,7 +3416,8 @@ function syncSpecialGenogramEdges(scope){
       const rect=(symbol || element).getBoundingClientRect();
       return [element.dataset.genoNode,{
         x:(rect.left+rect.right)/2-stageRect.left, y:(rect.top+rect.bottom)/2-stageRect.top,
-        halfW:rect.width/2, halfH:rect.height/2, shape:element.dataset.genoShape || 'rect'
+        halfW:rect.width/2, halfH:rect.height/2, shape:element.dataset.genoShape || 'rect',
+        textBottom:element.getBoundingClientRect().bottom-stageRect.top
       }];
     }));
     const clipPoint=(node,dx,dy,padding) => {
@@ -3384,6 +3428,12 @@ function syncSpecialGenogramEdges(scope){
       else if(node.shape==='diamond') scale=1/(Math.abs(dx)/halfW+Math.abs(dy)/halfH);
       else scale=1/Math.max(Math.abs(dx)/halfW,Math.abs(dy)/halfH);
       return {x:node.x+dx*scale,y:node.y+dy*scale};
+    };
+    // Una línea que baja empieza por debajo del nombre, no encima de él.
+    const clearName=(point,node,dx,dy) => {
+      const drop=node.textBottom+6-point.y;
+      if(dy<=0 || drop<=0 || Math.abs(dx)*drop/dy>70) return point;
+      return {x:point.x+dx*drop/dy,y:point.y+drop};
     };
     const buildZigzag=(start,end,amplitude) => {
       const dx=end.x-start.x, dy=end.y-start.y, length=Math.max(1,Math.hypot(dx,dy));
@@ -3434,7 +3484,7 @@ function syncSpecialGenogramEdges(scope){
       const parentNodes=family.parents.map(id => nodes.get(id)).filter(Boolean);
       const childNodes=[...new Set(family.children)].map(id => nodes.get(id)).filter(Boolean).sort((a,b)=>a.x-b.x);
       const parentCenterY=parentNodes.reduce((sum,node)=>sum+node.y,0)/Math.max(1,parentNodes.length);
-      const parentY=parentNodes.length>1 ? parentCenterY : (parentNodes[0].y+parentNodes[0].halfH+7);
+      const parentY=parentNodes.length>1 ? parentCenterY : parentNodes[0].textBottom+6;
       const parentMidX=parentNodes.length>1 ? (Math.min(...parentNodes.map(node=>node.x))+Math.max(...parentNodes.map(node=>node.x)))/2 : parentNodes[0]?.x;
       const highestChildY=Math.min(...childNodes.map(node=>node.y));
       const busY=Math.max(parentY+34,highestChildY-42);
@@ -3457,8 +3507,9 @@ function syncSpecialGenogramEdges(scope){
       const key=[path.dataset.edgeFrom,path.dataset.edgeTo].sort().join('::');
       const siblingCount=pairCounts.get(key)||1;
       const seenIndex=pairSeen.get(key)||0; pairSeen.set(key,seenIndex+1);
-      const parallelOffset=(seenIndex-(siblingCount-1)/2)*16;
-      let start=clipPoint(a,dx,dy,6), end=clipPoint(b,-dx,-dy,9), d;
+      const besideCouple=!isCouple && coupleKeys.has(key);
+      const parallelOffset=besideCouple ? 17*(dx<0?-1:1) : (seenIndex-(siblingCount-1)/2)*16;
+      let start=clearName(clipPoint(a,dx,dy,6),a,dx,dy), end=clearName(clipPoint(b,-dx,-dy,9),b,-dx,-dy), d;
       path.style.opacity = '';
       path.style.pointerEvents = '';
       if(isCouple){
@@ -3579,7 +3630,7 @@ function syncSpecialGenogramEdges(scope){
           const tdx=after.x-before.x, tdy=after.y-before.y, tlen=Math.max(1,Math.hypot(tdx,tdy));
           const x=point.x+(-tdy/tlen)*offset, y=point.y+(tdx/tlen)*offset;
           const rect={left:x-labelWidth/2-3,right:x+labelWidth/2+3,top:y-labelHeight/2-2,bottom:y+labelHeight/2+2};
-          const nodePenalty=[...nodes.values()].reduce((sum,node) => sum+overlapArea(rect,{left:node.x-node.halfW-6,right:node.x+node.halfW+6,top:node.y-node.halfH-6,bottom:node.y+node.halfH+6})*12,0);
+          const nodePenalty=[...nodes.values()].reduce((sum,node) => sum+overlapArea(rect,{left:node.x-node.halfW-6,right:node.x+node.halfW+6,top:node.y-node.halfH-6,bottom:Math.max(node.y+node.halfH,node.textBottom)+4})*12,0);
           const labelPenalty=placedLabels.reduce((sum,item) => sum+overlapArea(rect,item)*16,0);
           const score=nodePenalty+labelPenalty+ratioIndex*1.2+Math.abs(offset)*.05+offsetIndex*.2;
           if(!best || score<best.score) best={score,x,y,rect};
@@ -3599,8 +3650,12 @@ function bindSpecialModelModules(host){
     host.querySelectorAll('[data-arch-tab]').forEach(tab => tab.setAttribute('aria-selected', String(tab === button)));
     host.querySelectorAll('[data-arch-panel]').forEach(panel => { panel.hidden = panel.getAttribute('data-arch-panel') !== id; });
     button.scrollIntoView({ behavior:'smooth', block:'nearest', inline:'center' });
-    requestAnimationFrame(() => { syncSpecialMapEdges(host); syncSpecialGenogramEdges(host); });
+    requestAnimationFrame(() => { syncSpecialMapEdges(host); syncSpecialGenogramEdges(host); syncSpecialLinks(host); });
   }));
+  host?.querySelectorAll('[data-arch-links]').forEach((root) => {
+    if (typeof ResizeObserver === 'function') new ResizeObserver(() => syncSpecialLinks(root.parentElement)).observe(root);
+  });
+  document.fonts?.ready.then(() => { if (host?.isConnected){ syncSpecialMapEdges(host); syncSpecialLinks(host); } });
   host?.querySelectorAll('.ed-arch-map').forEach((map) => {
     if (typeof ResizeObserver === 'function'){
       map.__archMapResizeObserver = new ResizeObserver(() => syncSpecialMapEdges(map));
@@ -3615,23 +3670,27 @@ function bindSpecialModelModules(host){
       reader.querySelector('h5').textContent=title || uiText('architecture.conceptualRelationship', 'Relación conceptual');
       reader.querySelector('p').textContent=description || uiText('architecture.noDescription', 'Sin explicación adicional.');
     };
+    const notes=[...(visual?.querySelectorAll('[data-note]') || [])];
+    let pinned=false;
     const clearFocus=() => {
+      pinned=false; notes.forEach(note => note.classList.remove('is-focus'));
       map.classList.remove('is-focus-active');
       [...nodes,...edges,...labels].forEach(item => item.classList.remove('is-focus'));
       if(reader) reader.hidden=true;
     };
     const focusEdge=(edge) => {
-      clearFocus(); map.classList.add('is-focus-active'); edge.classList.add('is-focus');
+      clearFocus(); pinned=true; map.classList.add('is-focus-active'); edge.classList.add('is-focus');
       nodes.filter(node => node.dataset.archNode===edge.dataset.edgeFrom || node.dataset.archNode===edge.dataset.edgeTo).forEach(node => node.classList.add('is-focus'));
       labels.filter(label => label.dataset.edgeId===edge.dataset.edgeId).forEach(label => label.classList.add('is-focus'));
       showReader(uiText('fiche.relationship', 'Relación'),edge.dataset.relationTitle,edge.dataset.relationDescription);
     };
-    const focusNode=(node) => {
-      clearFocus(); map.classList.add('is-focus-active'); node.classList.add('is-focus');
+    const focusNode=(node,pin=true) => {
+      clearFocus(); pinned=pin; notes.find(note => note.dataset.note===node.dataset.archNode)?.classList.add('is-focus'); map.classList.add('is-focus-active'); node.classList.add('is-focus');
       const direct=edges.filter(edge => edge.dataset.edgeFrom===node.dataset.archNode || edge.dataset.edgeTo===node.dataset.archNode);
       direct.forEach(edge => { edge.classList.add('is-focus'); nodes.find(item => item.dataset.archNode===(edge.dataset.edgeFrom===node.dataset.archNode?edge.dataset.edgeTo:edge.dataset.edgeFrom))?.classList.add('is-focus'); labels.find(label => label.dataset.edgeId===edge.dataset.edgeId)?.classList.add('is-focus'); });
-      showReader(uiText('architecture.node', 'Nodo'),node.dataset.nodeTitle,node.dataset.nodeDescription);
     };
+    // Al pasar por encima se siguen sus relaciones; al pulsar, quedan fijadas.
+    nodes.forEach(node => { node.addEventListener('pointerenter',event => { if(event.pointerType==='mouse' && !pinned) focusNode(node,false); }); node.addEventListener('pointerleave',() => { if(!pinned) clearFocus(); }); });
     nodes.forEach(node => { node.addEventListener('click',event => { event.stopPropagation(); focusNode(node); }); node.addEventListener('keydown',event => { if(event.key==='Enter'||event.key===' '){ event.preventDefault(); focusNode(node); } }); });
     edges.forEach(edge => { edge.addEventListener('click',event => { event.stopPropagation(); focusEdge(edge); }); edge.addEventListener('keydown',event => { if(event.key==='Enter'||event.key===' '){ event.preventDefault(); focusEdge(edge); } }); });
     hits.forEach(hit => hit.addEventListener('click',event => { event.stopPropagation(); const edge=edges.find(item => item.dataset.edgeIndex===hit.dataset.edgeHit); if(edge) focusEdge(edge); }));
@@ -3690,7 +3749,7 @@ function bindSpecialModelModules(host){
     labels.forEach(label => label.addEventListener('click',event => { event.stopPropagation(); const edge=edges.find(item => item.dataset.edgeId===label.dataset.edgeId); if(edge) focusEdge(edge); }));
     stage.addEventListener('click',event => { if(event.target===stage || event.target.tagName==='svg') clearFocus(); });
   });
-  requestAnimationFrame(() => { syncSpecialMapEdges(host); syncSpecialGenogramEdges(host); });
+  requestAnimationFrame(() => { syncSpecialMapEdges(host); syncSpecialGenogramEdges(host); syncSpecialLinks(host); });
   host?.querySelectorAll('.ed-arch-tabsNav').forEach((nav) => {
     const track = nav.querySelector('.ed-arch-tabs');
     const arrows = [...nav.querySelectorAll('[data-arch-scroll]')];
@@ -12330,9 +12389,15 @@ function appendRelatedModels(m){
   modelInfoEl.insertAdjacentHTML('beforeend', `
     <nav class="fiche-related" aria-label="${escapeHtml(uiText('fiche.related', 'Modelos relacionados'))}">
       <h2>${escapeHtml(uiText('fiche.related', 'Modelos relacionados'))}</h2>
-      <ul>${related.map((model) => `<li><a href="${buildModelPath(model.id)}" data-related-id="${escapeHtml(model.id)}"><span>${escapeHtml(model.label)}</span><small>${escapeHtml([model.autores, model.year].filter(Boolean).join(' · '))}</small></a></li>`).join('')}</ul>
+      <ul>${related.map((model) => `<li><a class="show-card" href="${buildModelPath(model.id)}" data-related-id="${escapeHtml(model.id)}" style="--schoolColor:${escapeHtml(colorForSchoolLabel(model.grupo))}"><span class="show-card-copy"><strong>${escapeHtml(model.label)}</strong><small>${escapeHtml([model.year, model.autores].filter(Boolean).join(' · '))}</small></span></a></li>`).join('')}</ul>
       ${schoolPath ? `<a class="fiche-related-school" href="${schoolPath}">${escapeHtml(uiText('fiche.relatedSchool', `Ver toda la escuela: ${schoolLabel}`, { school:schoolLabel }))}</a>` : ''}
     </nav>`);
+  // Mismos fotogramas que la portada, cuando está listo el índice de imágenes.
+  const nav = modelInfoEl.querySelector('.fiche-related');
+  ensureVidaImageIndexPromise().then(() => related.forEach((model, index) => {
+    const url = stillThumbUrl(getVidaIndexedImageUrls(model)[0]);
+    if (url) nav.querySelectorAll('.show-card')[index]?.insertAdjacentHTML('afterbegin', `<img src="${escapeHtml(url)}" width="640" height="360" alt="" loading="lazy" decoding="async">`);
+  }));
 }
 
    function renderModelInfoContent(m, opts){

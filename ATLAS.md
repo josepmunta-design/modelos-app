@@ -23,6 +23,11 @@ Las portadas y bibliotecas anteriores se conservan, sin publicar, en `backups/`.
   desarrollos posteriores). Se carga al acercarse a él; muestra seis influencias
   por lado, en orden cronológico, y despliega el resto. Estilos: `.lin` en
   `legacy/library.css`.
+- `public/atlas/architecture.css`: aspecto de los diagramas de «Arquitectura del
+  modelo» (clasificación, comparación, mapa, ciclo, línea de tiempo, continuo,
+  árbol, niveles y genograma) y de «Modelos relacionados». El HTML lo generan las
+  funciones `renderSpecial*` de `legacy/library.js`; las medidas dependen del
+  ancho del módulo, no de la pantalla. Todo el texto queda siempre visible.
 - `public/atlas/controls.css`: aspecto único de selectores, pestañas, buscador y
   filtros en todas las vistas. Va el último; los controles nuevos se añaden aquí.
 - `scripts/build-showcase.mjs`: escribe la cartelera y las filas en el HTML.
