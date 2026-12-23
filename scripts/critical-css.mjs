@@ -39,8 +39,8 @@ const LOADER = `(function (doc) {
   });
   setTimeout(go, 2500);
 })(document);`;
-// Clases que el script de arranque pone en <html> antes de pintar.
-const EARLY = ['atlas-enabled', 'atlas-entering'];
+// Clases que ponen los scripts antes de pintar: el de arranque, en <html>; el de la cabecera, en la ficha elegida.
+const EARLY = ['atlas-enabled', 'atlas-entering', 'is-active'];
 
 export function stylesheetsOf(html) {
   const block = html.match(BLOCK)?.[0] || '';

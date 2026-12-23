@@ -1,5 +1,5 @@
 {
-  "_nota": "Portada de la Lista. `destacados`: fichas de la cabecera, en orden; la primera es la que se ve al entrar. `temas`: filas por motivo de consulta; `faceta` y `valores` salen de Core/Tags/tags.json. `antes_de` coloca la fila delante de esa escuela.",
+  "_nota": "Portada de la Lista. `destacados`: fichas de la cabecera, en orden; al entrar se ve una al azar, distinta de la última vez. `temas`: filas por motivo de consulta; `faceta` y `valores` salen de Core/Tags/tags.json. `antes_de` coloca la fila delante de esa escuela.",
   "destacados": [
     "psicoanalisis-clasico-freud",
     "terapia-gestalt-perls-1951",

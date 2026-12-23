@@ -108,6 +108,9 @@ cambio es directo. La columna de lista queda solo para «Cronología».
   la portada, salvo que el lector haya cambiado el filtro (`origin` en el estado).
 - En la portada no se construyen ni la lista clásica ni la cronología, que están
   tapadas: `skipHiddenList` y `skipHiddenOverview` esperan a que hagan falta.
+- La ficha destacada con la que se abre la portada se elige al azar en cada visita,
+  sin repetir la anterior: lo hace `PICKER` (`scripts/build-showcase.mjs`) dentro
+  del HTML, antes de pedir la foto, para que solo se descargue la que se ve.
 - Los destacados y los temas se eligen en `scripts/portada-contenido.json`; el
   build avisa de los destacados cuyo id no existe y los omite. Las filas de escuela salen solas del catálogo.
 - El selector de escuelas es el mismo `<details id="librarySchoolPicker">` en
