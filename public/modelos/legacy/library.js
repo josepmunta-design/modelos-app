@@ -13885,24 +13885,41 @@ function perfilFigure({ kind, kicker, title, lead = '', chart = '', readings = [
   </section>`;
 }
 
-function renderDimensionesCambioChart(dimObj, modelMeta = null){
-  const kicker = uiText('graph.changeDimensions', 'Dimensiones de cambio');
-  const title = uiText('graph.whereActs', 'Dónde actúa');
+const profilePercent = new Intl.NumberFormat(MODELOS_LOCALE, { style:'percent', maximumFractionDigits:1 });
+
+// Datos de los gráficos, sin dibujarlos: los usan la ficha, la red y el comparador.
+function dimensionProfile(dimObj, modelMeta = null){
   const values = CHANGE_DIMS.map((d) => readDimensionValue(dimObj, d.keys));
   const total = values.reduce((sum, value) => sum + value, 0);
-  if (total <= 0) return perfilFigure({ kind:'dimensiones', kicker, title, lead:uiText('graph.undefinedForModel', 'Sin definir en este modelo.') });
-
-  const percent = new Intl.NumberFormat(MODELOS_LOCALE, { style:'percent', maximumFractionDigits:1 });
-  const step = 360 / CHANGE_DIMS.length;
-  const dims = CHANGE_DIMS.map((d, index) => ({
+  if (total <= 0) return [];
+  return CHANGE_DIMS.map((d, index) => ({
     id: d.id,
     contextual: d.group === 'contextual',
     name: changeDimensionLabel(d).replace(/^\d+\.\s*/, ''),
     share: values[index] / total,
-    value: percent.format(values[index] / total),
-    angle: -90 + step * (index + .5),
+    value: profilePercent.format(values[index] / total),
     justification: readDimensionJustification(dimObj, modelMeta, d.keys)
   }));
+}
+
+function processProfile(model){
+  const procesos = getModelProcessMap(model);
+  const items = PROCESS_FILTERS.map(({ id, label }) => {
+    const raw = Number(procesos?.[id]);
+    const score = Number.isFinite(raw) ? Math.max(0, Math.min(4, raw)) : 0;
+    const name = changeProcessLabel(id, label);
+    // Un valor intermedio se dibuja en su sitio y se nombra por el nivel más próximo.
+    return { id, name, score, value:processLevelName(score > 0 ? Math.max(1, Math.round(score)) : 0), justification:readProcessJustification(procesos, model, id, name) };
+  });
+  return items.some((item) => item.score) ? items : [];
+}
+
+function renderDimensionesCambioChart(dimObj, modelMeta = null){
+  const kicker = uiText('graph.changeDimensions', 'Dimensiones de cambio');
+  const title = uiText('graph.whereActs', 'Dónde actúa');
+  const step = 360 / CHANGE_DIMS.length;
+  const dims = dimensionProfile(dimObj, modelMeta).map((d, index) => ({ ...d, angle: -90 + step * (index + .5) }));
+  if (!dims.length) return perfilFigure({ kind:'dimensiones', kicker, title, lead:uiText('graph.undefinedForModel', 'Sin definir en este modelo.') });
   const ranked = dims.filter((d) => d.share > 0).sort((a, b) => b.share - a.share);
   const max = ranked[0].share;
 
@@ -13930,7 +13947,7 @@ function renderDimensionesCambioChart(dimObj, modelMeta = null){
       <circle class="ed-rose-ring is-outer" r="${R}"/>
       ${dims.map((d) => `<path class="ed-rose-ring" d="M${point(d.angle - step / 2, HOLE)} L${point(d.angle - step / 2, R)}"/>`).join('')}
       ${dims.map(petal).join('').replaceAll('#GRAD', `#${gradient}`)}
-      ${rings.map((share) => `<circle class="ed-rose-ring is-scale" r="${radius(share).toFixed(2)}"/><text class="ed-rose-scale" x="0" y="${(-radius(share) - 1.6).toFixed(2)}">${percent.format(share)}</text>`).join('')}
+      ${rings.map((share) => `<circle class="ed-rose-ring is-scale" r="${radius(share).toFixed(2)}"/><text class="ed-rose-scale" x="0" y="${(-radius(share) - 1.6).toFixed(2)}">${profilePercent.format(share)}</text>`).join('')}
     </svg>${labels}</div>`;
 
   const top = ranked.slice(0, 3);
@@ -13938,7 +13955,7 @@ function renderDimensionesCambioChart(dimObj, modelMeta = null){
   const lead = ranked.length > 3
     ? uiText('graph.topShare', '{names} reúnen el {share} del peso del modelo.', {
       names: names.charAt(0).toLocaleUpperCase(MODELOS_LOCALE) + names.slice(1),
-      share: percent.format(top.reduce((sum, d) => sum + d.share, 0))
+      share: profilePercent.format(top.reduce((sum, d) => sum + d.share, 0))
     })
     : '';
   const source = `<p class="ed-perfil-source"><span>${escapeHtml(uiText('architecture.source', 'Fuente'))}</span>${escapeHtml(uiText('graph.basedOnClassification', 'Basado en la clasificación descrita en'))} Hofmann, S. G., Hayes, S. C., &amp; Lorscheid, D. N. (2021). <em>Learning Process-Based Therapy: A Skills Training Manual for Targeting the Core Processes of Psychological Change in Clinical Practice</em>. Oakland, CA: New Harbinger Publications.</p>`;
@@ -13949,17 +13966,10 @@ const PROCESS_LEVELS = [['none', 'No se trabaja'], ['secondary', 'Secundario'], 
 const processLevelName = (level) => uiText(`graph.level.${PROCESS_LEVELS[level][0]}`, PROCESS_LEVELS[level][1]);
 
 function renderProcesosCambio(model){
-  const procesos = getModelProcessMap(model);
   const kicker = uiText('graph.changeProcesses', 'Procesos de cambio');
   const title = uiText('graph.whichProcesses', 'Qué procesos moviliza');
-  const items = PROCESS_FILTERS.map(({ id, label }) => {
-    const raw = Number(procesos?.[id]);
-    const score = Number.isFinite(raw) ? Math.max(0, Math.min(4, raw)) : 0;
-    const name = changeProcessLabel(id, label);
-    // Un valor intermedio se dibuja en su sitio y se nombra por el nivel más próximo.
-    return { id, name, score, value:processLevelName(score > 0 ? Math.max(1, Math.round(score)) : 0), justification:readProcessJustification(procesos, model, id, name) };
-  });
-  if (!items.some((item) => item.score)) return perfilFigure({ kind:'procesos', kicker, title, lead:uiText('graph.noProcesses', 'Sin procesos definidos.') });
+  const items = processProfile(model);
+  if (!items.length) return perfilFigure({ kind:'procesos', kicker, title, lead:uiText('graph.noProcesses', 'Sin procesos definidos.') });
 
   const selected = items.reduce((best, item) => item.score > best.score ? item : best).id;
   const chart = `<div class="ed-perfil-chart ed-columns" role="group" aria-label="${escapeHtml(title)}">
@@ -14592,6 +14602,15 @@ function resetModelPanelToTop(){
 
 
 async function openModel(id, options = {}){
+  // Mientras llega la ficha nueva sigue a la vista la anterior, y el lector puede
+  // haberla movido: al pintar la nueva se vuelve arriba. Los repintados de la
+  // misma ficha, y la que ya venía en el HTML, conservan su posición.
+  let firstPaint = !hasGeneratedModelFallback(id);
+  const paintModel = (model) => {
+    renderModelInfo(model);
+    if (firstPaint) resetModelPanelToTop();
+    firstPaint = false;
+  };
   try{
     beginModelInfoPending(id);
     window.TMPS_ATLAS?.recordSelection(id, options.updateUrl !== false);
@@ -14676,7 +14695,7 @@ async function openModel(id, options = {}){
       const fullModel = await ensureModelFull(publicModel);
       if (String(currentModelId) !== String(id)) return;
       if (!hasGeneratedModelFallback(id) || hasInteractiveFicheDetails(fullModel)){
-        renderModelInfo(fullModel);
+        paintModel(fullModel);
         setModelSeo(fullModel);
       }
       endModelInfoPending(id);
@@ -14687,7 +14706,7 @@ async function openModel(id, options = {}){
 
     // 2) Pintar la version publica.
     if (!hasGeneratedModelFallback(id) || hasInteractiveFicheDetails(publicModel)){
-      renderModelInfo(publicModel);
+      paintModel(publicModel);
       setModelSeo(publicModel);
     }
     endModelInfoPending(id);
@@ -14716,7 +14735,7 @@ async function openModel(id, options = {}){
     if (String(currentModelId) !== String(id)) return;
     if (quickFull && quickFull !== baseModel && window.HAS_SUBSCRIPTION_ACCESS === true
       && (!hasGeneratedModelFallback(id) || hasInteractiveFicheDetails(quickFull))){
-      renderModelInfo(quickFull);
+      paintModel(quickFull);
       if (window.__SMH) window.__SMH.rescan();
       infoFadeIn();
       return;
@@ -14730,7 +14749,7 @@ async function openModel(id, options = {}){
       if (window.HAS_SUBSCRIPTION_ACCESS !== true) return;
       if (fullModel && fullModel !== baseModel
         && (!hasGeneratedModelFallback(id) || hasInteractiveFicheDetails(fullModel))){
-        renderModelInfo(fullModel);
+        paintModel(fullModel);
         if (window.__SMH) window.__SMH.rescan();
       }
     };
@@ -15007,6 +15026,22 @@ function skipHiddenList(){
   return hiddenListPending;
 }
 const atlasLibrary = {
+  findModel: id => {
+    const key = String(indexModelId(id) || id);
+    return getAllModelsPool().find(model => String(model?.id ?? '').trim() === key) || null;
+  },
+  // Ficha con el mismo acceso, caché e idioma que al abrirla en su panel.
+  fullModel: async id => {
+    await ensureAllSchoolsLoadedForGrouping();
+    const base = atlasLibrary.findModel(id);
+    if (!base) return null;
+    return window.HAS_SUBSCRIPTION_ACCESS === true ? ensureModelFull(base) : ensureModelPublic(base);
+  },
+  changeProfile: model => ({ dimensions: dimensionProfile(getModelDimensionMap(model), model), processes: processProfile(model) }),
+  processLevels: () => PROCESS_LEVELS.map((_, level) => processLevelName(level)),
+  processLabel: code => changeProcessLabel(code),
+  // «N_metacognicion — Metacognición»: solo la parte legible, o nada si no tiene nombre.
+  subprocessLabel: code => uiText(`overview.process.subprocess.${code}`, '').split(' — ')[1] || '',
   renderPendingList: () => {
     if (!hiddenListPending) return;
     // Se apaga antes: pintar la lista avisa al Atlas, que vuelve a pasar por aquí.
@@ -15109,7 +15144,8 @@ const atlasLibrary = {
   },
 };
 
-// init (local + GitHub)
+window.TMPS_ATLAS_LIBRARY = atlasLibrary;
+
 // init (local + GitHub)
 (async function init(){
   try{
