@@ -68,7 +68,8 @@ export async function createView(host, context) {
     element.style.setProperty('--schoolColor', external ? 'var(--atlas-muted)' : colorOf(id));
     const label = external ? id.replace(/^ext:\w+:/, '') : model.label;
     element.innerHTML = `<span class="gen-still"></span><span class="gen-name"><strong>${escapeHtml(label)}</strong>${external ? '' : `<small>${model.year || ''}</small>`}</span>`;
-    if (!external) element.setAttribute('aria-label', [model.label, byLine(model), labelOf(model.grupo)].filter(Boolean).join(' · '));
+    if (external) element.title = label;
+    else element.setAttribute('aria-label', [model.label, byLine(model), labelOf(model.grupo)].filter(Boolean).join(' · '));
     layer.append(element); elements.set(id, element);
     return element;
   }

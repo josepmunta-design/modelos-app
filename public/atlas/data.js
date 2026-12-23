@@ -30,6 +30,15 @@ export function normalizeInfluences(records) {
   return [...edges.values()];
 }
 
+// El nombre de una referencia sin ficha solo está escrito donde se la cita.
+export function readInfluenceNames(records) {
+  const names = new Map(), idOf = item => String(item?.id || item?.modeloId || item?.modelo_id || item?.slug || '').trim();
+  const add = item => { const id = idOf(item); if (id && item.nombre && !names.has(id)) names.set(id, item.nombre); };
+  records.forEach(add);
+  for (const record of records) for (const list of Object.values(record)) if (Array.isArray(list)) list.forEach(add);
+  return names;
+}
+
 export function createAtlasData(library) {
   // Reuse the library's authenticated request path, public/full model caches
   // and in-flight school loads. Views never create sessions or fetch fichas.
@@ -73,8 +82,7 @@ export function createAtlasData(library) {
       return influenceRecords().then(normalizeInfluences);
     },
     influenceNames() {
-      return influenceRecords().then(records => new Map(records.filter(record => record.nombre)
-        .map(record => [String(record.id || record.modeloId || record.modelo_id || record.slug || ''), record.nombre])));
+      return influenceRecords().then(readInfluenceNames);
     },
   };
 }

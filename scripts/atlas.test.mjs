@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore, readRoute, routeUrl } from '../public/atlas/state.js';
-import { coordinates, createAtlasData, normalizeInfluences } from '../public/atlas/data.js';
+import { coordinates, createAtlasData, normalizeInfluences, readInfluenceNames } from '../public/atlas/data.js';
 import { forestScene, genealogyRelations, graphOf, lineage, modelScene, schoolScene, schoolsOf } from '../public/atlas/views/genealogy-scenes.js';
 import { layoutGenealogy } from '../public/atlas/views/genealogy-layout.js';
 import { cityKey, cityCoordinates, nodeSize, clusterAppearance } from '../public/atlas/views/map-geometry.js';
@@ -163,6 +163,16 @@ test('genealogy retains both directions, other schools and named external refere
   assert.deepEqual(internal.find(e => e.to === 'other-school'), { from: 'selected', to: 'other-school', fromS: 'A', toS: 'B' });
   assert.equal(internal.length, 2);
   assert.equal(catalog[0].extAsc, undefined, 'interaction metadata does not mutate shared models');
+});
+
+test('references without a profile keep the name written where they are cited', () => {
+  const names = readInfluenceNames([
+    { id: 'a', nombre: 'Model A', influenciasAscendentes: [{ id: 'teoria-campo-goldstein-1934', nombre: 'Teoría organísmica (Kurt Goldstein)' }, 'sin-nombre'] },
+    { id: 'b', nombre: 'Model B', influenciasDescendentes: [{ id: 'a', nombre: 'Otro nombre' }] },
+  ]);
+  assert.equal(names.get('teoria-campo-goldstein-1934'), 'Teoría organísmica (Kurt Goldstein)');
+  assert.equal(names.get('a'), 'Model A', 'the profile name wins');
+  assert.equal(names.has('sin-nombre'), false);
 });
 
 test('influence names and edges reuse one in-flight data request', async () => {

@@ -158,7 +158,9 @@ export function modelScene(id, up, down, { width, height, lines = () => 2 }) {
       const column = Math.floor(i / rows), row = i % rows;
       // En una columna incompleta la fila más cercana al modelo se llena primero.
       const line = upward ? rows - 1 - row : row, x = left + (column + (line % 2 ? .5 : 0)) * step, y = startY + line * best.cell;
-      nodes.set(item, { x, y, w: best.tile, h, bottom: y + h + (lines(item, best.tile) ? 8 + lines(item, best.tile) * 16.5 : 0) });
+      // Sin foto ni ficha, el nombre ocupa la tarjeta y el hueco del título.
+      const rowsOfText = lines(item, best.tile), full = rowsOfText ? h : h + name;
+      nodes.set(item, { x, y, w: best.tile, h: full, bottom: y + full + (rowsOfText ? 8 + rowsOfText * 16.5 : 0) });
       // Entre el modelo y las filas de detrás, la línea pasa por los huecos.
       const path = [], between = upward ? rows - 1 - line : line;
       for (let k = 0; k < between; k++) {
