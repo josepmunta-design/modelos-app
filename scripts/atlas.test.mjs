@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createStore, readRoute, routeUrl } from '../public/atlas/state.js';
 import { coordinates, createAtlasData, normalizeInfluences } from '../public/atlas/data.js';
 import { forestScene, genealogyRelations, graphOf, lineage, modelScene, schoolScene, schoolsOf } from '../public/atlas/views/genealogy-scenes.js';
+import { layoutGenealogy } from '../public/atlas/views/genealogy-layout.js';
 import { cityKey, cityCoordinates, nodeSize, clusterAppearance } from '../public/atlas/views/map-geometry.js';
 
 test('map city clusters use stable median coordinates without mutating catalog data', () => {
@@ -61,6 +62,27 @@ function assertApart(nodes, foot) {
   const list = [...nodes];
   list.forEach(([id, a], i) => list.slice(i + 1).forEach(([other, b]) => assert.equal(overlaps(a, b, foot), false, `${id} overlaps ${other}`)));
 }
+
+test('genealogy canvas uses a shared date axis without card overlaps or invented years', () => {
+  const models = Array.from({ length: 30 }, (_, i) => ({ id: String(i), label: `Model ${i}`, year: 1900 + i % 8, grupo: i % 2 ? 'A' : 'B' }));
+  const layout = layoutGenealogy([...models, { id: 'undated', label: 'No year', grupo: 'A' }]);
+  assert.equal(layout.nodes.length, 30);
+  for (const a of layout.nodes) for (const b of layout.nodes) {
+    if (a.id === b.id) continue;
+    if (a.year === b.year) assert.equal(a.y, b.y);
+    const overlap = a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
+    assert.equal(overlap, false, `${a.id} overlaps ${b.id}`);
+  }
+});
+
+test('each genealogy level and the canvas have their own address', () => {
+  const store = createStore({ view: 'genealogy' });
+  for (const tree of ['', 'canvas', 'school:Psicoanálisis', 'model:terapia-gestalt-perls-1951', 'lineage:x']) {
+    const url = routeUrl('https://example.test/modelos/?view=genealogy&tree=old', { ...store.get(), tree });
+    assert.equal(readRoute(url).tree, tree);
+    assert.ok(!routeUrl(url, { ...store.get(), view: 'map', tree }).includes('tree='));
+  }
+});
 
 test('genealogy planes keep the date order without overlaps or invented years', () => {
   const models = Array.from({ length: 40 }, (_, i) => ({ id: String(i), label: `Model ${i}`, year: 1900 + (i * 7) % 90, grupo: i % 2 ? 'A' : 'B' }));

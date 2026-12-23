@@ -10,6 +10,7 @@
 .atlas-view-tools .gen-path > [data-model] { overflow: hidden; margin-left: 26px; text-overflow: ellipsis; }
 .atlas-view-tools.gen-bar label { font: 13px var(--atlas-sans); color: var(--atlas-ink); letter-spacing: 0; text-transform: none; cursor: pointer; }
 .atlas-view-tools.gen-bar label[hidden] { display: none; }
+.gen-bar label i { font-style: normal; }
 .gen-bar input { accent-color: var(--atlas-accent); }
 
 .gen-scroll { position: relative; flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; background: var(--atlas-bg); scrollbar-color: var(--atlas-line) transparent; }
@@ -89,11 +90,15 @@
 
 @container (max-width: 860px) { .gen-counts ul { display: none; } }
 @media (max-width: 640px) {
-  .atlas-view-genealogy .gen-bar { flex-wrap: nowrap; gap: 12px; min-height: 48px; padding: 6px 12px; overflow-x: auto; scrollbar-width: none; }
+  .genealogy-trees .gen-bar { flex-wrap: nowrap; gap: 12px; min-height: 48px; padding: 6px 12px; overflow-x: auto; scrollbar-width: none; }
   .atlas-view-tools .gen-path > button { font-size: 17px; }
   .atlas-view-tools .gen-path > select { flex: none; width: auto; min-width: 0; margin-left: 16px; font-size: 17px; }
   .atlas-view-tools .gen-path > [data-model] { display: none; }
   .atlas-view-tools.gen-bar label { flex: none; font-size: 12px; }
+  .gen-bar label i { display: none; }
+  .gen-bar label span::first-letter { text-transform: uppercase; }
+  .gen-bar label span { display: inline-block; }
+  .atlas-view-tools.gen-bar { gap: 6px 10px; }
   .gen-name strong { font-size: 13.5px; }
   [data-plane="school"] .gen-name strong { font-size: 12.5px; }
   .gen-node.is-external .gen-name strong { -webkit-line-clamp: 2; }

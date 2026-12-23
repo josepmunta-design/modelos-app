@@ -1,0 +1,106 @@
+/* Card geometry and connection styles from the original Genealogy. */
+  .genealogy-canvas .tnode{cursor:pointer;transition:opacity .18s}
+  .genealogy-canvas .tnode rect{transition:.18s}
+  .genealogy-canvas .tnode .node-card{transition:width .34s cubic-bezier(.22,.8,.24,1);
+    filter:drop-shadow(0 3px 7px rgba(0,0,0,.32))}
+  .genealogy-canvas .tnode .tlabel{transition:opacity .16s ease}
+  .genealogy-canvas .tnode:hover .node-card{stroke-opacity:.95;filter:drop-shadow(0 5px 12px rgba(0,0,0,.42)) brightness(1.12)}
+  .genealogy-canvas .tlabel{font-family:'Spectral',serif;fill:var(--atlas-ink);pointer-events:none}
+  .genealogy-canvas .tsub{font-family:'Inter',-apple-system,'Segoe UI',sans-serif;fill:var(--atlas-muted);
+    pointer-events:none;letter-spacing:.01em}
+  .genealogy-canvas .tsub .tsub-year{font-weight:600}
+  .genealogy-canvas .tyear{font-family:'Archivo',sans-serif;font-weight:600;fill:var(--bg);pointer-events:none}
+  .genealogy-canvas .tedge{fill:none;stroke-opacity:.55;stroke-width:1.4;transition:stroke-opacity .18s,opacity .18s}
+  .genealogy-canvas .tedge.sec{stroke-opacity:.24;stroke-width:1;stroke-dasharray:3 4}
+  .genealogy-canvas .tnode.dim{opacity:.14}
+  .genealogy-canvas .tedge.dim{opacity:.04}
+  .genealogy-canvas .tedge.lit{stroke-opacity:.95;stroke-width:2;stroke-dasharray:none;opacity:1}
+  .genealogy-canvas .tnode.lit{opacity:1}
+  .genealogy-canvas .tnode.lit rect{stroke:#fff;stroke-width:2}
+  .genealogy-canvas .cross-layer{pointer-events:none}
+  .genealogy-canvas .cross-link{fill:none;stroke-width:1.7;stroke-opacity:.82;stroke-dasharray:5 4}
+  .genealogy-canvas .cross-card{filter:drop-shadow(0 7px 12px rgba(0,0,0,.4));
+    transition:transform .34s cubic-bezier(.22,.8,.24,1)}
+  .genealogy-canvas .cross-card-bg{transition:width .34s cubic-bezier(.22,.8,.24,1)}
+  .genealogy-canvas .cross-layer.pinned-cross .cross-card{pointer-events:auto;cursor:pointer}
+  .genealogy-canvas .cross-kicker{font-family:'Archivo',sans-serif;font-size:8px;font-weight:600;
+    letter-spacing:.12em;text-transform:uppercase;fill:var(--atlas-muted)}
+  .genealogy-canvas .cross-label{font-family:'Spectral',serif;font-size:10.5px;fill:var(--atlas-ink);
+    transition:opacity .16s ease}
+  /* influencias externas al repo: mismo formato pero en tono más leve */
+  .genealogy-canvas .cross-link.external{stroke-opacity:.45}
+  .genealogy-canvas .cross-kicker.external{fill:var(--atlas-muted)}
+  .genealogy-canvas .cross-label.external{fill:var(--atlas-muted)}
+  .genealogy-canvas .cross-layer.pinned-cross .cross-card.external{cursor:default}
+
+
+.genealogy-canvas { --genealogy-card:#191e25; }
+.genealogy-canvas .tlabel, .genealogy-canvas .cross-label { font-family:'Inter',-apple-system,'Segoe UI',sans-serif; font-weight:500; }
+.genealogy-canvas .cross-kicker { font-family:'Inter',-apple-system,'Segoe UI',sans-serif; }
+.theme-light .genealogy-canvas { --genealogy-card:#fffdf7; }
+.genealogy-canvas .school { position:absolute; top:0; overflow:visible; }
+.genealogy-canvas .school.cross-active { z-index:2; }
+.genealogy-canvas .school > svg { display:block; max-width:none; overflow:visible; }
+.genealogy-canvas .genealogy-school-heading { position:absolute; top:22px; left:50%; transform:translateX(-50%); width:500px; max-width:100%; color:var(--atlas-ink); }
+.genealogy-canvas .genealogy-school-heading > span { color:var(--school-accent); font:700 12px 'Inter',sans-serif; letter-spacing:.15em; }
+.genealogy-canvas .genealogy-school-heading h2 { font:400 38px 'Instrument Serif',Georgia,serif; margin:6px 0; color:inherit; }
+.genealogy-canvas .genealogy-school-heading p { font:11px 'Inter',sans-serif; color:var(--atlas-muted); }
+.genealogy-canvas .atlas-year line { stroke-dasharray:none; opacity:.45; }
+.genealogy-canvas .open-ficha-btn { cursor:pointer; }
+.genealogy-canvas .open-ficha-btn rect { fill:var(--atlas-accent); stroke:none; }
+.genealogy-canvas .open-ficha-btn text { fill:var(--atlas-bg); font:600 10px 'Inter',sans-serif; }
+.genealogy-canvas [role="button"]:focus-visible .node-card,
+.genealogy-canvas [role="button"]:focus-visible .cross-card-bg { stroke:var(--atlas-accent); stroke-width:3; stroke-opacity:1; }
+.theme-light .genealogy-canvas .tnode.lit .node-card { stroke:#635024; }
+.genealogy-canvas .atlas-genealogy-scroll { touch-action:pan-x pan-y; }
+.genealogy-canvas .atlas-genealogy-scroll,
+.genealogy-canvas .atlas-genealogy-scroll * {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.genealogy-minimap { position:absolute; right:20px; bottom:48px; z-index:40; width:460px; max-width:calc(100% - 40px); color:var(--atlas-ink); background:linear-gradient(155deg,#101411f5,#0c100ef5); border:1px solid color-mix(in srgb,var(--atlas-accent) 28%,var(--atlas-line)); border-radius:13px; box-shadow:0 14px 38px #0005,inset 0 1px 0 #ffffff05; backdrop-filter:blur(18px); overflow:hidden; }
+.genealogy-minimap summary { display:flex; align-items:center; justify-content:space-between; gap:24px; padding:12px 14px 4px; color:var(--atlas-accent); font:600 10px 'Hanken Grotesk',sans-serif; letter-spacing:.17em; text-transform:uppercase; cursor:pointer; list-style:none; }
+.genealogy-minimap summary::-webkit-details-marker { display:none; }
+.genealogy-minimap summary::after { content:'+'; color:var(--atlas-ink); font-size:16px; font-weight:400; line-height:1; }
+.genealogy-minimap[open] summary::after { content:'−'; }
+.genealogy-minimap:not([open]) { width:auto; }
+.genealogy-minimap:not([open]) summary { padding-bottom:12px; }
+.genealogy-minimap svg { display:block; width:100%; height:126px; cursor:crosshair; touch-action:none; }
+.genealogy-minimap-glow { opacity:.09; filter:blur(7px); pointer-events:none; }
+.genealogy-minimap-label { fill:var(--atlas-muted); font:500 6px 'Hanken Grotesk',sans-serif; letter-spacing:.1em; }
+.genealogy-minimap-viewport { fill:color-mix(in srgb,var(--atlas-accent) 7%,transparent); stroke:#d7ba80; stroke-width:1.15; filter:drop-shadow(0 0 2px #d7ba8038); pointer-events:none; }
+.genealogy-minimap-selection { fill:#fff6df; stroke:var(--atlas-accent); stroke-width:1; filter:drop-shadow(0 0 3px #d7ba8070); pointer-events:none; }
+.theme-light .genealogy-minimap { background:linear-gradient(155deg,#fffdf7f5,#f1ecdef5); box-shadow:0 10px 30px #342b191a,inset 0 1px 0 #fff9; }
+.theme-light .genealogy-minimap-viewport { stroke:var(--atlas-accent); }
+.genealogy-minimap summary:focus-visible,.genealogy-minimap svg:focus-visible { outline:2px solid var(--atlas-accent); outline-offset:-3px; }
+@media (max-width:980px) { .genealogy-minimap { right:12px; bottom:58px; width:380px; max-width:calc(100% - 24px); } .genealogy-minimap svg { height:116px; } }
+@media (max-width:600px) {
+  .genealogy-canvas .atlas-view-tools {
+    flex-wrap:nowrap;
+    gap:5px;
+    min-height:43px;
+    padding:7px 8px;
+    overflow-x:auto;
+    scrollbar-width:none;
+  }
+  .genealogy-canvas .atlas-view-tools::-webkit-scrollbar { display:none; }
+  .genealogy-canvas .atlas-view-tools > span:first-child,
+  .genealogy-canvas .atlas-view-tools [data-focus] { display:none; }
+  .genealogy-canvas .atlas-view-tools select { flex:0 1 110px; min-width:90px; max-width:110px; padding:6px; }
+  .genealogy-canvas .atlas-view-tools label { flex:0 0 auto; gap:3px; font-size:10px; white-space:nowrap; }
+  .genealogy-canvas .atlas-view-tools button { flex:0 0 28px; width:28px; height:28px; padding:0; }
+  .genealogy-canvas .atlas-view-tools output { flex:0 0 32px; text-align:center; font-size:10px; }
+  .genealogy-canvas .atlas-view-tools [data-reset]:not([hidden]) { flex-basis:auto; width:auto; padding-inline:7px; white-space:nowrap; }
+}
+.atlas-genealogy-scroll { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; cursor: grab; scrollbar-color: var(--atlas-line) var(--atlas-bg); }
+.atlas-genealogy-scroll:active { cursor: grabbing; }
+.atlas-genealogy-size { position: relative; }
+.atlas-genealogy-world { position: absolute; inset: 0 auto auto 0; transform-origin: 0 0; }
+.atlas-year line { stroke:var(--atlas-line); }
+.atlas-year text { fill:var(--atlas-muted); font:11px Inter,sans-serif; }
+/* El rótulo cede su sitio al selector de forma: la barra cabe en una línea con la ficha abierta. */
+@media (min-width: 601px) {
+  .genealogy-canvas .atlas-view-tools > span:first-child { display: none; }
+  .genealogy-canvas .atlas-view-tools select { margin-left: auto; }
+}

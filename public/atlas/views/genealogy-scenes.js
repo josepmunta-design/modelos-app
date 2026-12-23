@@ -199,7 +199,8 @@ export function externalLabel(id) {
 // Classify against the complete shared catalog, never just the filtered canvas.
 // This retains cross-school navigation and references outside the model library.
 export function genealogyRelations(models, edges, names = new Map()) {
-  const all = Object.fromEntries(models.map(model => [model.id, { ...model, _school: model.grupo, extAsc: [], extDesc: [], asc: [] }]));
+  const all = Object.fromEntries(models.map(model => [model.id, { ...model, _school: model.grupo,
+    tl: model.templabel || '', aut: model.autores || '', extAsc: [], extDesc: [], asc: [] }]));
   const internal = [];
   for (const edge of edges) {
     const from = all[edge.from], to = all[edge.to];
