@@ -48,10 +48,18 @@ Las portadas y bibliotecas anteriores se conservan, sin publicar, en `backups/`.
 - `public/atlas/atlas.css`: cabecera, distribución adaptable y estilos de vistas.
 - `public/atlas/profile.css`: ajustes de listas y ficha; las reglas editoriales
   responden al ancho del contenedor `atlas-profile`, también en paneles de escritorio.
-- `public/atlas/views/genealogy-layout.js`: fechas, bandas simétricas y clasificación
-  de relaciones sobre el catálogo completo.
-- `public/atlas/views/genealogy-interactions.js` y `genealogy.css`: tarjetas SVG,
-  conexiones y expansión de influencias recuperadas de la Genealogía original.
+- `public/atlas/views/genealogy.js`: elige entre las dos formas de ver la
+  Genealogía, por planos o en el lienzo con zoom, y lleva de una a otra lo que
+  se estaba mirando.
+- `public/atlas/views/genealogy-scenes.js`: geometría de los tres planos de la
+  Genealogía (todos los árboles, una escuela, un modelo), carriles, linaje y
+  clasificación de influencias. Sin DOM, con pruebas.
+- `public/atlas/views/genealogy-trees.js` y `.css`: los planos. Los nodos son siempre los
+  mismos elementos y viajan de un plano a otro; las líneas van en un `canvas`
+  que sigue su posición. Escape sube un plano.
+- `public/atlas/views/genealogy-canvas.js` y `.css`, `genealogy-layout.js`,
+  `genealogy-interactions.js` y `genealogy-minimap.js`: el lienzo con zoom, con las
+  tarjetas y la expansión de influencias de la Genealogía original.
 
 El código heredado sigue siendo amplio, pero ya está fuera del HTML. Los nuevos
 módulos no añaden variables a su ámbito ni contienen otra copia de la biblioteca.
@@ -62,7 +70,7 @@ concretas (ficha, autenticación, clasificación) sin cambiar el contrato de vis
 
 Las vistas reutilizan el catálogo de la biblioteca. La escuela elegida en la
 Lista llega marcada a Red y Mapamundi, donde los puntos de color permiten sumar
-otras. Genealogía muestra siempre todas y se abre situada en la elegida.
+otras. Genealogía muestra siempre todas y se abre en el árbol de la elegida.
 Reutilizan sus peticiones autenticadas, cachés de escuelas y fichas públicas.
 Genealogía solicita únicamente el índice adicional de influencias. Mapamundi
 completa las coordenadas que faltan mediante la misma caché de fichas públicas,
@@ -141,6 +149,9 @@ Ejemplo: `/modelos/?view=map&group=school&target=Humanista&open=<id>`.
 - Algunas fichas tienen un id en el índice de escuelas y otro en su página
   (`logoterapia-1940` / `logoterapia-frankl-1926`). `manifest.ids` los relaciona;
   en las direcciones se usa siempre el de la página.
+- `tree`: qué se mira en la Genealogía. Vacío, todos los árboles; `school:<grupo>`,
+  `model:<id>` o `lineage:<id>`, un plano; `canvas`, el lienzo con zoom. Cada paso
+  entra en el historial, así que «atrás» vuelve al plano anterior.
 - Los filtros por tags y los controles particulares de cada vista permanecen
   en memoria durante la sesión; no se serializan todos en la URL.
 - Las rutas individuales `/modelos/<id>` y las versiones inglesas continúan
@@ -152,7 +163,8 @@ Ejemplo: `/modelos/?view=map&group=school&target=Humanista&open=<id>`.
 
 Genealogía mantiene el inicio del recorrido en 1890. Los modelos anteriores
 siguen en Lista y Mapamundi. Los años ausentes no se infieren: se contabilizan
-como no disponibles. Sus tarjetas comparten una escala temporal real y se
+como no disponibles. En los planos, cada década ocupa según los modelos que tiene.
+En el lienzo, sus tarjetas comparten una escala temporal real y se
 separan en bandas simétricas para evitar solapamientos. Se conserva el lenguaje
 original de cajas redondeadas, líneas en cascada, conexiones secundarias discontinuas
 y expansión de los nombres. Seleccionar un nodo fija sus influencias: las entrantes

@@ -27,13 +27,14 @@ export function readRoute(url) {
     target: params.get('target') || params.get('school') || schoolId,
     query: params.get('q') || '',
     modelId: params.get('open') || modelIdFromPath(parsed),
+    tree: params.get('tree') || '',
     schoolId,
   };
 }
 
 export function routeUrl(url, state, libraryPath = '/modelos/', schoolPath = '') {
   const next = new URL(url, 'https://atlas.local');
-  for (const key of ['view', 'group', 'target', 'q', 'open', 'school']) next.searchParams.delete(key);
+  for (const key of ['view', 'group', 'target', 'q', 'open', 'school', 'tree']) next.searchParams.delete(key);
   // En la lista, una ficha abierta tiene su propia dirección: es la canónica,
   // la que se comparte y la que Google conoce. Los filtros de los que venía el
   // lector viajan en history.state (ver atlas.js), no en la URL.
@@ -51,13 +52,15 @@ export function routeUrl(url, state, libraryPath = '/modelos/', schoolPath = '')
   if (!schoolPath && state.target) next.searchParams.set('target', state.target);
   if (state.query) next.searchParams.set('q', state.query);
   if (state.modelId) next.searchParams.set('open', state.modelId);
+  // Genealogía: `school:…`, `model:…`, `lineage:…` o `canvas`. Vacío, todos los árboles.
+  if (state.view === 'genealogy' && state.tree) next.searchParams.set('tree', state.tree);
   return next.pathname + next.search + next.hash;
 }
 
 // A small synchronous store. Transient view state (zoom/scroll/year) stays in
 // the mounted view; URL state is the common, shareable exploration context.
 export function createStore(initial) {
-  let state = Object.freeze({ view: 'list', group: DEFAULT_GROUP, target: '', query: '', modelId: '', schoolId: '', ...initial });
+  let state = Object.freeze({ view: 'list', group: DEFAULT_GROUP, target: '', query: '', modelId: '', tree: '', schoolId: '', ...initial });
   const listeners = new Set();
   return {
     get: () => state,

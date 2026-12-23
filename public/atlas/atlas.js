@@ -82,6 +82,11 @@ export async function mountAtlas(library) {
     }
     home.syncButtons(state, overviewOpen);
   }
+  // En la genealogía por planos, elegir escuela es ir a su árbol.
+  function schoolTree({ group, target }) {
+    const { view, tree } = store.get();
+    return view !== 'genealogy' || tree === 'canvas' ? {} : { tree: group === 'school' && target ? `school:${target}` : '' };
+  }
   async function showSchool(id) {
     const route = id ? library.routeForSchool(id) : { group: 'all', target: '' };
     if (!route) return;
@@ -89,7 +94,7 @@ export async function mountAtlas(library) {
     const view = spatial() ? store.get().view : 'list';
     applying = true; profileVisible = false; overviewOpen = false; homeScroll = 0;
     if (store.get().modelId) { store.set({ modelId: '' }); library.closeProfile(); }
-    store.set({ ...route, origin: '' });
+    store.set({ ...route, origin: '', ...schoolTree(route) });
     await library.restoreFilters(store.get());
     await setView(view, { restore: true });
     writeHistory();
@@ -107,7 +112,7 @@ export async function mountAtlas(library) {
     if (applying) return;
     const filters = library.filters(), current = store.get();
     // Si el lector cambia el filtro, al cerrar la ficha manda ese filtro.
-    if (Object.keys(filters).some(key => filters[key] !== current[key])) filters.origin = '';
+    if (Object.keys(filters).some(key => filters[key] !== current[key])) Object.assign(filters, { origin: '' }, filters.group !== current.group || filters.target !== current.target ? schoolTree(filters) : {});
     store.set(filters); syncControls();
     const instance = views.get(store.get().view);
     if (instance) instance.view.update(data.filtered(), store.get());
@@ -129,6 +134,7 @@ export async function mountAtlas(library) {
         const view = await module.createView(host, {
           data, select, color: library.color, schoolLabel: library.schoolLabel,
           mapGroups: library.mapGroups,
+          still: library.stillOf, stillsReady: library.stillsReady, state: store.get, travel,
         });
         const instance = { host, view }; views.set(name, instance); return instance;
       } catch (error) { host.remove(); throw error; }
@@ -140,8 +146,11 @@ export async function mountAtlas(library) {
     const version = ++transition;
     applying = true;
     for (const instance of views.values()) { instance.view.deactivate(); instance.host.hidden = true; }
-    const retained = store.get().modelId;
-    store.set({ view: name }); syncControls(); report('');
+    const { modelId: retained, view: previous, tree, group, target } = store.get();
+    // Se entra por el árbol del modelo abierto o de la escuela elegida.
+    const entry = name === 'genealogy' && !restore && tree !== 'canvas' && (previous !== name || !tree)
+      && (retained ? `model:${retained}` : group === 'school' && target ? `school:${target}` : '');
+    store.set({ view: name, ...(entry ? { tree: entry } : {}) }); syncControls(); report('');
     if (!restore) writeHistory(replace);
     try {
       await library.setView(name);
@@ -192,9 +201,15 @@ export async function mountAtlas(library) {
   function recordSelection(id, history = true) {
     if (!applying) profileVisible = !!id;
     if (id) overviewOpen = false;
-    store.set({ modelId: String(id || '') }); syncControls();
+    const { view, tree } = store.get();
+    store.set({ modelId: String(id || ''), ...(id && !applying && view === 'genealogy' && tree !== 'canvas' ? { tree: `model:${id}` } : {}) }); syncControls();
     if (history && !applying) writeHistory();
     views.get(store.get().view)?.view.update(data.filtered(), store.get());
+  }
+  // Moverse por la genealogía deja huella en el historial: «atrás» vuelve al plano anterior.
+  function travel(tree) {
+    store.set({ tree }); writeHistory();
+    views.get('genealogy')?.view.update(data.filtered(), store.get());
   }
   function closeSelection() {
     profileVisible = false;

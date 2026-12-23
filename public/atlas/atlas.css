@@ -56,6 +56,11 @@
 .atlas-view button:disabled { opacity: .4; cursor: default; }
 .atlas-view-tools label { display: flex; align-items: center; gap: 5px; }
 .atlas-view-tools select { width: auto; max-width: 180px; margin: 0; padding: 7px; color: var(--atlas-ink); background: var(--atlas-surface); border: 1px solid var(--atlas-line); font: inherit; }
+/* Las dos formas de ver la genealogía, en las dos barras. */
+.atlas-view-tools .genealogy-forms { display: flex; gap: 22px; margin-left: 12px; padding-left: 24px; border-left: 1px solid var(--atlas-line); }
+.atlas-view-tools .genealogy-forms button { padding: 7px 0; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; color: var(--atlas-muted); font: 14px/1.3 var(--atlas-sans); white-space: nowrap; }
+.atlas-view-tools .genealogy-forms button:hover { color: var(--atlas-ink); }
+.atlas-view-tools .genealogy-forms [aria-pressed="true"] { border-bottom-color: var(--atlas-accent); color: var(--atlas-ink); }
 .atlas-view-status { margin: 0; padding: 9px 18px; min-height: 34px; border-top: 1px solid var(--atlas-line); background: var(--atlas-bg); color: var(--atlas-muted); font: 11px/1.5 'Hanken Grotesk', sans-serif; }
 .atlas-map-canvas { flex: 1; min-height: 130px; background: var(--atlas-bg); isolation: isolate; }
 .atlas-map-marker { background: transparent; border: 0; }
@@ -67,12 +72,6 @@
 .atlas-timebar label { flex: 1; display: flex; gap: 10px; align-items: center; white-space: nowrap; }
 .atlas-timebar input { width: 100%; min-width: 45px; accent-color: var(--atlas-accent); }
 .atlas-timebar output { min-width: 4ch; font-variant-numeric: tabular-nums; }
-.atlas-genealogy-scroll { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; cursor: grab; scrollbar-color: var(--atlas-line) var(--atlas-bg); }
-.atlas-genealogy-scroll:active { cursor: grabbing; }
-.atlas-genealogy-size { position: relative; }
-.atlas-genealogy-world { position: absolute; inset: 0 auto auto 0; transform-origin: 0 0; }
-.atlas-year line { stroke:var(--atlas-line); }
-.atlas-year text { fill:var(--atlas-muted); font:11px Inter,sans-serif; }
 .atlas-enabled body.theme-light .ed-ficha .ed-hero-inner .ed-title { color: #fbf6ee !important; }
 @media (min-width: 981px) {
   .atlas-enabled body:not(.atlas-spatial) #atlasFiltersButton { display: none; }
@@ -141,4 +140,9 @@ body .app > .panel.right:has(#seoArticle[data-generated-model]) {
     width: 100% !important;
     z-index: 700;
   }
+}
+@media (max-width: 640px) {
+  .atlas-view-tools.atlas-view-tools:has(> .genealogy-forms) { flex-wrap: wrap; overflow: visible; }
+  .atlas-view-tools.atlas-view-tools .genealogy-forms { order: -1; flex: 0 0 100%; margin: 0; padding: 0; border: 0; }
+  .atlas-view-tools.atlas-view-tools .genealogy-forms button { flex: none; width: auto; height: auto; padding: 3px 0 5px; }
 }
