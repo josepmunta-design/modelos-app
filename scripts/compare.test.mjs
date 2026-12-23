@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { buildPublicComparisonCatalog, renderModelPage } from './build-model-pages.mjs';
 import { comparisonPair, comparisonLink, searchable } from '../public/atlas/compare.js';
+import { dimensionOverlap, influenceOverlap, overlapLevel, pairColors, processContrast, profileDistance, techniquesByProcess } from '../public/atlas/compare-view.js';
 
 test('los enlaces de comparación conservan dos modelos diferentes y la biblioteca del idioma', () => {
   for (const base of ['/modelos/', '/en/models/']) {
@@ -35,4 +36,34 @@ test('las dos entradas están en la biblioteca y en las acciones de ficha, no en
   assert.match(template, /<script type="module" src="\/atlas\/compare.js"><\/script>/);
   assert.match(template, /id="atlasProfileActions"[\s\S]*?id="atlasCompareProfile"/);
   assert.match(template, /class="modelListHeaderActions"[\s\S]*?id="atlasCompareLibrary"/);
+});
+
+test('la coincidencia de perfiles es el peso compartido y no se inventa si falta un perfil', () => {
+  const a = [{ id: 'cog', share: .7 }, { id: 'afe', share: .3 }], b = [{ id: 'cog', share: .2 }, { id: 'afe', share: .8 }];
+  assert.equal(dimensionOverlap(a, b).toFixed(2), '0.50');
+  assert.equal(dimensionOverlap(a, a), 1);
+  assert.equal(dimensionOverlap(a, []), null);
+  assert.deepEqual([.8, .6, .5, .2].map(overlapLevel), [3, 2, 1, 0]);
+  const scores = values => values.map((score, index) => ({ id: `p${index}`, name: `P${index}`, score }));
+  const contrast = processContrast(scores([4, 4, 0, 1]), scores([3, 1, 2, 2]));
+  assert.deepEqual([contrast.both, contrast.a, contrast.b].map(items => items.map(item => item.id)), [['p0'], ['p1'], ['p2']]);
+  assert.equal(processContrast(scores([1]), []), null);
+  assert.equal(profileDistance({ dimensions: a, processes: scores([4]) }, { dimensions: a, processes: scores([4]) }), 0);
+});
+
+test('las influencias comunes se reconocen aunque cambien tildes o aclaraciones', () => {
+  assert.deepEqual(influenceOverlap(['Fenomenología (Husserl)', 'Zen', 'Zen'], ['fenomenologia', 'Estoicismo']),
+    { both: ['Fenomenología (Husserl)'], a: ['Zen'], b: ['Estoicismo'] });
+  assert.deepEqual(influenceOverlap(undefined, []), { both: [], a: [], b: [] });
+});
+
+test('las técnicas se agrupan por macroproceso y las que no lo indican quedan aparte', () => {
+  const groups = techniquesByProcess({ procedimientos: [{ nombre: 'Exposición', procesos: ['RF_expo', 'RE_aceptacion', 'RF_resp'] }], micros: [{ nombre: 'Eco' }, { texto: 'sin nombre' }] });
+  assert.deepEqual([...groups].map(([code, items]) => [code, items.map(item => item.name)]), [['RF', ['Exposición']], ['RE', ['Exposición']], ['', ['Eco']]]);
+});
+
+test('dos modelos de la misma escuela nunca comparten color', () => {
+  assert.notEqual(...pairColors('#E15759', '#E15759'));
+  assert.deepEqual(pairColors('#76B7B2', '#E15759'), ['#76B7B2', '#E15759']);
+  assert.notEqual(pairColors('#f2f2f2', '#f2f2f2')[1], '#efe6d6');
 });

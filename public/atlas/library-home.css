@@ -247,7 +247,9 @@
   .library-still img { overflow: hidden; }
   .library-still figcaption { top: calc(var(--list-bar) + 6px); bottom: auto; max-width: 60%; font-size: 11px; }
   .lista-espera-campos input { flex: none; }
-  .atlas-list-home .modelListHeaderActions .subtitle:not(#libraryTagsButton) { display: none !important; }
+  .atlas-list-home .modelListHeaderActions .subtitle:not(#libraryTagsButton, #atlasCompareLibrary) { display: none !important; }
+  .atlas-list-home .library-schools { flex: 0 1 auto; }
+  .atlas-list-home .library-schools summary span { overflow: hidden; text-overflow: ellipsis; }
 
   .show-billboard { height: clamp(520px, calc(100dvh - var(--atlas-header-height) - 70px), 720px); }
   .show-slide-image img { object-position: 77% center; }

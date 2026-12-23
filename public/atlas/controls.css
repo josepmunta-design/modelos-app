@@ -134,3 +134,8 @@ body:not(.atlas-list-home) .library-school-name { font-size: 19px; }
   #atlasCloseProfile { order: -1; margin: 0 auto 0 0; }
   .atlas-header .libraryViewToggle :is(button, a) { padding: 8px 0 10px; }
 }
+
+/* ---- Comparar: sus estilos completos llegan al abrirlo ---- */
+#atlasCompareProfile:hover { border-color: var(--atlas-accent); }
+#atlasCompareLibrary:focus-visible { outline: 2px solid var(--atlas-accent); outline-offset: 3px; }
+:is(#atlasCompareLibrary, #atlasCompareProfile)[aria-busy] { cursor: progress; }
