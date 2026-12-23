@@ -42,7 +42,7 @@
 .gen-node.is-external { cursor: default; }
 .gen-node.is-external .gen-still { background: none; border: 1px dashed color-mix(in srgb, var(--atlas-muted) 55%, transparent); border-bottom: 0; }
 .gen-node.is-external .gen-name { top: 0; display: grid; align-content: center; box-sizing: border-box; height: var(--h); padding: 4px 9px; background: none; }
-.gen-node.is-external .gen-name strong { -webkit-line-clamp: 3; color: var(--atlas-muted); font-size: 14.5px; }
+.gen-node.is-external .gen-name strong { -webkit-line-clamp: 6; color: var(--atlas-muted); font-size: 14.5px; hyphens: auto; overflow-wrap: anywhere; }
 
 /* ---- Plano general ---- */
 [data-plane="forest"] .gen-plane { cursor: pointer; }
@@ -101,7 +101,8 @@
   .atlas-view-tools.gen-bar { gap: 6px 10px; }
   .gen-name strong { font-size: 13.5px; }
   [data-plane="school"] .gen-name strong { font-size: 12.5px; }
-  .gen-node.is-external .gen-name strong { -webkit-line-clamp: 2; }
+  .gen-node.is-external .gen-name strong { font-size: 13px; }
+  .gen-node.is-external .gen-name { padding: 4px 7px; }
   .gen-school strong { font-size: 16px; }
   .gen-head { flex-wrap: wrap; gap: 4px 12px; top: 16px; padding: 0 14px; }
   .gen-head h2 { font-size: 36px; }
