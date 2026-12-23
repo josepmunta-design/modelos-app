@@ -13128,14 +13128,15 @@ function edFmtCoord(v, isLat){
 }
 
 function acc(title, count, bodyHtml, open=false){
+  // Cerrado, enseña los primeros nombres que guarda (ya vienen escapados en el cuerpo).
+  const names = Array.from(bodyHtml.matchAll(/class="(?:subTitle|ed-allianceTitle|ed-neimeyerTitle)">([^<]+)</g), (match) => match[1]);
   return `
     <details ${open ? 'open' : ''}>
       <summary>
-        <span>${escapeHtml(title)}</span>
-        <span class="sumRight">
-          <span class="sumCount">${count}</span>
-          <span class="chev">▾</span>
-        </span>
+        <span class="ed-accTitle">${escapeHtml(title)}</span>
+        <span class="ed-accPreview" aria-hidden="true">${names.slice(0, 5).join(' · ')}</span>
+        <span class="ed-accCount">${count}</span>
+        <span class="ed-accToggle" aria-hidden="true"></span>
       </summary>
       <div class="body">${bodyHtml}</div>
     </details>
@@ -14020,16 +14021,14 @@ function renderSubDetailsList(items){
   if (!clean.length) return `<div>—</div>`;
 
   return `
-    <div class="mp-sub">
+    <div class="ed-accList">
       ${clean.map((item) => `
         <details>
           <summary>
             <span class="subLeft">
               <span class="subTitle">${escapeHtml(item.title || uiText('common.untitled', 'Sin título'))}</span>
             </span>
-            <span class="subRight">
-              <span class="chev">▾</span>
-            </span>
+            <span class="ed-accToggle" aria-hidden="true"></span>
           </summary>
           <div class="subBody">
             <div class="subText">${escapeHtml(item.body || '—')}</div>
@@ -14090,7 +14089,7 @@ function sectionProceduresInner(arr, options = {}){
   if(!clean.length) return `<div>—</div>`;
 
   return `
-    <div class="mp-sub">
+    <div class="ed-accList">
       ${clean.map(p => {
         const title = escapeHtml(p.nombre && String(p.nombre).trim() ? p.nombre : uiText('common.untitled', 'Sin título'));
         const code  = (p.codigo && String(p.codigo).trim())
@@ -14116,7 +14115,7 @@ return `
               </span>
               <span class="subRight">
                 ${code}
-                <span class="chev">▾</span>
+                <span class="ed-accToggle" aria-hidden="true"></span>
               </span>
             </summary>
             <div class="subBody">

@@ -112,17 +112,6 @@
   .ed-ficha .ed-seqStepBody{ margin-left:46px; }
 }
 
-@container atlas-profile (max-width: 620px) {
-  .ed-acc{ gap:12px; }
-  .ed-ficha .ed-acc summary{ padding:16px; font-size:1.06rem; }
-  .ed-ficha .ed-acc > details > .body{ padding:3px 12px 14px; }
-  .ed-ficha .ed-acc .mp-sub{ gap:10px; }
-  .ed-ficha .ed-acc .mp-sub summary{ padding:15px; font-size:1rem; }
-  .ed-ficha .ed-acc .mp-sub .subBody{ padding:0 15px 15px; font-size:0.94rem; }
-  .ed-ficha .ed-allianceItem,.ed-ficha .ed-neimeyerItem{ grid-template-columns:30px minmax(0,1fr); gap:10px 12px; padding:20px 0 22px; }
-  .ed-ficha .ed-allianceText,.ed-ficha .ed-neimeyerText{ font-size:.95rem; line-height:1.65; }
-}
-
 @container atlas-profile (max-width: 760px) {
   .ed-changeTheoryExplanation{ grid-template-columns:1fr; gap:10px; margin:30px 0 42px; }
   .ed-changeTheoryExplanation-kicker,
