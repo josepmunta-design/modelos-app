@@ -796,7 +796,7 @@ export function renderModelPage(model, allModels, interactiveTemplate, localeCod
 
   // La ficha no arrastra la cabecera de la lista: su único H1 es el modelo.
   let html = replaceBlock(replaceDirectory(interactiveTemplate), 'LIBRARY HOME', '')
-    .replace(LIST_BODY, '<body>');
+    .replace(LIST_BODY, '<body class="atlas-ficha">');
   html = html.replace(/<html\b([^>]*)\blang=(['"])[^'"]*\2/i, `<html$1lang="${locale.code}"`);
   if (localeCode === 'en') {
     html = html.replaceAll('href="/modelos/?view=', 'href="/en/models/?view=');

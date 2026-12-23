@@ -19,6 +19,10 @@ Las portadas y bibliotecas anteriores se conservan, sin publicar, en `backups/`.
 - `public/atlas/portal.js` y `portal.css`: portal anterior. No se carga.
 - `public/atlas/library-home.js` y `library-home.css`: la Lista a todo el ancho
   (cartelera, filas por escuela, buscador, tarjetas y aviso por correo).
+- `public/atlas/reel.js` y `reel.css`: la ficha a pantalla completa en la Lista
+  (`body.atlas-ficha`) y los otros modelos: tira de fotogramas al pie de la
+  portada, anterior y siguiente en la barra de lectura, índice de escuelas con
+  buscador y el paso de un fotograma a su ficha.
 - `public/atlas/lineage.js`: linaje teórico de la ficha (antecedentes, modelo y
   desarrollos posteriores). Se carga al acercarse a él; muestra seis influencias
   por lado, en orden cronológico, y despliega el resto. Estilos: `.lin` en
@@ -82,15 +86,23 @@ El build escribe en el HTML el título, el texto, los enlaces a las escuelas y
 todas las tarjetas, así que se ve antes de que cargue la aplicación. Los scripts
 van diferidos. `atlas.js` pone `atlas-list-home` en `body` cuando la vista es
 Lista y no hay ficha abierta: el panel izquierdo ocupa todo el ancho. Al abrir
-una ficha vuelve a ser la columna de navegación, y al cerrarla se recupera el
+una ficha deja paso a ella, y al cerrarla se recupera el
 punto de lectura.
+
+Con una ficha abierta no hay columna: `body` lleva `atlas-ficha`, la foto llega a
+los cuatro bordes y la cabecera se retira al leer (`atlas-reading`). La tira
+enseña la escuela del modelo, o la búsqueda o el tag de los que viene el lector.
+«Otros modelos» abre el índice de todas las escuelas sin salir de la ficha. Al
+elegir un fotograma, `reel.fly` lo hace crecer hasta ser la portada: es la misma
+foto, y tapa la espera hasta `atlas:profile-ready`. Con movimiento reducido el
+cambio es directo. La columna de lista queda solo para «Cronología».
 
 - Cada escuela tiene su página, `/modelos/escuelas/<id>/`: la misma lista ya
   filtrada, con su texto (`scripts/escuelas-contenido.json`), título y canonical.
 - Con todos los modelos y sin búsqueda ni tags, `body` lleva `atlas-showcase` y
   se ve la cartelera: seis modelos destacados, una fila por décadas, las filas de
   temas y una por escuela. Al buscar o elegir escuela pasa a la cuadrícula.
-- Al abrir una ficha desde la portada, la columna muestra la fila de la que sale:
+- Al abrir una ficha desde la portada, la tira muestra la fila de la que sale:
   su escuela (`data-list-school`) o su tag (`data-list-tags="foco:trauma"`). Desde
   la cabecera o la fila de décadas, la escuela del modelo. Al cerrarla se vuelve a
   la portada, salvo que el lector haya cambiado el filtro (`origin` en el estado).
