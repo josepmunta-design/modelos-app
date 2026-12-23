@@ -31,6 +31,10 @@ Las portadas y bibliotecas anteriores se conservan, sin publicar, en `backups/`.
 - `public/atlas/controls.css`: aspecto único de selectores, pestañas, buscador y
   filtros en todas las vistas. Va el último; los controles nuevos se añaden aquí.
 - `scripts/build-showcase.mjs`: escribe la cartelera y las filas en el HTML.
+- `scripts/critical-css.mjs`: incrusta en la portada y en las escuelas los estilos
+  de su primera pantalla y deja las hojas completas cargando sin bloquear. Las
+  hojas nuevas se añaden al bloque `ATLAS STYLES` de la plantilla, en su orden.
+- `public/atlas/fonts.css` y `public/assets/fonts/`: tipografías propias (SIL OFL).
 - `public/atlas/atlas.js`: coordinación de vistas, selección, historial y ficha.
 - `public/atlas/state.js`: estado compartido y serialización de URLs.
 - `public/atlas/data.js`: acceso al catálogo común, coordenadas e influencias.
@@ -85,6 +89,12 @@ punto de lectura.
 - Con todos los modelos y sin búsqueda ni tags, `body` lleva `atlas-showcase` y
   se ve la cartelera: seis modelos destacados, una fila por décadas, las filas de
   temas y una por escuela. Al buscar o elegir escuela pasa a la cuadrícula.
+- Al abrir una ficha desde la portada, la columna muestra la fila de la que sale:
+  su escuela (`data-list-school`) o su tag (`data-list-tags="foco:trauma"`). Desde
+  la cabecera o la fila de décadas, la escuela del modelo. Al cerrarla se vuelve a
+  la portada, salvo que el lector haya cambiado el filtro (`origin` en el estado).
+- En la portada no se construyen ni la lista clásica ni la cronología, que están
+  tapadas: `skipHiddenList` y `skipHiddenOverview` esperan a que hagan falta.
 - Los destacados y los temas se eligen en `scripts/portada-contenido.json`; el
   build avisa de los destacados cuyo id no existe y los omite. Las filas de escuela salen solas del catálogo.
 - El selector de escuelas es el mismo `<details id="librarySchoolPicker">` en

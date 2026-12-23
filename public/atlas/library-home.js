@@ -17,7 +17,11 @@ export function createLibraryHome({ library, sidebar, showSchool, openModel, onT
     const school = event.target.closest('a[data-library-school]'), model = event.target.closest('a[data-model-id]');
     const frame = event.target.closest('button[data-slide]'), arrow = event.target.closest('button[data-step]');
     if (school) { event.preventDefault(); picker.open = false; showSchool(school.dataset.librarySchool); }
-    else if (model) { event.preventDefault(); openModel(model.dataset.modelId); }
+    else if (model) {
+      const row = model.closest('.show-row');
+      event.preventDefault();
+      openModel(model.dataset.modelId, { school: row?.dataset.listSchool, tags: row?.dataset.listTags });
+    }
     else if (frame) showSlide(Number(frame.dataset.slide));
     else if (arrow) {
       const track = arrow.parentElement.querySelector('.show-track');
@@ -120,8 +124,9 @@ export function createLibraryHome({ library, sidebar, showSchool, openModel, onT
       if (link.dataset.librarySchool === id) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     });
-    node('librarySchoolCurrent').textContent = nameOf(id || '');
-    picker.style.setProperty('--schoolColor', id ? linkOf(id)?.style.getPropertyValue('--schoolColor') || '' : '');
+    const tag = state.group === 'tags' ? library.tagTargetLabel(state.target) : '';
+    node('librarySchoolCurrent').textContent = tag || nameOf(id || '');
+    picker.style.setProperty('--schoolColor', tag ? library.tagColor : id ? linkOf(id)?.style.getPropertyValue('--schoolColor') || '' : '');
   }
   function syncStill(id) {
     const still = images[id], figure = node('libraryStill'), image = figure.querySelector('img');

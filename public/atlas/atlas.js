@@ -6,7 +6,7 @@ import { createLibraryHome } from './library-home.js';
 export async function mountAtlas(library) {
   if (window.IS_EMBED || window.TMPS_ATLAS) return;
   const routeFromLocation = ({ includeSelected = false } = {}) => {
-    const route = readRoute(location.href);
+    const route = { ...readRoute(location.href), origin: '' };
     if (route.schoolId) Object.assign(route, library.routeForSchool?.(route.schoolId) || {});
     route.modelId = (includeSelected ? library.selectedId() : '') || library.modelIdFromPath() || library.indexId(route.modelId);
     // La URL de una ficha es solo la del modelo. Los filtros con los que se llegó
@@ -14,6 +14,7 @@ export async function mountAtlas(library) {
     const saved = history.state?.atlas;
     if (route.view === 'list' && route.modelId && saved?.modelId === route.modelId) {
       Object.assign(route, { group: saved.group, target: saved.target, query: saved.query });
+      route.origin = saved.origin || '';
     }
     return route;
   };
@@ -25,7 +26,7 @@ export async function mountAtlas(library) {
   const views = new Map(), loading = new Map();
   let transition = 0, applying = false, refreshQueued = false, profileFocus = null;
   let profileVisible = !!initial.modelId, overviewOpen = false, homeScroll = 0;
-  const home = createLibraryHome({ library, sidebar, showSchool, openModel: id => select(library.indexId(id)), onTexts: () => { if (!store.get().modelId) library.syncLibrarySeo(); } });
+  const home = createLibraryHome({ library, sidebar, showSchool, openModel: (id, context) => select(library.indexId(id), context), onTexts: () => { if (!store.get().modelId) library.syncLibrarySeo(); } });
   const labels = { list: text('Lista', 'List'), network: text('Red de afinidades', 'Affinity network'), map: text('Mapamundi', 'World map'), genealogy: text('Genealogía', 'Genealogy') };
   const spatial = () => ['map', 'genealogy'].includes(store.get().view);
 
@@ -65,10 +66,13 @@ export async function mountAtlas(library) {
     if (wasHome && !isHome) homeScroll = sidebar.scrollTop;
     body.classList.toggle('atlas-list-home', isHome);
     // Con toda la biblioteca a la vista, la lista se presenta como cartelera.
-    body.classList.toggle('atlas-showcase', isHome && state.group === 'all' && !state.query && home.hasShowcase());
+    // También mientras carga una ficha abierta desde ella: así no pierde su sitio.
+    const wide = state.origin === 'home' ? { ...state, group: 'all', target: '', query: '' } : state;
+    body.classList.toggle('atlas-showcase', isHome && wide.group === 'all' && !wide.query && home.hasShowcase());
+    if (!body.classList.contains('atlas-showcase')) library.renderPendingList();
     home.syncSchool(state);
     if (isHome) {
-      home.sync(state);
+      home.sync(wide);
       if (!wasHome) sidebar.scrollTop = homeScroll;
     } else if (wasHome && profile) {
       keepActiveInView();
@@ -94,7 +98,7 @@ export async function mountAtlas(library) {
     const view = spatial() ? store.get().view : 'list';
     applying = true; profileVisible = false; overviewOpen = false; homeScroll = 0;
     if (store.get().modelId) { store.set({ modelId: '' }); library.closeProfile(); }
-    store.set(route);
+    store.set({ ...route, origin: '' });
     await library.restoreFilters(store.get());
     await setView(view, { restore: true });
     writeHistory();
@@ -110,7 +114,9 @@ export async function mountAtlas(library) {
   }
   function refresh() {
     if (applying) return;
-    const filters = library.filters();
+    const filters = library.filters(), current = store.get();
+    // Si el lector cambia el filtro, al cerrar la ficha manda ese filtro.
+    if (Object.keys(filters).some(key => filters[key] !== current[key])) filters.origin = '';
     store.set(filters); syncControls();
     const instance = views.get(store.get().view);
     if (instance) instance.view.update(data.filtered(), store.get());
@@ -166,9 +172,20 @@ export async function mountAtlas(library) {
       if (version === transition) { applying = false; stage.removeAttribute('aria-busy'); refresh(); }
     }
   }
-  async function select(id) {
+  // Desde la portada, la columna muestra la fila de la que sale la ficha: su
+  // escuela o su tag. `origin` recuerda que al cerrarla se vuelve a la portada.
+  function listContext(id, { school, tags } = {}) {
+    if (tags && library.tagsAvailable()) return { group: 'tags', target: tags };
+    return library.routeForSchool(school || library.groupOf(id));
+  }
+  async function select(id, context) {
     profileFocus = document.activeElement;
     profileVisible = true;
+    const route = context && document.body.classList.contains('atlas-showcase') && listContext(id, context);
+    if (route) {
+      store.set({ ...route, origin: 'home', modelId: id });
+      library.setListFilters(route);
+    }
     recordSelection(id);
     await library.openModel(id);
     if (store.get().modelId !== id) return;
@@ -184,7 +201,11 @@ export async function mountAtlas(library) {
   }
   function closeSelection() {
     profileVisible = false;
-    store.set({ modelId: '' }); library.closeProfile(); syncControls(); writeHistory();
+    if (store.get().origin === 'home') {
+      store.set({ group: 'all', target: '', origin: '', modelId: '' });
+      library.setListFilters(store.get(), { render: false });
+    } else store.set({ modelId: '' });
+    library.closeProfile(); syncControls(); writeHistory();
     views.get(store.get().view)?.view.update(data.filtered(), store.get());
     if (profileFocus?.isConnected) profileFocus.focus({ preventScroll: true });
     else header.querySelector(`[data-view-mode="${store.get().view}"]`)?.focus();
@@ -214,7 +235,7 @@ export async function mountAtlas(library) {
     overviewOpen = false;
     if (store.get().modelId) closeSelection(); else syncControls();
   }
-  window.TMPS_ATLAS = { setView: (name, options) => options ? setView(name, options) : openView(name), recordSelection, closeSelection, select, getState: store.get, publicId: library.publicId };
+  window.TMPS_ATLAS = { setView: (name, options) => options ? setView(name, options) : openView(name), recordSelection, closeSelection, select, getState: store.get, isOverviewOpen: () => overviewOpen, publicId: library.publicId };
   // The profile stays the same DOM node in every view, including its section
   // navigation, public/full access behaviour and cached model data.
   const profileActions = document.getElementById('atlasProfileActions'); panel.prepend(profileActions);
@@ -246,7 +267,10 @@ export async function mountAtlas(library) {
     if (event.key === 'Escape' && spatial() && store.get().modelId) closeSelection();
   });
   sidebar.addEventListener('change', () => { scheduleRefresh(); setTimeout(() => { if (!applying) writeHistory(true); }, 0); });
-  document.getElementById('libraryOverviewButton')?.addEventListener('click', () => { overviewOpen = !overviewOpen; syncControls(); });
+  document.getElementById('libraryOverviewButton')?.addEventListener('click', () => {
+    overviewOpen = !overviewOpen; syncControls();
+    if (overviewOpen) library.renderOverview();
+  });
   document.getElementById('libraryTagsButton')?.addEventListener('click', () => library.setGroup(store.get().group === 'tags' ? 'all' : 'tags'));
   panel.addEventListener('click', event => {
     if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;

@@ -7084,6 +7084,32 @@ function tagValuesForFacet(record, facetId){
     .filter(Boolean);
 }
 
+// El filtro de tags como texto («foco:trauma;formato:pareja,familiar»): así
+// viaja en la dirección y en el historial, igual que la escuela.
+function tagTarget(){
+  return TAG_FACETS
+    .map((facet) => [facet.id, Array.from(TAG_FILTER_STATE.get(facet.id) || [])])
+    .filter(([, values]) => values.length)
+    .map(([id, values]) => `${id}:${values.join(',')}`)
+    .join(';');
+}
+
+function parseTagTarget(target){
+  return String(target || '').split(';')
+    .map((part) => part.split(':'))
+    .filter(([id, values]) => TAG_FILTER_STATE.has(id) && values)
+    .map(([id, values]) => [id, values.split(',').filter(Boolean)]);
+}
+
+function applyTagTarget(target){
+  TAG_FILTER_STATE.forEach((values) => values.clear());
+  parseTagTarget(target).forEach(([id, values]) => values.forEach((value) => TAG_FILTER_STATE.get(id).add(value)));
+}
+
+function tagTargetLabel(target){
+  return parseTagTarget(target).flatMap(([, values]) => values.map(tagValueLabel)).join(' · ');
+}
+
 function tagValueLabel(value){
   const key = String(value || '').trim();
   if (TAG_VALUE_LABELS[key]) return uiText(`taxonomy.tagValue.${key}`, TAG_VALUE_LABELS[key]);
@@ -7218,6 +7244,7 @@ function renderTagFiltersPanel(){
 }
 
 function applyTagFilterChange(){
+  groupingTarget = tagTarget();
   currentModelId = null;
   window.__CURRENT_MODEL_ID = '';
   setModelInfoOpen(false);
@@ -7638,6 +7665,8 @@ async function applyAtlas_handleGroupingModeChange(nextMode){
     currentSchool = getEpistemologiaSchoolLabel();
     groupingTarget = currentSchool;
   }
+  if (groupingMode === 'tags') groupingTarget = tagTarget();
+  if (groupingMode === 'all') groupingTarget = '';
   syncGroupingTargetOptions();
   currentModelId = null;
   window.__CURRENT_MODEL_ID = '';
@@ -8029,6 +8058,8 @@ function renderModelsList(){
     modelsListEl.innerHTML = `<div class="subtitle" style="margin:10px 0 0 0">${escapeHtml(TAGS_LOAD_ERROR || uiText('tags.preparing', 'Preparando filtros…'))}</div>`;
     return;
   }
+
+  if (skipHiddenList()) return;
 
   const searchActive = !!normSchoolName(modelSearchQuery);
   const baseList = baseListByGroupingMode();
@@ -8506,12 +8537,23 @@ async function openEpistemologiaComparisonModal(){
   }
 }
 
+// Los resúmenes del panel (cronología, escuela, tags) solo se ven con «Cronología»
+// abierta. En el Atlas no se construyen hasta entonces: son miles de nodos.
+function skipHiddenOverview(){
+  if (window.IS_EMBED) return false;
+  const atlas = window.TMPS_ATLAS;
+  if (atlas ? atlas.isOverviewOpen() : !document.body.classList.contains('atlas-list-home')) return false;
+  if (!atlas?.getState().modelId) modelInfoEl.innerHTML = '';
+  return true;
+}
+
 function renderSchoolInfo(grupo){
   if(!grupo){
     setSchoolToneClass('');
     renderModelInfo(null);
     return;
   }
+  if (skipHiddenOverview()) return;
 
   modelInfoEl.classList.remove(
     'is-loading',
@@ -12449,6 +12491,7 @@ function appendRelatedModels(m){
     }
 
     disposeNetworkGraph();
+    if (skipHiddenOverview()) return;
 
     if (groupingMode === 'all'){
       const allColor = '#D9AA3F';
@@ -15463,13 +15506,49 @@ function followLibrarySchoolInNetwork(){
   (only.length ? only : schools).forEach((school) => active.add(school));
 }
 let atlasLegacyViewQueue = Promise.resolve();
+// En la portada la cartelera tapa la lista clásica: se construye cuando hace falta.
+let hiddenListPending = false;
+function skipHiddenList(){
+  hiddenListPending = !window.IS_EMBED && groupingMode === 'all' && !modelSearchQuery
+    && document.body.classList.contains('atlas-showcase');
+  return hiddenListPending;
+}
 const atlasLibrary = {
+  renderPendingList: () => {
+    if (!hiddenListPending) return;
+    // Se apaga antes: pintar la lista avisa al Atlas, que vuelve a pasar por aquí.
+    hiddenListPending = false;
+    renderModelsList();
+  },
   models: () => getAllModelsPool().filter(isTherapyModel),
   filteredModels: getAtlasFilteredModels,
   mapModels: () => getAllModelsPool().filter(isTherapyModel)
     .filter(model => !modelSearchQuery || modelMatchesSearch(model, modelSearchQuery)),
   mapGroups: getAtlasMapGroups,
   selectedId: () => String(currentModelId || ''),
+  // Cambia de qué se compone la lista sin tocar la ficha que hay abierta.
+  setListFilters: async ({ group, target = '' }, { render = true } = {}) => {
+    groupingMode = listGroupingMode = group;
+    groupingTarget = target;
+    if (group === 'school') currentSchool = target;
+    if (group === 'tags') applyTagTarget(target);
+    if (groupBySelectEl) groupBySelectEl.value = group;
+    if (schoolSelect && group === 'school') schoolSelect.value = target;
+    syncGroupingTargetOptions();
+    if (!render) return;
+    renderModelsList();
+    if (group !== 'tags') return;
+    await loadTagsIndex().catch((error) => console.warn('No se pudieron cargar los tags:', error));
+    if (groupingMode === 'tags') renderModelsList();
+  },
+  renderOverview: () => {
+    if (['school', 'collection', 'epistemology'].includes(groupingMode)) renderSchoolInfo(currentSchool);
+    else renderModelInfo(null);
+  },
+  tagsAvailable: hasPremiumGroupingAccess,
+  tagTargetLabel,
+  tagColor: TAG_FILTER_COLOR,
+  groupOf: id => getAllModelsPool().find((model) => String(model.id) === String(id))?.grupo || '',
   filters: () => ({ group: listGroupingMode, target: groupingTarget, query: modelSearchQuery }),
   color: colorForSchoolLabel,
   schoolLabel: schoolDisplayLabel,
@@ -15521,6 +15600,7 @@ const atlasLibrary = {
     const next = allowed.includes(state.group) ? state.group : 'all';
     if (groupingMode !== next || groupingTarget !== state.target) {
       listGroupingMode = next; groupingTarget = state.target || '';
+      if (next === 'tags') applyTagTarget(state.target);
       if (next === 'school') currentSchool = state.target || '';
       if (groupBySelectEl) groupBySelectEl.value = next;
       syncGroupingTargetOptions();
