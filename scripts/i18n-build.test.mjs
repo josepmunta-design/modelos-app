@@ -274,3 +274,15 @@ test('los enlaces de idioma conservan la ficha en enlaces directos y al navegar 
   listeners.get('popstate')();
   assert.equal(links[1].href, '/en/models/freud?view=map&open=freud&group=school&target=Psicoan%C3%A1lisis');
 });
+
+test('una traducción vale aunque la escuela dé otro id al modelo', async () => {
+  const source = await fs.readFile(path.join(process.cwd(), 'public', 'modelos', 'legacy', 'library.js'), 'utf8');
+  const start = source.indexOf('function overlayBelongsTo');
+  const overlayBelongsTo = new Function(`${source.slice(start, source.indexOf('\n}', start) + 2)}; return overlayBelongsTo;`)();
+  const overlay = { id: 'terapia-dialectica-conductual-linehan-1993' };
+  assert.equal(overlayBelongsTo(overlay, 'terapia-dialectico-conductual-linehan-1993', 'terapia-dialectica-conductual-linehan-1993'), true);
+  assert.equal(overlayBelongsTo(overlay, 'otro-modelo', 'otro-modelo'), false);
+  assert.equal(overlayBelongsTo({}, '', undefined), false);
+  assert.match(source, /applyModelLocaleOverlay\(merged, file, fullFast\.id\)/);
+  assert.match(source, /overlayBelongsTo\(localeOverlay, id, publicData\.id\)/);
+});
