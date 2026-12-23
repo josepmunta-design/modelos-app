@@ -32,8 +32,9 @@ Las portadas y bibliotecas anteriores se conservan, sin publicar, en `backups/`.
   filtros en todas las vistas. Va el último; los controles nuevos se añaden aquí.
 - `scripts/build-showcase.mjs`: escribe la cartelera y las filas en el HTML.
 - `scripts/critical-css.mjs`: incrusta en la portada y en las escuelas los estilos
-  de su primera pantalla y deja las hojas completas cargando sin bloquear. Las
-  hojas nuevas se añaden al bloque `ATLAS STYLES` de la plantilla, en su orden.
+  de su primera pantalla. Las hojas completas, los scripts y las miniaturas de la
+  cabecera se piden cuando ha llegado la imagen grande (o a los 2,5 s). Lo nuevo se
+  añade a los bloques `ATLAS STYLES` y `ATLAS SCRIPTS` de la plantilla, en su orden.
 - `public/atlas/fonts.css` y `public/assets/fonts/`: tipografías propias (SIL OFL).
 - `public/atlas/atlas.js`: coordinación de vistas, selección, historial y ficha.
 - `public/atlas/state.js`: estado compartido y serialización de URLs.

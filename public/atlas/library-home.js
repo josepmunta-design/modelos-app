@@ -73,7 +73,11 @@ export function createLibraryHome({ library, sidebar, showSchool, openModel, onT
     track.addEventListener('scroll', update, { passive: true });
     new ResizeObserver(update).observe(track);
   }
-  const prepareRows = () => document.querySelectorAll('.show-row').forEach(row => seen.observe(row));
+  const prepareRows = () => {
+    document.querySelectorAll('.show-row').forEach(row => seen.observe(row));
+    // Las miniaturas de la cabecera esperan en data-src a que llegue la imagen grande.
+    document.querySelectorAll('.show-frame img[data-src]').forEach(img => { img.src = img.dataset.src; delete img.dataset.src; });
+  };
   prepareRows();
 
   // Las fichas no traen la portada en su HTML: se pide al cerrar la primera.

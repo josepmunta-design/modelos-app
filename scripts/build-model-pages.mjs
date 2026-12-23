@@ -1118,7 +1118,7 @@ export async function build() {
   const escuelas = await buildSchoolPages(modelsByLocale.es, interactiveTemplate, showcase);
   manifest.escuelas = escuelas.generadas;
   manifest.ocultas = [...hidden];
-  const libraryTemplate = await fs.readFile(APP_TEMPLATE_PATH, 'utf8');
+  const libraryTemplate = plainStyles(await fs.readFile(APP_TEMPLATE_PATH, 'utf8'));
   const spanishLibrary = renderSpanishLibraryPage(libraryTemplate, modelsByLocale.es, showcase);
   await fs.writeFile(path.join(MODELS_DIR, 'index.html'), await inlineCriticalStyles(spanishLibrary, SOURCE_PUBLIC_DIR), 'utf8');
   await fs.writeFile(path.join(GENERATED_ASSETS_DIR, 'library-home-es.html'), libraryHomeFragment(spanishLibrary), 'utf8');

@@ -23,7 +23,9 @@ test('las hojas completas conservan el orden y el proceso es reversible', async 
   assert.equal(plainStyles(page), template);
   // Nada bloquea el primer pintado, y sin JavaScript las hojas siguen llegando.
   const head = page.slice(0, page.indexOf('</head>'));
-  assert.doesNotMatch(head.replace(/<noscript>[\s\S]*?<\/noscript>/g, ''), /<link rel="stylesheet"(?![^>]*media="print")/);
+  assert.doesNotMatch(head.replace(/<noscript>[\s\S]*?<\/noscript>/g, ''), /<link rel="stylesheet" href=/);
+  assert.doesNotMatch(head.replace(/<template[\s\S]*?<\/template>/g, ''), /<script\b[^>]*\bsrc=/);
+  assert.equal(page.match(/<script\b[^>]*\bsrc=/g).length, template.match(/<script\b[^>]*\bsrc=/g).length);
   assert.match(head, /<noscript><link rel="stylesheet" href="\/atlas\/fonts\.css">/);
   assert.doesNotMatch(head, /fonts\.googleapis/);
 });
