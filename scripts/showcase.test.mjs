@@ -83,9 +83,9 @@ test('la portada lleva cartelera; las escuelas, su imagen; y sin imágenes queda
 
 test('en inglés aparecen todas las escuelas aunque su nombre esté traducido', async () => {
   const template = renderSpanishLibraryPage(await fs.readFile('public/modelos/index.html', 'utf8'), []);
-  const names = { 'Psicoanálisis': 'Psychoanalysis', Humanista: 'Humanistic', Cognitivo: 'Cognitive', Fronteras: 'Boundaries' };
+  const names = { 'Psicoanálisis': 'Psychoanalysis', Humanista: 'Humanistic', Cognitivo: 'Cognitive', Fronteras: 'Frontiers' };
   const html = renderEnglishLibraryPage(template, MODELS.map(model => ({ ...model, __canonicalGroup: model.grupo, grupo: names[model.grupo] })), DATA);
-  for (const [id, name] of [['psicoanalisis', 'Psychoanalysis'], ['humanista', 'Humanistic'], ['cognitivo', 'Cognitive'], ['fronteras', 'Boundaries']]) {
+  for (const [id, name] of [['psicoanalisis', 'Psychoanalysis'], ['humanista', 'Humanistic'], ['cognitivo', 'Cognitive'], ['fronteras', 'Frontiers']]) {
     assert.match(html, new RegExp(`data-library-school="${id}"[^>]*><span class="library-school-name">${name}<`));
   }
   assert.match(html, /One decade, one model/);
