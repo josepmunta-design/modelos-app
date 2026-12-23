@@ -129,6 +129,7 @@ export async function mountAtlas(library) {
         const view = await module.createView(host, {
           data, select, color: library.color, schoolLabel: library.schoolLabel,
           mapGroups: library.mapGroups,
+          still: library.stillOf, stillsReady: library.stillsReady,
         });
         const instance = { host, view }; views.set(name, instance); return instance;
       } catch (error) { host.remove(); throw error; }

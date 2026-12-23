@@ -1,95 +1,119 @@
-/* Card geometry and connection styles from the original Genealogy. */
-  .atlas-view-genealogy .tnode{cursor:pointer;transition:opacity .18s}
-  .atlas-view-genealogy .tnode rect{transition:.18s}
-  .atlas-view-genealogy .tnode .node-card{transition:width .34s cubic-bezier(.22,.8,.24,1);
-    filter:drop-shadow(0 3px 7px rgba(0,0,0,.32))}
-  .atlas-view-genealogy .tnode .tlabel{transition:opacity .16s ease}
-  .atlas-view-genealogy .tnode:hover .node-card{stroke-opacity:.95;filter:drop-shadow(0 5px 12px rgba(0,0,0,.42)) brightness(1.12)}
-  .atlas-view-genealogy .tlabel{font-family:'Spectral',serif;fill:var(--atlas-ink);pointer-events:none}
-  .atlas-view-genealogy .tsub{font-family:'Inter',-apple-system,'Segoe UI',sans-serif;fill:var(--atlas-muted);
-    pointer-events:none;letter-spacing:.01em}
-  .atlas-view-genealogy .tsub .tsub-year{font-weight:600}
-  .atlas-view-genealogy .tyear{font-family:'Archivo',sans-serif;font-weight:600;fill:var(--bg);pointer-events:none}
-  .atlas-view-genealogy .tedge{fill:none;stroke-opacity:.55;stroke-width:1.4;transition:stroke-opacity .18s,opacity .18s}
-  .atlas-view-genealogy .tedge.sec{stroke-opacity:.24;stroke-width:1;stroke-dasharray:3 4}
-  .atlas-view-genealogy .tnode.dim{opacity:.14}
-  .atlas-view-genealogy .tedge.dim{opacity:.04}
-  .atlas-view-genealogy .tedge.lit{stroke-opacity:.95;stroke-width:2;stroke-dasharray:none;opacity:1}
-  .atlas-view-genealogy .tnode.lit{opacity:1}
-  .atlas-view-genealogy .tnode.lit rect{stroke:#fff;stroke-width:2}
-  .atlas-view-genealogy .cross-layer{pointer-events:none}
-  .atlas-view-genealogy .cross-link{fill:none;stroke-width:1.7;stroke-opacity:.82;stroke-dasharray:5 4}
-  .atlas-view-genealogy .cross-card{filter:drop-shadow(0 7px 12px rgba(0,0,0,.4));
-    transition:transform .34s cubic-bezier(.22,.8,.24,1)}
-  .atlas-view-genealogy .cross-card-bg{transition:width .34s cubic-bezier(.22,.8,.24,1)}
-  .atlas-view-genealogy .cross-layer.pinned-cross .cross-card{pointer-events:auto;cursor:pointer}
-  .atlas-view-genealogy .cross-kicker{font-family:'Archivo',sans-serif;font-size:8px;font-weight:600;
-    letter-spacing:.12em;text-transform:uppercase;fill:var(--atlas-muted)}
-  .atlas-view-genealogy .cross-label{font-family:'Spectral',serif;font-size:10.5px;fill:var(--atlas-ink);
-    transition:opacity .16s ease}
-  /* influencias externas al repo: mismo formato pero en tono más leve */
-  .atlas-view-genealogy .cross-link.external{stroke-opacity:.45}
-  .atlas-view-genealogy .cross-kicker.external{fill:var(--atlas-muted)}
-  .atlas-view-genealogy .cross-label.external{fill:var(--atlas-muted)}
-  .atlas-view-genealogy .cross-layer.pinned-cross .cross-card.external{cursor:default}
+/* Genealogía: puntos y líneas en el plano general, fotos al acercarse. */
+.gen-bar { min-height: 60px; }
+.atlas-view-tools .gen-path { display: flex; align-items: center; gap: 0; min-width: 0; margin-right: auto; }
+.atlas-view-tools .gen-path > :not([hidden]) ~ :not([hidden])::before { content: ''; }
+.atlas-view-tools .gen-path > button { padding: 6px 0; border: 0; background: none; color: var(--atlas-muted); font: 400 20px/1.2 var(--atlas-serif); white-space: nowrap; }
+.atlas-view-tools .gen-path > button:hover { color: var(--atlas-ink); }
+.atlas-view-tools .gen-path > [aria-current] { color: var(--atlas-ink); text-decoration: underline; text-decoration-color: var(--atlas-accent); text-decoration-thickness: 2px; text-underline-offset: 8px; }
+.atlas-view-tools .gen-path > select { margin: 0 0 0 26px; color: var(--atlas-muted); border-color: transparent; }
+.atlas-view-tools .gen-path > select.is-current { color: var(--atlas-ink); border-color: var(--atlas-accent); }
+.atlas-view-tools .gen-path > [data-model] { overflow: hidden; margin-left: 26px; text-overflow: ellipsis; }
+.atlas-view-tools.gen-bar label { font: 13px var(--atlas-sans); color: var(--atlas-ink); letter-spacing: 0; text-transform: none; cursor: pointer; }
+.atlas-view-tools.gen-bar label[hidden] { display: none; }
+.gen-bar input { accent-color: var(--atlas-accent); }
 
+.gen-scroll { position: relative; flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; background: var(--atlas-bg); scrollbar-color: var(--atlas-line) transparent; }
+.gen-scroll:focus-visible { outline: 1px solid var(--atlas-line); outline-offset: -2px; }
+.gen-plane { position: relative; overflow: hidden; min-width: 100%; min-height: 100%; -webkit-user-select: none; user-select: none; }
+.gen-lines, .gen-words, .gen-nodes { position: absolute; top: 0; left: 0; }
+.gen-lines { pointer-events: none; }
 
-.atlas-view-genealogy { --genealogy-card:#191e25; }
-.atlas-view-genealogy .tlabel, .atlas-view-genealogy .cross-label { font-family:'Inter',-apple-system,'Segoe UI',sans-serif; font-weight:500; }
-.atlas-view-genealogy .cross-kicker { font-family:'Inter',-apple-system,'Segoe UI',sans-serif; }
-.theme-light .atlas-view-genealogy { --genealogy-card:#fffdf7; }
-.atlas-view-genealogy .school { position:absolute; top:0; overflow:visible; }
-.atlas-view-genealogy .school.cross-active { z-index:2; }
-.atlas-view-genealogy .school > svg { display:block; max-width:none; overflow:visible; }
-.atlas-view-genealogy .genealogy-school-heading { position:absolute; top:22px; left:50%; transform:translateX(-50%); width:500px; max-width:100%; color:var(--atlas-ink); }
-.atlas-view-genealogy .genealogy-school-heading > span { color:var(--school-accent); font:700 12px 'Inter',sans-serif; letter-spacing:.15em; }
-.atlas-view-genealogy .genealogy-school-heading h2 { font:400 38px 'Instrument Serif',Georgia,serif; margin:6px 0; color:inherit; }
-.atlas-view-genealogy .genealogy-school-heading p { font:11px 'Inter',sans-serif; color:var(--atlas-muted); }
-.atlas-view-genealogy .atlas-year line { stroke-dasharray:none; opacity:.45; }
-.atlas-view-genealogy .open-ficha-btn { cursor:pointer; }
-.atlas-view-genealogy .open-ficha-btn rect { fill:var(--atlas-accent); stroke:none; }
-.atlas-view-genealogy .open-ficha-btn text { fill:var(--atlas-bg); font:600 10px 'Inter',sans-serif; }
-.atlas-view-genealogy [role="button"]:focus-visible .node-card,
-.atlas-view-genealogy [role="button"]:focus-visible .cross-card-bg { stroke:var(--atlas-accent); stroke-width:3; stroke-opacity:1; }
-.theme-light .atlas-view-genealogy .tnode.lit .node-card { stroke:#635024; }
-.atlas-view-genealogy .atlas-genealogy-scroll { touch-action:pan-x pan-y; }
-.atlas-view-genealogy .atlas-genealogy-scroll,
-.atlas-view-genealogy .atlas-genealogy-scroll * {
-  -webkit-user-select: none;
-  user-select: none;
+/* ---- Nodos: el mismo elemento es punto, foto o portada ---- */
+.gen-node { position: absolute; top: 0; left: 0; display: block; margin: 0; padding: 0; border: 0; background: none; color: var(--atlas-ink); text-align: left; cursor: pointer; will-change: transform; }
+.gen-node[hidden] { display: none; }
+.gen-still { position: relative; display: block; height: var(--h); overflow: hidden; border-radius: 2px; background: color-mix(in srgb, var(--schoolColor) 30%, var(--atlas-surface)); transition: border-radius .45s, background-color .45s, box-shadow .2s, opacity .2s; }
+.gen-still img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 1; transition: opacity .5s, transform .6s cubic-bezier(.2, .6, .3, 1); }
+.gen-still::after { content: ''; position: absolute; inset: auto 0 0; height: 2px; background: var(--schoolColor); transition: height .2s; }
+.gen-node::before { content: ''; position: absolute; inset: 0; }
+.gen-name { position: absolute; top: calc(var(--h) + 1px); left: 0; display: block; width: 100%; padding: 5px 0 3px; background: color-mix(in srgb, var(--atlas-bg) 88%, transparent); transition: opacity .3s .35s; }
+.gen-name strong { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font: 400 15.5px/1.06 var(--atlas-serif); text-wrap: balance; }
+.gen-name small { position: absolute; right: 5px; top: -19px; color: #fbf6ee; font: 500 11px/1 var(--atlas-sans); text-shadow: 0 0 6px #000, 0 1px 2px #000; }
+[data-size="dot"] .gen-still { border-radius: 50%; background: var(--schoolColor); }
+[data-size="dot"] .gen-still :is(img), [data-size="dot"] .gen-still::after { opacity: 0; }
+[data-size="dot"]::before { inset: -6px; border-radius: 50%; }
+.gen-node:is([data-size="dot"], [data-size="hero"], [data-size="gone"]) .gen-name.gen-name { opacity: 0; pointer-events: none; transition-delay: 0s; }
+[data-size="tile"]:is(:hover, :focus-visible) img { transform: scale(1.05); }
+[data-size="tile"]:is(:hover, :focus-visible) .gen-still::after { height: 4px; }
+.gen-node.is-dim .gen-still, .gen-node.is-dim .gen-name { opacity: .16; transition-delay: 0s; }
+[data-size="dot"].is-dim .gen-still { opacity: .13; }
+[data-size="dot"].is-lit .gen-still { box-shadow: 0 0 0 3px var(--atlas-bg), 0 0 0 5px var(--atlas-ink); }
+.gen-node:focus-visible { outline: 2px solid var(--atlas-ink); outline-offset: 4px; }
+.gen-node.is-external { cursor: default; }
+.gen-node.is-external .gen-still { background: none; border: 1px dashed color-mix(in srgb, var(--atlas-muted) 55%, transparent); border-bottom: 0; }
+.gen-node.is-external .gen-name { top: 0; display: grid; align-content: center; box-sizing: border-box; height: var(--h); padding: 4px 9px; background: none; }
+.gen-node.is-external .gen-name strong { -webkit-line-clamp: 3; color: var(--atlas-muted); font-size: 14.5px; }
+
+/* ---- Plano general ---- */
+[data-plane="forest"] .gen-plane { cursor: pointer; }
+.gen-school { position: absolute; display: grid; justify-items: center; align-content: end; gap: 3px; padding: 0 3px; border: 0; background: none; color: var(--atlas-ink); text-align: center; transform: translateY(-100%); cursor: pointer; transition: opacity .2s; }
+.gen-school strong { font: 400 19px/1.02 var(--atlas-serif); text-wrap: balance; }
+.gen-school small { color: var(--schoolColor); font: 600 12px/1 var(--atlas-sans); font-variant-numeric: tabular-nums; }
+.gen-school:is(:hover, :focus-visible) strong { text-decoration: underline; text-decoration-color: var(--schoolColor); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.gen-school:focus-visible { outline: 1px solid var(--atlas-ink); outline-offset: 4px; }
+.gen-school.is-dim { opacity: .25; }
+.gen-hub { position: absolute; padding: 1px 4px; background: color-mix(in srgb, var(--atlas-bg) 72%, transparent); color: var(--atlas-ink); font: 11.5px/1.2 var(--atlas-sans); white-space: nowrap; transform: translateY(-50%); pointer-events: none; }
+.has-hot .gen-hub { opacity: 0; }
+.gen-peek { position: absolute; z-index: 5; top: 0; left: 0; width: 236px; border-radius: 2px; overflow: hidden; background: var(--atlas-surface); color: var(--atlas-ink); box-shadow: 0 24px 60px #000a; opacity: 0; visibility: hidden; transition: opacity .16s; pointer-events: none; }
+.gen-peek.is-on { opacity: 1; visibility: visible; }
+.gen-peek img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-bottom: 2px solid var(--schoolColor); }
+.gen-peek span { display: grid; gap: 4px; padding: 10px 12px 12px; }
+.gen-peek strong { font: 400 20px/1.05 var(--atlas-serif); }
+.gen-peek small { color: var(--atlas-muted); font: 12.5px/1.3 var(--atlas-sans); }
+
+/* ---- Escuela ---- */
+.gen-head { position: absolute; top: 26px; left: 0; display: flex; align-items: baseline; gap: 18px; box-sizing: border-box; padding: 0 28px; }
+.gen-head h2 { margin: 0; font: 400 clamp(40px, 4.4vw, 64px)/.95 var(--atlas-serif); letter-spacing: -.015em; }
+.gen-head p { margin: 0; color: var(--schoolColor); font: 600 14px var(--atlas-sans); white-space: nowrap; }
+.gen-head div { display: flex; gap: 24px; margin-left: auto; }
+.gen-step, .gen-text { padding: 5px 0; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--atlas-ink) 30%, transparent); background: none; color: var(--atlas-ink); font: 14px/1.3 var(--atlas-sans); white-space: nowrap; cursor: pointer; }
+.gen-step:hover, .gen-text:hover { border-color: currentColor; }
+
+/* ---- Modelo ---- */
+.gen-words > * { animation: gen-in .5s .35s both; }
+@keyframes gen-in { from { opacity: 0; } }
+.gen-hero { position: absolute; left: calc(var(--left) + 30px); top: var(--top); display: grid; align-content: center; justify-items: start; width: min(380px, calc(100cqw - var(--left) - 48px)); min-height: var(--h); }
+.gen-scroll { container-type: inline-size; }
+.gen-words { width: 100%; }
+.gen-hero p { margin: 0 0 7px; color: var(--schoolColor); font: 600 12px/1 var(--atlas-sans); }
+.gen-hero h2 { margin: 0; font: 400 clamp(28px, 2.7vw, 40px)/1 var(--atlas-serif); letter-spacing: -.01em; text-wrap: balance; }
+.gen-hero small { margin-top: 8px; color: var(--atlas-muted); font: 13.5px/1.35 var(--atlas-sans); }
+.gen-hero div { display: flex; align-items: center; gap: 20px; margin-top: 14px; }
+.gen-open { padding: 10px 18px; border: 0; border-radius: 2px; background: #f4eee4; color: #17131a; font: 500 14px var(--atlas-sans); cursor: pointer; }
+.gen-open:hover { background: #fff; }
+.theme-light .gen-open { background: var(--atlas-ink); color: var(--atlas-bg); }
+.gen-counts { position: absolute; right: calc(var(--right) + 30px); top: var(--top); display: grid; align-content: space-between; gap: 12px; box-sizing: border-box; width: min(330px, calc(100cqw - var(--right) - 48px)); min-height: var(--h); text-align: right; }
+.gen-counts strong { font: 400 24px/1 var(--atlas-serif); }
+.gen-counts ul { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 3px 13px; margin: 7px 0 0; padding: 0; list-style: none; color: var(--atlas-muted); font: 12.5px/1.3 var(--atlas-sans); }
+.gen-counts li::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 50%; background: var(--schoolColor, var(--atlas-muted)); }
+.gen-counts b { color: var(--atlas-ink); font-weight: 600; }
+
+@container (max-width: 860px) { .gen-counts ul { display: none; } }
+@media (max-width: 640px) {
+  .atlas-view-genealogy .gen-bar { flex-wrap: nowrap; gap: 12px; min-height: 48px; padding: 6px 12px; overflow-x: auto; scrollbar-width: none; }
+  .atlas-view-tools .gen-path > button { font-size: 17px; }
+  .atlas-view-tools .gen-path > select { flex: none; width: auto; min-width: 0; margin-left: 16px; font-size: 17px; }
+  .atlas-view-tools .gen-path > [data-model] { display: none; }
+  .atlas-view-tools.gen-bar label { flex: none; font-size: 12px; }
+  .gen-name strong { font-size: 13.5px; }
+  [data-plane="school"] .gen-name strong { font-size: 12.5px; }
+  .gen-node.is-external .gen-name strong { -webkit-line-clamp: 2; }
+  .gen-school strong { font-size: 16px; }
+  .gen-head { flex-wrap: wrap; gap: 4px 12px; top: 16px; padding: 0 14px; }
+  .gen-head h2 { font-size: 36px; }
+  .gen-head div { width: 100%; justify-content: space-between; margin: 4px 0 0; }
+  .gen-hero { left: 14px; right: 14px; top: calc(var(--top) + var(--h) + 8px); width: auto; min-height: 0; justify-items: center; text-align: center; background: color-mix(in srgb, var(--atlas-bg) 80%, transparent); }
+  .gen-hero p { display: none; }
+  .gen-hero h2 { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 24px; }
+  .gen-hero small { overflow: hidden; max-width: 100%; margin-top: 4px; text-overflow: ellipsis; white-space: nowrap; }
+  .gen-hero div { margin-top: 8px; }
+  .gen-open { padding: 8px 14px; }
+  .gen-counts { position: static; }
+  .gen-counts > div { position: absolute; left: 14px; right: 14px; display: flex; align-items: baseline; gap: 12px; text-align: left; }
+  .gen-counts .gen-up { top: calc(var(--upY) - 24px); }
+  .gen-counts .gen-down { top: calc(var(--downY) - 24px); }
+  .gen-counts strong { flex: none; padding-right: 6px; background: var(--atlas-bg); font-size: 18px; }
+  .gen-counts ul { display: none; }
 }
-
-.genealogy-minimap { position:absolute; right:20px; bottom:48px; z-index:40; width:460px; max-width:calc(100% - 40px); color:var(--atlas-ink); background:linear-gradient(155deg,#101411f5,#0c100ef5); border:1px solid color-mix(in srgb,var(--atlas-accent) 28%,var(--atlas-line)); border-radius:13px; box-shadow:0 14px 38px #0005,inset 0 1px 0 #ffffff05; backdrop-filter:blur(18px); overflow:hidden; }
-.genealogy-minimap summary { display:flex; align-items:center; justify-content:space-between; gap:24px; padding:12px 14px 4px; color:var(--atlas-accent); font:600 10px 'Hanken Grotesk',sans-serif; letter-spacing:.17em; text-transform:uppercase; cursor:pointer; list-style:none; }
-.genealogy-minimap summary::-webkit-details-marker { display:none; }
-.genealogy-minimap summary::after { content:'+'; color:var(--atlas-ink); font-size:16px; font-weight:400; line-height:1; }
-.genealogy-minimap[open] summary::after { content:'−'; }
-.genealogy-minimap:not([open]) { width:auto; }
-.genealogy-minimap:not([open]) summary { padding-bottom:12px; }
-.genealogy-minimap svg { display:block; width:100%; height:126px; cursor:crosshair; touch-action:none; }
-.genealogy-minimap-glow { opacity:.09; filter:blur(7px); pointer-events:none; }
-.genealogy-minimap-label { fill:var(--atlas-muted); font:500 6px 'Hanken Grotesk',sans-serif; letter-spacing:.1em; }
-.genealogy-minimap-viewport { fill:color-mix(in srgb,var(--atlas-accent) 7%,transparent); stroke:#d7ba80; stroke-width:1.15; filter:drop-shadow(0 0 2px #d7ba8038); pointer-events:none; }
-.genealogy-minimap-selection { fill:#fff6df; stroke:var(--atlas-accent); stroke-width:1; filter:drop-shadow(0 0 3px #d7ba8070); pointer-events:none; }
-.theme-light .genealogy-minimap { background:linear-gradient(155deg,#fffdf7f5,#f1ecdef5); box-shadow:0 10px 30px #342b191a,inset 0 1px 0 #fff9; }
-.theme-light .genealogy-minimap-viewport { stroke:var(--atlas-accent); }
-.genealogy-minimap summary:focus-visible,.genealogy-minimap svg:focus-visible { outline:2px solid var(--atlas-accent); outline-offset:-3px; }
-@media (max-width:980px) { .genealogy-minimap { right:12px; bottom:58px; width:380px; max-width:calc(100% - 24px); } .genealogy-minimap svg { height:116px; } }
-@media (max-width:600px) {
-  .atlas-view-genealogy .atlas-view-tools {
-    flex-wrap:nowrap;
-    gap:5px;
-    min-height:43px;
-    padding:7px 8px;
-    overflow-x:auto;
-    scrollbar-width:none;
-  }
-  .atlas-view-genealogy .atlas-view-tools::-webkit-scrollbar { display:none; }
-  .atlas-view-genealogy .atlas-view-tools > span:first-child,
-  .atlas-view-genealogy .atlas-view-tools [data-focus] { display:none; }
-  .atlas-view-genealogy .atlas-view-tools select { flex:0 1 110px; min-width:90px; max-width:110px; padding:6px; }
-  .atlas-view-genealogy .atlas-view-tools label { flex:0 0 auto; gap:3px; font-size:10px; white-space:nowrap; }
-  .atlas-view-genealogy .atlas-view-tools button { flex:0 0 28px; width:28px; height:28px; padding:0; }
-  .atlas-view-genealogy .atlas-view-tools output { flex:0 0 32px; text-align:center; font-size:10px; }
-  .atlas-view-genealogy .atlas-view-tools [data-reset]:not([hidden]) { flex-basis:auto; width:auto; padding-inline:7px; white-space:nowrap; }
-}
+@media (prefers-reduced-motion: reduce) { .gen-node *, .gen-words > *, .gen-peek { animation: none !important; transition: none !important; } }
+/* El tema claro heredado pinta los selectores en blanco. */
+.theme-light .atlas-view-tools .gen-path > select { background: none !important; box-shadow: none !important; color: var(--atlas-ink) !important; -webkit-text-fill-color: currentColor; text-shadow: none !important; }

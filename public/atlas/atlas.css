@@ -67,12 +67,6 @@
 .atlas-timebar label { flex: 1; display: flex; gap: 10px; align-items: center; white-space: nowrap; }
 .atlas-timebar input { width: 100%; min-width: 45px; accent-color: var(--atlas-accent); }
 .atlas-timebar output { min-width: 4ch; font-variant-numeric: tabular-nums; }
-.atlas-genealogy-scroll { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; cursor: grab; scrollbar-color: var(--atlas-line) var(--atlas-bg); }
-.atlas-genealogy-scroll:active { cursor: grabbing; }
-.atlas-genealogy-size { position: relative; }
-.atlas-genealogy-world { position: absolute; inset: 0 auto auto 0; transform-origin: 0 0; }
-.atlas-year line { stroke:var(--atlas-line); }
-.atlas-year text { fill:var(--atlas-muted); font:11px Inter,sans-serif; }
 .atlas-enabled body.theme-light .ed-ficha .ed-hero-inner .ed-title { color: #fbf6ee !important; }
 @media (min-width: 981px) {
   .atlas-enabled body:not(.atlas-spatial) #atlasFiltersButton { display: none; }

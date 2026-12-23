@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore, readRoute, routeUrl } from '../public/atlas/state.js';
 import { coordinates, createAtlasData, normalizeInfluences } from '../public/atlas/data.js';
-import { layoutGenealogy, genealogyRelations } from '../public/atlas/views/genealogy-layout.js';
+import { forestScene, genealogyRelations, graphOf, lineage, modelScene, schoolScene, schoolsOf } from '../public/atlas/views/genealogy-scenes.js';
 import { cityKey, cityCoordinates, nodeSize, clusterAppearance } from '../public/atlas/views/map-geometry.js';
 
 test('map city clusters use stable median coordinates without mutating catalog data', () => {
@@ -56,16 +56,53 @@ test('ascending and descending influences have the same direction and deduplicat
   assert.throws(() => normalizeInfluences({}));
 });
 
-test('genealogy uses a shared date axis without card overlaps or invented years', () => {
-  const models = Array.from({ length: 30 }, (_, i) => ({ id: String(i), label: `Model ${i}`, year: 1900 + i % 8, grupo: i % 2 ? 'A' : 'B' }));
-  const layout = layoutGenealogy([...models, { id: 'undated', label: 'No year', grupo: 'A' }]);
-  assert.equal(layout.nodes.length, 30);
-  for (const a of layout.nodes) for (const b of layout.nodes) {
-    if (a.id === b.id) continue;
-    if (a.year === b.year) assert.equal(a.y, b.y);
-    const overlap = a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
-    assert.equal(overlap, false, `${a.id} overlaps ${b.id}`);
+const overlaps = (a, b, foot = 0) => a.x - a.w / 2 < b.x + b.w / 2 && a.x + a.w / 2 > b.x - b.w / 2 && a.y < b.y + b.h + foot && a.y + a.h + foot > b.y;
+function assertApart(nodes, foot) {
+  const list = [...nodes];
+  list.forEach(([id, a], i) => list.slice(i + 1).forEach(([other, b]) => assert.equal(overlaps(a, b, foot), false, `${id} overlaps ${other}`)));
+}
+
+test('genealogy planes keep the date order without overlaps or invented years', () => {
+  const models = Array.from({ length: 40 }, (_, i) => ({ id: String(i), label: `Model ${i}`, year: 1900 + (i * 7) % 90, grupo: i % 2 ? 'A' : 'B' }));
+  const graph = graphOf(models.slice(2).map((model, i) => ({ from: String(i), to: model.id })));
+  const schools = schoolsOf([...models, { id: 'undated', label: 'No year', grupo: 'A' }]);
+  assert.equal(schools.reduce((total, school) => total + school.nodes.length, 0), 40);
+  for (const [width, height] of [[1440, 730], [940, 730], [390, 640]]) {
+    const forest = forestScene(schools, { width, height, graph });
+    assert.equal(forest.nodes.size, 40);
+    assertApart(forest.nodes);
+    const center = id => { const at = forest.nodes.get(id); return at.y + at.h / 2; };
+    for (const a of models) for (const b of models) if (a.year < b.year) assert.ok(center(a.id) < center(b.id));
+    for (const school of schools) {
+      const scene = schoolScene(school, { width, height, graph });
+      assertApart(scene.nodes, 36);
+      for (const a of school.nodes) for (const b of school.nodes) {
+        const ya = scene.nodes.get(a.id).y, yb = scene.nodes.get(b.id).y;
+        if (a.year === b.year) assert.equal(ya, yb); else if (a.year < b.year) assert.ok(ya < yb);
+      }
+      for (const at of scene.nodes.values()) assert.ok(at.x - at.w / 2 >= 0 && at.x + at.w / 2 <= scene.width && at.y + at.h < scene.height);
+    }
   }
+});
+
+test('a model tree fits its sources above and its followers below', () => {
+  const up = Array.from({ length: 18 }, (_, i) => `up${i}`), down = Array.from({ length: 37 }, (_, i) => `down${i}`);
+  for (const [width, height] of [[1440, 730], [940, 730], [390, 640]]) for (const [a, b] of [[up, down], [[], down], [up.slice(0, 1), []], [[], []]]) {
+    const scene = modelScene('hero', a, b, { width, height }), hero = scene.nodes.get('hero');
+    assert.equal(scene.nodes.size, a.length + b.length + 1);
+    assertApart(scene.nodes, 34);
+    for (const id of a) assert.ok(scene.nodes.get(id).bottom < hero.y);
+    for (const id of b) assert.ok(scene.nodes.get(id).y > hero.bottom);
+    for (const [id, at] of scene.nodes) assert.ok(at.x - at.w / 2 >= 0 && at.x + at.w / 2 <= width, `${id} fuera a ${width}`);
+    // Las líneas de las filas de detrás no atraviesan ninguna foto.
+    for (const path of scene.via.values()) for (const point of path) for (const at of scene.nodes.values()) assert.ok(Math.abs(point.x - at.x) >= at.w / 2 || point.y < at.y || point.y > at.y + at.h);
+  }
+});
+
+test('lineage follows influences at any distance and survives cycles', () => {
+  const graph = graphOf([{ from: 'a', to: 'b' }, { from: 'b', to: 'c' }, { from: 'c', to: 'b' }, { from: 'c', to: 'd' }]);
+  assert.deepEqual([...lineage('c', graph).up].sort(), ['a', 'b']);
+  assert.deepEqual([...lineage('a', graph).down].sort(), ['b', 'c', 'd']);
 });
 
 test('views share catalog and ficha cache; failed influence requests can retry', async () => {

@@ -48,10 +48,12 @@ Las portadas y bibliotecas anteriores se conservan, sin publicar, en `backups/`.
 - `public/atlas/atlas.css`: cabecera, distribución adaptable y estilos de vistas.
 - `public/atlas/profile.css`: ajustes de listas y ficha; las reglas editoriales
   responden al ancho del contenedor `atlas-profile`, también en paneles de escritorio.
-- `public/atlas/views/genealogy-layout.js`: fechas, bandas simétricas y clasificación
-  de relaciones sobre el catálogo completo.
-- `public/atlas/views/genealogy-interactions.js` y `genealogy.css`: tarjetas SVG,
-  conexiones y expansión de influencias recuperadas de la Genealogía original.
+- `public/atlas/views/genealogy-scenes.js`: geometría de los tres planos de la
+  Genealogía (todos los árboles, una escuela, un modelo), carriles, linaje y
+  clasificación de influencias. Sin DOM, con pruebas.
+- `public/atlas/views/genealogy.js` y `genealogy.css`: los nodos son siempre los
+  mismos elementos y viajan de un plano a otro; las líneas van en un `canvas`
+  que sigue su posición. Escape sube un plano.
 
 El código heredado sigue siendo amplio, pero ya está fuera del HTML. Los nuevos
 módulos no añaden variables a su ámbito ni contienen otra copia de la biblioteca.
@@ -62,7 +64,7 @@ concretas (ficha, autenticación, clasificación) sin cambiar el contrato de vis
 
 Las vistas reutilizan el catálogo de la biblioteca. La escuela elegida en la
 Lista llega marcada a Red y Mapamundi, donde los puntos de color permiten sumar
-otras. Genealogía muestra siempre todas y se abre situada en la elegida.
+otras. Genealogía muestra siempre todas y se abre en el árbol de la elegida.
 Reutilizan sus peticiones autenticadas, cachés de escuelas y fichas públicas.
 Genealogía solicita únicamente el índice adicional de influencias. Mapamundi
 completa las coordenadas que faltan mediante la misma caché de fichas públicas,
