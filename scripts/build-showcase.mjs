@@ -67,7 +67,7 @@ export function renderBillboard(models, data, locale = 'es') {
         <dl class="show-facts">${fact(copy.author, firstAuthors(model, locale))}${fact(copy.place, model.ciudad)}${fact(copy.year, model.year)}</dl>
         <a class="show-open" href="${href}" data-model-id="${escapeHtml(model.id)}" tabindex="-1" aria-hidden="true">${copy.open}</a></div></article>`;
   };
-  const frame = (model, index) => `<button type="button" class="show-frame" data-slide="${index}" aria-pressed="${!index}" aria-label="${copy.show} ${escapeHtml(model.label)}" style="--schoolColor:${color(model)}"><img src="${stillUrl(data.image(model.id))}" width="640" height="360" alt="" decoding="async"><span>${escapeHtml(model.year)}</span></button>`;
+  const frame = (model, index) => `<button type="button" class="show-frame" data-slide="${index}" aria-pressed="${!index}" aria-label="${copy.show} ${escapeHtml(model.label)}" style="--schoolColor:${color(model)}"><img src="${stillUrl(data.image(model.id))}" width="640" height="360" alt="" decoding="async" fetchpriority="low"><span>${escapeHtml(model.year)}</span></button>`;
   return `<div class="show-billboard" role="group" aria-label="${copy.featured}">${slides.map(slide).join('')}<div class="show-frames">${slides.map(frame).join('')}</div><p class="show-credit">${copy.credit}</p></div>`;
 }
 
@@ -80,7 +80,8 @@ export function renderRows(models, data, locale = 'es', labels = {}) {
     const line = kind === 'year' ? firstAuthors(model, locale) : [firstAuthors(model, locale), model.year].filter(Boolean).join(' · ');
     return `<a class="show-card" href="${base}${encodeURIComponent(model.id)}" data-model-id="${escapeHtml(model.id)}" style="--schoolColor:${color(model)}">${url ? `<img src="${stillUrl(url)}" width="640" height="360" alt="" loading="lazy" decoding="async">` : ''}<span class="show-card-copy">${kind === 'year' ? `<b>${model.year}</b>` : ''}<strong>${escapeHtml(model.label)}</strong>${kind === 'still' && model.frase ? `<q>${escapeHtml(model.frase)}</q>` : ''}<small>${escapeHtml(line)}</small></span></a>`;
   };
-  const row = ({ title, note = '', link = '', kind, list, tint = '' }) => list.length ? `<section class="show-row" data-kind="${kind}"${tint ? ` style="--schoolColor:${escapeHtml(tint)}"` : ''}><div class="show-row-head"><h2>${title}</h2>${note ? `<p>${note}</p>` : ''}${link}</div><div class="show-track">${list.map(model => card(model, kind)).join('')}</div></section>` : '';
+  // `context`: el filtro con el que se ve la fila, para seguir en él al abrir una ficha.
+  const row = ({ title, note = '', link = '', kind, list, tint = '', context = '' }) => list.length ? `<section class="show-row" data-kind="${kind}"${context}${tint ? ` style="--schoolColor:${escapeHtml(tint)}"` : ''}><div class="show-row-head"><h2>${title}</h2>${note ? `<p>${note}</p>` : ''}${link}</div><div class="show-track">${list.map(model => card(model, kind)).join('')}</div></section>` : '';
 
   const decades = new Map();
   for (const model of main.filter(item => item.year >= 1890 && data.image(item.id)).sort(byWeight)) {
@@ -91,13 +92,13 @@ export function renderRows(models, data, locale = 'es', labels = {}) {
   for (const { school } of schoolCounts(models)) {
     const list = modelosDeEscuela(school, main);
     for (const topic of portada.temas.filter(item => item.antes_de === school.id)) {
-      rows.push(row({ title: escapeHtml(topic[locale]), kind: 'poster', list: main.filter(model => (data.tags(model.id)[topic.faceta] || []).some(value => topic.valores.includes(value))).sort(byYear) }));
+      rows.push(row({ title: escapeHtml(topic[locale]), kind: 'poster', context: ` data-list-tags="${escapeHtml(`${topic.faceta}:${topic.valores.join(',')}`)}"`, list: main.filter(model => (data.tags(model.id)[topic.faceta] || []).some(value => topic.valores.includes(value))).sort(byYear) }));
     }
     if (!list.length) continue;
     const href = `/${locale === 'en' ? 'en/models/schools' : 'modelos/escuelas'}/${school.id}/`, range = rangoDeAnios(list);
     const label = escapeHtml(labels[school.grupo] || school.grupo);
     rows.push(row({
-      title: `<a href="${href}" data-library-school="${school.id}">${label}</a>`, note: range ? `${range.desde}–${range.hasta}` : '', kind: 'still', list, tint: schoolColor(school.grupo),
+      title: `<a href="${href}" data-library-school="${school.id}">${label}</a>`, note: range ? `${range.desde}–${range.hasta}` : '', kind: 'still', list, context: ` data-list-school="${school.id}"`, tint: schoolColor(school.grupo),
       link: `<a class="show-row-all" href="${href}" data-library-school="${school.id}" tabindex="-1" aria-hidden="true">${copy.seeAll(list.length)}</a>`,
     }));
   }

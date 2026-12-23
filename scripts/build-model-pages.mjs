@@ -3,6 +3,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { loadEscuelasContenido, modelosDeEscuela, rangoDeAnios, schoolStructuredData } from './build-escuela-pages.mjs';
 import { schoolFor, normalizeGroup, isMainListModel, renderDirectory, renderSchoolPicker, replaceBlock, replaceDirectory, replaceModelContent, buildSchoolsIndex } from './seo-navigation.mjs';
+import { inlineCriticalStyles, plainStyles } from './critical-css.mjs';
 import { loadShowcaseData, renderBillboard, renderRows, renderStill, schoolStill } from './build-showcase.mjs';
 
 const ROOT = process.cwd();
@@ -659,8 +660,9 @@ function removeElementById(html, tagName, id) {
 }
 
 async function prepareInteractiveTemplate() {
-  let html = await fs.readFile(APP_TEMPLATE_PATH, 'utf8');
-  // La plantilla es también la portada ya generada: la cartelera no se hereda.
+  // La plantilla es también la portada ya generada: ni sus estilos incrustados
+  // ni la cartelera se heredan.
+  let html = plainStyles(await fs.readFile(APP_TEMPLATE_PATH, 'utf8'));
   for (const block of ['LIBRARY BILLBOARD', 'LIBRARY ROWS']) html = replaceBlock(html, block, '');
   const assets = [];
   let styleIndex = 0;
@@ -919,7 +921,7 @@ async function buildSchoolPages(models, interactiveTemplate, data) {
     await fs.mkdir(dir, { recursive: true });
     const still = schoolStill(escuela, models, data);
     if (still) textos.imagenes[escuela.id] = still;
-    await fs.writeFile(path.join(dir, 'index.html'), renderSchoolPage(escuela, modelos, models, interactiveTemplate, still), 'utf8');
+    await fs.writeFile(path.join(dir, 'index.html'), await inlineCriticalStyles(renderSchoolPage(escuela, modelos, models, interactiveTemplate, still), SOURCE_PUBLIC_DIR), 'utf8');
     textos.es[escuela.id] = { eyebrow: schoolEyebrow(modelos), title: escuela.titulo, lead: escuela.entradilla, description: escuela.descripcionMeta, more: escuela.intro };
     generadas.push(escuela.id);
   }
@@ -1080,7 +1082,7 @@ export async function build() {
   await writeLocalePages(modelsByLocale.es, MODELS_DIR, withPicker(modelsByLocale.es), 'es', englishModelIds);
   await writeLocalePages(modelsByLocale.en, EN_MODELS_DIR, withPicker(modelsByLocale.en, { locale: 'en', labels: groupLabelsFor(modelsByLocale.en) }), 'en', englishModelIds, modelsByLocale.es);
   const englishLibrary = renderEnglishLibraryPage(interactiveTemplate, modelsByLocale.en, showcase);
-  await fs.writeFile(path.join(EN_MODELS_DIR, 'index.html'), englishLibrary, 'utf8');
+  await fs.writeFile(path.join(EN_MODELS_DIR, 'index.html'), await inlineCriticalStyles(englishLibrary, SOURCE_PUBLIC_DIR), 'utf8');
   await fs.writeFile(path.join(GENERATED_ASSETS_DIR, 'library-home-en.html'), libraryHomeFragment(englishLibrary), 'utf8');
 
   await Promise.all([['es', MODELS_DIR], ['en', EN_MODELS_DIR]].map(([locale, dir]) =>
@@ -1118,7 +1120,7 @@ export async function build() {
   manifest.ocultas = [...hidden];
   const libraryTemplate = await fs.readFile(APP_TEMPLATE_PATH, 'utf8');
   const spanishLibrary = renderSpanishLibraryPage(libraryTemplate, modelsByLocale.es, showcase);
-  await fs.writeFile(path.join(MODELS_DIR, 'index.html'), spanishLibrary, 'utf8');
+  await fs.writeFile(path.join(MODELS_DIR, 'index.html'), await inlineCriticalStyles(spanishLibrary, SOURCE_PUBLIC_DIR), 'utf8');
   await fs.writeFile(path.join(GENERATED_ASSETS_DIR, 'library-home-es.html'), libraryHomeFragment(spanishLibrary), 'utf8');
   const schoolsTemplate = await fs.readFile(path.join(SOURCE_PUBLIC_DIR, 'escuelas', 'index.html'), 'utf8');
   await fs.mkdir(path.join(PUBLIC_DIR, 'escuelas'), { recursive: true });

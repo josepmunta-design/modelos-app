@@ -271,3 +271,6 @@
 @media (prefers-reduced-motion: reduce) {
   .show-slide, .show-slide.is-active, .show-slide img, .show-card *, .show-card::after, .mi-still img, .show-frame::before { animation: none !important; transition: none !important; }
 }
+/* La portada no usa Inter: sin esto se descargaba igual, por la lupa y los fondos. */
+.atlas-enabled .modelSearchShell::before { font-family: var(--atlas-sans); }
+:root.atlas-enabled, .atlas-enabled body.atlas-list-home { font-family: var(--atlas-sans) !important; }

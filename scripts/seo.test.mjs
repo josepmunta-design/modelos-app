@@ -1,3 +1,4 @@
+import { plainStyles } from './critical-css.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -53,7 +54,7 @@ test('los hubs del índice existen como tarjetas HTML aun sin JS y se regeneran 
 });
 
 test('la plantilla real produce un solo H1, breadcrumb coherente y WebPage sin autor histórico ficticio', async () => {
-  const template = await fs.readFile('public/modelos/index.html', 'utf8');
+  const template = plainStyles(await fs.readFile('public/modelos/index.html', 'utf8'));
   const model = {id:'a', label:'Modelo A', grupo:'Cognitivo', descripcion:'Texto '.repeat(40), ideasPrincipales:[], influencias:[], refs:[]};
   const html = renderModelPage(model, [model, {...model, id:'b', label:'Modelo B'}], template);
   assert.equal((html.match(/<h1\b/g) || []).length, 1);
@@ -96,7 +97,7 @@ test('hidratar conserva schema sin cambiar la vista y navegar no arrastra hrefla
 });
 
 test('la lista general es la portada: enlaza las escuelas y aparta fronteras y epistemología', async () => {
-  const template = await fs.readFile('public/modelos/index.html', 'utf8');
+  const template = plainStyles(await fs.readFile('public/modelos/index.html', 'utf8'));
   const models = [{id:'b', label:'B', grupo:'Cognitivo', year:1990}, {id:'a', label:'A', grupo:'Sistémico', year:1950}, {id:'e', label:'E', grupo:'Epistemología', year:1900}];
   models.push({id:'o', label:'Oculto', grupo:'Cognitivo', year:1980, __hidden:true});
   const html = renderSpanishLibraryPage(template, models);
@@ -201,7 +202,7 @@ test('la ficha HTML se mantiene si falla su carga interactiva y se sustituye si 
 });
 
 test('la ficha generada identifica su modelo sin alterar el artículo ni los metadatos de la biblioteca', async () => {
-  const template = await fs.readFile('public/modelos/index.html', 'utf8');
+  const template = plainStyles(await fs.readFile('public/modelos/index.html', 'utf8'));
   const model = {id:'a', label:'Modelo A', grupo:'Cognitivo', descripcion:'Texto '.repeat(40),
     ideasPrincipales:[], influencias:[], refs:[]};
   const page = renderModelPage(model, [model], template);

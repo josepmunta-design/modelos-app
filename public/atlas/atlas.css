@@ -102,6 +102,8 @@
   .atlas-view-tools > span:first-child { flex-basis: 100%; }
 }
 @media (max-width: 600px) {
+  /* La cabecera ocupa dos filas: con su alto real desde el principio nada salta al arrancar. */
+  .atlas-enabled { --atlas-header-height: 100px; }
   .atlas-enabled .atlas-header { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px 12px; padding:8px 15px; }
   .atlas-brand { grid-column:1; grid-row:1; }
   .atlas-brand-title { font-size: 22px; }

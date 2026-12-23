@@ -1,3 +1,4 @@
+import { plainStyles } from './critical-css.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import test from 'node:test';
@@ -38,7 +39,7 @@ test('las filas recogen todos los modelos de la lista, y solo esos', () => {
 });
 
 test('la portada lleva cartelera; las escuelas, su imagen; y sin imágenes queda la lista', async () => {
-  const template = await fs.readFile('public/modelos/index.html', 'utf8');
+  const template = plainStyles(await fs.readFile('public/modelos/index.html', 'utf8'));
   const home = renderSpanishLibraryPage(template, MODELS, DATA);
   assert.match(home, /<body class="atlas-list-home atlas-showcase">/);
   assert.equal((home.match(/<h1\b/g) || []).length, 1);
