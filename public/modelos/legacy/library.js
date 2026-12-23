@@ -4801,7 +4801,8 @@ async function ensureModelPublic(m){
     }
 
     let localizedPublicData = publicData;
-    if (localeOverlay){
+    const translated = overlayBelongsTo(localeOverlay, id, publicData.id);
+    if (translated){
       try{
         localizedPublicData = mergeModelLocaleOverlay(publicData, localeOverlay);
       }catch(error){
@@ -4826,7 +4827,7 @@ async function ensureModelPublic(m){
       // No se marca __locale a proposito: applyModelLocaleOverlay lo usa para
       // saltarse el trabajo ya hecho, y la ficha completa necesita aplicar
       // despues su propio overlay, mucho mas amplio que el publico.
-      __localePublic: localeOverlay ? MODELOS_LOCALE : null
+      __localePublic: translated ? MODELOS_LOCALE : null
     };
 
     CACHE.set(cacheKey, localizedPublicData);
@@ -5229,7 +5230,6 @@ async function fetchPublicModelLocaleOverlay(publicFile, id){
     // Un modelo sin ficha publica traducida es lo normal: se queda en espanol.
     const valid = data
       && typeof data === 'object'
-      && String(data.id || '').trim() === id
       && data?._translation?.status === 'reviewed';
     overlay = valid ? data : null;
   }catch(error){
@@ -5240,7 +5240,14 @@ async function fetchPublicModelLocaleOverlay(publicFile, id){
   return overlay;
 }
 
-async function applyModelLocaleOverlay(model, sourceFile = ''){
+// La escuela y la ficha no siempre dan el mismo id a un modelo (`pe-prolonged-exposure-1986`
+// frente a `prolonged-exposure-foa-1991`). La traducción lleva el de la ficha.
+function overlayBelongsTo(overlay, ...ids){
+  const own = String(overlay?.id || '').trim();
+  return !!own && ids.some((id) => String(id || '').trim() === own);
+}
+
+async function applyModelLocaleOverlay(model, sourceFile = '', sourceId = ''){
   if (MODELOS_LOCALE === 'es' || !model || typeof model !== 'object') return model;
   const id = String(model.id || '').trim();
   if (!id) return model;
@@ -5264,8 +5271,7 @@ async function applyModelLocaleOverlay(model, sourceFile = ''){
     { bust:true, quiet:true }
   ).then((overlay) => {
     const valid = overlay
-      && typeof overlay === 'object'
-      && String(overlay.id || '').trim() === id
+      && overlayBelongsTo(overlay, id, sourceId)
       && overlay?._translation?.status === 'reviewed';
     const normalized = valid ? overlay : null;
     MODEL_LOCALE_OVERLAY_CACHE.set(cacheKey, normalized);
@@ -5410,7 +5416,7 @@ async function ensureModelFull(m){
       }
       if (!merged.label) merged.label = m.label;
 
-      const localized = await applyModelLocaleOverlay(merged, file);
+      const localized = await applyModelLocaleOverlay(merged, file, fullFast.id);
       GH_MODEL_CACHE.set(id, localized);
       writeModelToSession(id, localized);
 
