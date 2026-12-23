@@ -170,8 +170,10 @@ export function createComparison({ doc, win, english, base }) {
 
   let catalog, catalogRequest, profilesRequest, edgesRequest, selected = ['', ''], slot = null, school = '', run = 0, trigger, spy, toastTimer;
   const chosen = index => catalog?.get(selected[index]);
-  const colorOf = item => library?.color?.(item.school) || '#d9aa3f';
-  const schoolName = item => library?.schoolLabel?.(item.school) || item.school || '';
+  // El catálogo inglés trae la escuela traducida; color y nombre se piden por el original.
+  const schoolOf = item => library.findModel(item.id)?.grupo || item.school;
+  const colorOf = item => library.color(schoolOf(item)) || '#d9aa3f';
+  const schoolName = item => library.schoolLabel(schoolOf(item)) || item.school || '';
   const meta = item => [schoolName(item), item.year].filter(Boolean).join(' · ');
 
   // Solo se ofrecen los modelos cuya ficha puede abrir la biblioteca.
