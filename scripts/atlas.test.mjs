@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore, readRoute, routeUrl } from '../public/atlas/state.js';
 import { coordinates, createAtlasData, normalizeInfluences, readInfluenceNames } from '../public/atlas/data.js';
-import { forestScene, genealogyRelations, graphOf, lineage, modelScene, schoolScene, schoolsOf } from '../public/atlas/views/genealogy-scenes.js';
+import { forestScene, genealogyRelations, graphOf, lineage, modelScene, openingScroll, schoolScene, schoolsOf } from '../public/atlas/views/genealogy-scenes.js';
 import { layoutGenealogy } from '../public/atlas/views/genealogy-layout.js';
 import { cityKey, cityCoordinates, nodeSize, clusterAppearance } from '../public/atlas/views/map-geometry.js';
 
@@ -121,6 +121,18 @@ test('a model tree fits its sources above and its followers below', () => {
   }
 });
 
+test('photos keep their size when a tree is taller than the screen, which opens on the model', () => {
+  const ids = n => Array.from({ length: n }, (_, i) => `n${n}-${i}`);
+  for (const [width, height] of [[1440, 730], [940, 730], [390, 640]]) {
+    const small = modelScene('hero', ids(2), ids(3), { width, height }), large = modelScene('hero', ids(30), ids(41), { width, height });
+    assert.equal(small.nodes.get('n2-0').w, large.nodes.get('n30-0').w);
+    assert.ok(large.height > height);
+    assert.equal(openingScroll(small, 'absent', height), 0);
+    const top = openingScroll(large, 'hero', height), hero = large.nodes.get('hero');
+    assert.ok(hero.y >= top && hero.bottom <= top + height && top <= large.height - height);
+  }
+});
+
 test('lineage follows influences at any distance and survives cycles', () => {
   const graph = graphOf([{ from: 'a', to: 'b' }, { from: 'b', to: 'c' }, { from: 'c', to: 'b' }, { from: 'c', to: 'd' }]);
   assert.deepEqual([...lineage('c', graph).up].sort(), ['a', 'b']);
@@ -173,6 +185,14 @@ test('references without a profile keep the name written where they are cited', 
   assert.equal(names.get('teoria-campo-goldstein-1934'), 'Teoría organísmica (Kurt Goldstein)');
   assert.equal(names.get('a'), 'Model A', 'the profile name wins');
   assert.equal(names.has('sin-nombre'), false);
+});
+
+test('references without a profile follow the interface language', async () => {
+  const library = { readJson: async () => [{ id: 'a', nombre: 'Modelo', influyeEn: [{ id: 'b', nombre: 'Estoicismo' }, { id: 'c', nombre: 'Sin traducir' }] }] };
+  let loaded = false;
+  const names = await createAtlasData({ ...library, loadTaxonomies: async () => { loaded = true; }, influenceLabel: name => loaded && name === 'Estoicismo' ? 'Stoicism' : name }).influenceNames();
+  assert.equal(names.get('b'), 'Stoicism');
+  assert.equal(names.get('c'), 'Sin traducir');
 });
 
 test('influence names and edges reuse one in-flight data request', async () => {

@@ -15083,6 +15083,8 @@ const atlasLibrary = {
   filters: () => ({ group: listGroupingMode, target: groupingTarget, query: modelSearchQuery }),
   color: colorForSchoolLabel,
   schoolLabel: schoolDisplayLabel,
+  loadTaxonomies: loadLocaleTaxonomies,
+  influenceLabel: (name) => localeTaxonomyLabel('influencias', name),
   routeForSchool: routeStateForSchool,
   schoolPathFor: routePathForSchool,
   loadCatalog: ensureAllSchoolsLoadedForGrouping,

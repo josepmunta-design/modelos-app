@@ -31,9 +31,9 @@ export function normalizeInfluences(records) {
 }
 
 // El nombre de una referencia sin ficha solo está escrito donde se la cita.
-export function readInfluenceNames(records) {
+export function readInfluenceNames(records, translate = name => name) {
   const names = new Map(), idOf = item => String(item?.id || item?.modeloId || item?.modelo_id || item?.slug || '').trim();
-  const add = item => { const id = idOf(item); if (id && item.nombre && !names.has(id)) names.set(id, item.nombre); };
+  const add = item => { const id = idOf(item); if (id && item.nombre && !names.has(id)) names.set(id, translate(item.nombre)); };
   records.forEach(add);
   for (const record of records) for (const list of Object.values(record)) if (Array.isArray(list)) list.forEach(add);
   return names;
@@ -82,7 +82,7 @@ export function createAtlasData(library) {
       return influenceRecords().then(normalizeInfluences);
     },
     influenceNames() {
-      return influenceRecords().then(readInfluenceNames);
+      return Promise.all([influenceRecords(), library.loadTaxonomies?.()]).then(([records]) => readInfluenceNames(records, library.influenceLabel));
     },
   };
 }

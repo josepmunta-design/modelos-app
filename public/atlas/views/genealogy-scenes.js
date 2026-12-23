@@ -59,10 +59,13 @@ const decades = (from, to, yOf) => {
 };
 
 // Plano general: todos los árboles a la vez. El tamaño del punto dice en cuántos modelos influye.
+const FOREST_HEIGHT = 900; // con menos, los puntos de las décadas llenas se amontonan
 export const dotSize = children => 7 + Math.min(13, Math.sqrt(children) * 2.7);
 export function forestScene(schools, { width, height, graph }) {
-  const top = 74, bottom = 26, axis = 46, last = Math.max(2020, ...schools.map(school => school.to));
-  const scale = (Math.max(height, 420) - top - bottom) / (last - FIRST_YEAR), yOf = year => top + (year - FIRST_YEAR) * scale;
+  const top = 74, bottom = 26, axis = 46, last = Math.max(2020, ...schools.map(school => school.to)), tall = Math.max(height, FOREST_HEIGHT);
+  // La mitad del alto se reparte por igual entre las décadas; la otra, según sus modelos.
+  const all = { from: FIRST_YEAR, to: last, nodes: schools.flatMap(school => school.nodes) }, room = tall - top - bottom;
+  const loose = decadeAxis(all, 0, room / 2 / ((last - FIRST_YEAR) / 10), room / 2 / Math.max(1, all.nodes.length)), yOf = year => top + loose(year) * room / loose(last);
   const columns = schools.map(school => ({ school, ...braid(school.nodes, { yOf, clear: 19, graph }) }));
   const needs = columns.map(column => Math.max(86, column.count * 17 + 16));
   const plane = Math.max(width, axis + sum(needs) * .72 + 12), stretch = (plane - axis - 12) / sum(needs);
@@ -74,7 +77,7 @@ export function forestScene(schools, { width, height, graph }) {
       const size = dotSize(graph.children(node.id).length), y = yOf(node.year) - size / 2;
       nodes.set(node.id, { x: center + lane.get(node.id) * gap, y, w: size, h: size, bottom: y + size });
     }
-    areas.push({ label: school.label, x: left, width: area, trunk: Math.max(area / 2, center), y: yOf(school.from) - 18 });
+    areas.push({ label: school.label, x: left, width: area, trunk: Math.max(area / 2, center), y: yOf(school.from) - 23 });
     left += area;
   });
   // Nombre junto al modelo más influyente de cada escuela, solo si no pisa nada.
@@ -91,7 +94,7 @@ export function forestScene(schools, { width, height, graph }) {
       boxes.push(box); hubs.push({ label, x, y }); break;
     }
   }
-  return { kind: 'forest', nodes, areas, hubs, years: decades(FIRST_YEAR, last, yOf), width: plane, height: Math.max(height, 420) };
+  return { kind: 'forest', nodes, areas, hubs, years: decades(FIRST_YEAR, last, yOf), width: plane, height: tall };
 }
 
 // Eje por décadas: cada una ocupa según los modelos que tiene, y dentro de ella los
@@ -111,14 +114,14 @@ function decadeAxis(school, top, base, each) {
 // Plano de escuela: el árbol entero con sus fotos, en los carriles que caben a lo
 // ancho; si es largo, se recorre hacia abajo.
 export function schoolScene(school, { width, height, graph, lines = () => 2 }) {
-  const phone = width < 640, tile = phone ? 78 : width < 1100 ? 112 : 128, h = tile * 9 / 16, name = 40;
-  const axis = phone ? 34 : 64, gap = phone ? 7 : 18, clear = h + name + (phone ? 18 : 46), top = phone ? 124 : 140, foot = h + name + 34;
+  const phone = width < 640, tile = phone ? 78 : width < 1100 ? 124 : 140, h = tile * 9 / 16, name = 40;
+  const axis = phone ? 34 : 64, gap = phone ? 10 : 24, clear = h + name + (phone ? 28 : 58), top = phone ? 124 : 140, foot = h + name + 34;
   const room = Math.max(1, Math.floor((width - axis - 12 + gap) / (tile + gap)));
   let lanes, yOf;
   for (let each = clear / room * .8, base = 34; ; each *= 1.07, base *= 1.02) {
     yOf = decadeAxis(school, top, base, each);
     lanes = braid(school.nodes, { yOf, clear, graph });
-    if (lanes.count <= room || each > clear * (phone ? .8 : 1.3)) break;
+    if (lanes.count <= room || each > clear * (phone ? .9 : 1.4)) break;
   }
   const free = (height - top - foot) / Math.max(1, yOf(school.to) - top);
   if (free > 1) { const tight = yOf; yOf = year => top + (tight(year) - top) * free; }
@@ -139,41 +142,45 @@ export function schoolScene(school, { width, height, graph, lines = () => 2 }) {
 export function modelScene(id, up, down, { width, height, lines = () => 2 }) {
   const phone = width < 640, side = phone ? 14 : 40, name = 38, usable = width - side * 2;
   const heroW = phone ? 208 : Math.min(300, Math.max(220, width * .21)), heroH = heroW * 9 / 16, heroText = phone ? 122 : 0;
-  const plan = tile => {
-    const gap = phone ? 12 : 20, perRow = Math.max(1, Math.floor((usable + gap) / (tile + gap) - .5)), cell = tile * 9 / 16 + name + 22;
-    const rows = count => Math.ceil(count / perRow);
-    const label = phone ? 26 : 8, link = phone ? 46 : 64;
-    const above = up.length ? label + rows(up.length) * cell - 22 + link : phone ? 20 : 34;
-    const total = above + heroH + heroText + (down.length ? link + label + rows(down.length) * cell : 40);
-    return { tile, gap, perRow, cell, rows, above, total, link, label };
-  };
-  let best = plan(phone ? 98 : Math.round(Math.max(156, Math.min(210, height * .2))));
-  for (let tile = best.tile; tile >= (phone ? 88 : 104); tile -= 4) { best = plan(tile); if (best.total <= height) break; }
-  const spare = Math.max(0, height - best.total) / 2, heroY = best.above + spare, nodes = new Map(), via = new Map();
+  // Las fotos no se encogen para caber a lo alto: si hay muchas filas, se recorre.
+  const tile = phone ? 124 : width < 1100 ? 156 : 176, gap = phone ? 14 : 30, air = phone ? 30 : 44, cell = tile * 9 / 16 + name + air;
+  const perRow = Math.max(1, Math.floor((usable + gap) / (tile + gap) - .5)), rowsOf = count => Math.ceil(count / perRow);
+  const label = phone ? 26 : 24, link = phone ? 60 : 92;
+  const above = up.length ? label + rowsOf(up.length) * cell - air + link : phone ? 20 : 34;
+  const total = above + heroH + heroText + (down.length ? link + label + rowsOf(down.length) * cell : 40);
+  const spare = Math.max(0, height - total) / 2, heroY = above + spare, nodes = new Map(), via = new Map();
   const place = (ids, startY, upward) => {
-    const rows = best.rows(ids.length); if (!rows) return;
-    const columns = Math.ceil(ids.length / rows), step = Math.min(best.tile + best.gap + 34, usable / (columns + (rows > 1 ? .5 : 0)));
-    const h = best.tile * 9 / 16, left = width / 2 - (columns - 1 + (rows > 1 ? .5 : 0)) * step / 2;
+    const rows = rowsOf(ids.length); if (!rows) return;
+    const columns = Math.ceil(ids.length / rows), step = Math.min(tile + gap + 34, usable / (columns + (rows > 1 ? .5 : 0)));
+    const h = tile * 9 / 16, left = width / 2 - (columns - 1 + (rows > 1 ? .5 : 0)) * step / 2;
     ids.forEach((item, i) => {
       const column = Math.floor(i / rows), row = i % rows;
       // En una columna incompleta la fila más cercana al modelo se llena primero.
-      const line = upward ? rows - 1 - row : row, x = left + (column + (line % 2 ? .5 : 0)) * step, y = startY + line * best.cell;
+      const line = upward ? rows - 1 - row : row, x = left + (column + (line % 2 ? .5 : 0)) * step, y = startY + line * cell;
       // Sin foto ni ficha, el nombre ocupa la tarjeta y el hueco del título.
-      const rowsOfText = lines(item, best.tile), full = rowsOfText ? h : h + name;
-      nodes.set(item, { x, y, w: best.tile, h: full, bottom: y + full + (rowsOfText ? 8 + rowsOfText * 16.5 : 0) });
+      const rowsOfText = lines(item, tile), full = rowsOfText ? h : h + name;
+      nodes.set(item, { x, y, w: tile, h: full, bottom: y + full + (rowsOfText ? 8 + rowsOfText * 16.5 : 0) });
       // Entre el modelo y las filas de detrás, la línea pasa por los huecos.
       const path = [], between = upward ? rows - 1 - line : line;
       for (let k = 0; k < between; k++) {
         const passed = upward ? rows - 1 - k : k, sameSide = passed % 2 === line % 2;
-        path.push({ x: x + (sameSide ? (x < width / 2 ? .5 : -.5) * step : 0), y: startY + passed * best.cell + (h + name) / 2, run: (h + name) / 2 });
+        path.push({ x: x + (sameSide ? (x < width / 2 ? .5 : -.5) * step : 0), y: startY + passed * cell + (h + name) / 2, run: (h + name) / 2 });
       }
       via.set(item, upward ? path.reverse() : path);
     });
   };
-  place(up, spare + best.label, true);
+  place(up, spare + label, true);
   nodes.set(id, { x: width / 2, y: heroY, w: heroW, h: heroH, bottom: heroY + heroH + heroText });
-  place(down, heroY + heroH + heroText + best.link + best.label, false);
-  return { kind: 'model', id, nodes, via, areas: [], years: [], width, height: Math.max(height, best.total), hero: { y: heroY, w: heroW, h: heroH }, upY: spare + best.label, downY: heroY + heroH + heroText + best.link + best.label };
+  place(down, heroY + heroH + heroText + link + label, false);
+  return { kind: 'model', id, nodes, via, areas: [], years: [], width, height: Math.max(height, total), hero: { y: heroY, w: heroW, h: heroH }, upY: spare + label, downY: heroY + heroH + heroText + link + label };
+}
+
+// Hasta dónde bajar al abrir un plano más alto que la pantalla: nada si el modelo
+// ya se ve entero desde arriba; si no, hasta dejarlo en el centro.
+export function openingScroll(scene, id, height) {
+  const at = scene.nodes.get(id);
+  if (!at || at.bottom + 40 <= height) return 0;
+  return Math.max(0, Math.min(scene.height - height, (at.y + at.bottom - height) / 2));
 }
 
 // Todo lo que lleva a un modelo y todo lo que sale de él, a cualquier distancia.
