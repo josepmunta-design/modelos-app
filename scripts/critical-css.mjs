@@ -2,9 +2,10 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 
 /*
- * La portada se pinta sin esperar a las hojas de estilo. El build copia dentro
- * del HTML las reglas que esa página puede usar al abrirse y deja las hojas
- * completas cargando sin bloquear.
+ * La portada se pinta sin esperar a nada. El build copia dentro del HTML las
+ * reglas que esa página puede usar al abrirse; las hojas completas, los scripts y
+ * las miniaturas de la cabecera se piden cuando ha llegado la imagen grande. Si
+ * van a la vez se reparten la línea, y en un móvil la imagen tardaba el triple.
  *
  * Cada <style> va justo antes de su hoja: así el orden de la cascada es el de
  * siempre también mientras unas han llegado y otras no.
@@ -12,6 +13,32 @@ import path from 'node:path';
 
 const START = '<!-- ATLAS STYLES START -->', END = '<!-- ATLAS STYLES END -->';
 const BLOCK = new RegExp(`${START}[\\s\\S]*?${END}`);
+const SCRIPTS = /<!-- ATLAS SCRIPTS START -->\s*([\s\S]*?)\s*<!-- ATLAS SCRIPTS END -->/;
+const scriptsBlock = content => `<!-- ATLAS SCRIPTS START -->\n${content}\n<!-- ATLAS SCRIPTS END -->`;
+
+// Se ejecuta en la página. Con otra vista en la dirección la imagen no se ve.
+const LOADER = `(function (doc) {
+  var image = '.show-slide.is-active img, .library-still img', done;
+  function go() {
+    if (done) return; done = true;
+    doc.querySelectorAll('link[data-href]').forEach(function (link) { link.href = link.dataset.href; });
+    doc.querySelectorAll('.show-frame img[data-src]').forEach(function (img) { img.src = img.dataset.src; img.removeAttribute('data-src'); });
+    doc.getElementById('atlasScripts').content.querySelectorAll('script, link').forEach(function (tag) {
+      var copy = doc.createElement(tag.localName);
+      for (var i = 0; i < tag.attributes.length; i++) copy.setAttribute(tag.attributes[i].name, tag.attributes[i].value);
+      copy.async = false;
+      doc.head.append(copy);
+    });
+  }
+  function onImage(event) { if (event.target.matches && event.target.matches(image)) go(); }
+  doc.addEventListener('load', onImage, true);
+  doc.addEventListener('error', onImage, true);
+  doc.addEventListener('DOMContentLoaded', function () {
+    var img = doc.querySelector(image);
+    if (!img || img.complete || doc.documentElement.classList.contains('atlas-entering')) go();
+  });
+  setTimeout(go, 2500);
+})(document);`;
 // Clases que el script de arranque pone en <html> antes de pintar.
 const EARLY = ['atlas-enabled', 'atlas-entering'];
 
@@ -22,6 +49,7 @@ export function stylesheetsOf(html) {
 
 // El bloque sin nada incrustado: el de la plantilla, las fichas y las demás vistas.
 export function plainStyles(html) {
+  html = html.replace(SCRIPTS, (_match, content) => scriptsBlock(content.match(/^<template[^>]*>\s*([\s\S]*?)\s*<\/template>/)?.[1] ?? content));
   return html.replace(BLOCK, () => `${START}\n${stylesheetsOf(html).map(href => `<link rel="stylesheet" href="${href}">`).join('\n')}\n${END}`);
 }
 
@@ -104,6 +132,7 @@ export async function inlineCriticalStyles(html, publicDir) {
   // Una hoja que cabe entera (las tipografías) no se vuelve a pedir.
   const lines = sheets.map((href, i) => styles[i] && styles[i] === squeeze(withoutComments(sources[i]))
     ? `<style data-href="${href}">${styles[i]}</style>`
-    : `${styles[i] ? `<style>${styles[i]}</style>\n` : ''}<link rel="stylesheet" href="${href}" media="print" onload="this.media='all'">`);
+    : `${styles[i] ? `<style>${styles[i]}</style>\n` : ''}<link rel="stylesheet" data-href="${href}">`);
+  html = html.replace(SCRIPTS, (_match, content) => scriptsBlock(`<template id="atlasScripts">\n${content}\n</template>\n<script data-inline>${LOADER}</script>`));
   return html.replace(BLOCK, () => `${START}\n${lines.join('\n')}\n<noscript>${sheets.map(href => `<link rel="stylesheet" href="${href}">`).join('')}</noscript>\n${END}`);
 }

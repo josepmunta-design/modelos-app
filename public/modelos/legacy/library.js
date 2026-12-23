@@ -2737,7 +2737,11 @@ async function ensureTopojson(timeoutMs = 6000){
 }
 
 
-window.addEventListener('DOMContentLoaded', async () => {
+// En la portada los scripts llegan después de la imagen: el documento puede estar ya listo.
+const whenDocumentReady = (start) => document.readyState === 'loading'
+  ? window.addEventListener('DOMContentLoaded', start, { once: true })
+  : start();
+whenDocumentReady(async () => {
 ASSET_VERSION_PROMISE = loadAssetVersion()
   .catch(() => {})
   .finally(() => {

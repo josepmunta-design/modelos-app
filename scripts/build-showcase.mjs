@@ -67,7 +67,7 @@ export function renderBillboard(models, data, locale = 'es') {
         <dl class="show-facts">${fact(copy.author, firstAuthors(model, locale))}${fact(copy.place, model.ciudad)}${fact(copy.year, model.year)}</dl>
         <a class="show-open" href="${href}" data-model-id="${escapeHtml(model.id)}" tabindex="-1" aria-hidden="true">${copy.open}</a></div></article>`;
   };
-  const frame = (model, index) => `<button type="button" class="show-frame" data-slide="${index}" aria-pressed="${!index}" aria-label="${copy.show} ${escapeHtml(model.label)}" style="--schoolColor:${color(model)}"><img src="${stillUrl(data.image(model.id))}" width="640" height="360" alt="" decoding="async" fetchpriority="low"><span>${escapeHtml(model.year)}</span></button>`;
+  const frame = (model, index) => `<button type="button" class="show-frame" data-slide="${index}" aria-pressed="${!index}" aria-label="${copy.show} ${escapeHtml(model.label)}" style="--schoolColor:${color(model)}"><img data-src="${stillUrl(data.image(model.id))}" width="640" height="360" alt="" decoding="async"><span>${escapeHtml(model.year)}</span></button>`;
   return `<div class="show-billboard" role="group" aria-label="${copy.featured}">${slides.map(slide).join('')}<div class="show-frames">${slides.map(frame).join('')}</div><p class="show-credit">${copy.credit}</p></div>`;
 }
 
