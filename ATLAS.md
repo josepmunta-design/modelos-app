@@ -164,6 +164,10 @@ Ejemplo: `/modelos/?view=map&group=school&target=Humanista&open=<id>`.
 Genealogía mantiene el inicio del recorrido en 1890. Los modelos anteriores
 siguen en Lista y Mapamundi. Los años ausentes no se infieren: se contabilizan
 como no disponibles. En los planos, cada década ocupa según los modelos que tiene.
+Los planos no se encogen para caber a lo alto: conservan el tamaño de las fotos y su
+separación, se recorren hacia abajo y se abren con el modelo elegido a la vista.
+Las influencias sin ficha toman su nombre del índice de influencias y, en inglés, de la
+sección `influencias` de `Core/i18n/en/taxonomias.json`; sin entrada, quedan en español.
 En el lienzo, sus tarjetas comparten una escala temporal real y se
 separan en bandas simétricas para evitar solapamientos. Se conserva el lenguaje
 original de cajas redondeadas, líneas en cascada, conexiones secundarias discontinuas

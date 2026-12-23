@@ -1,4 +1,4 @@
-import { forestScene, genealogyRelations, graphOf, lineage, modelScene, schoolScene, schoolsOf } from './genealogy-scenes.js';
+import { forestScene, genealogyRelations, graphOf, lineage, modelScene, openingScroll, schoolScene, schoolsOf } from './genealogy-scenes.js';
 import { text, escapeHtml, loadAsset } from '../ui.js';
 
 /*
@@ -111,8 +111,11 @@ export async function createView(host, context) {
     if (!catalog.length || !scroll.clientWidth) { place = next; return; }
     const pivot = next.kind === 'model' ? next.id : place.kind === 'model' ? place.id : '', previous = scene;
     place = next; hot = null; leaving = animate ? edges : []; palette = {}; hidePeek();
-    const shift = { x: keepScroll ? 0 : scroll.scrollLeft, y: keepScroll ? 0 : scroll.scrollTop };
+    const seen = { x: scroll.scrollLeft, y: scroll.scrollTop };
     compose();
+    // El plano se abre con el modelo del que se viene, o el elegido, a la vista.
+    const land = keepScroll ? seen : { x: scene.kind === 'school' ? Math.max(0, scene.width - scroll.clientWidth) / 2 : 0, y: openingScroll(scene, scene.kind === 'forest' ? pinned : pivot, scroll.clientHeight) };
+    const shift = { x: seen.x - land.x, y: seen.y - land.y };
     const origin = now.get(pivot)?.o > .05 ? now.get(pivot) : null;
     from = new Map();
     for (const [id, target] of scene.nodes) {
@@ -132,7 +135,7 @@ export async function createView(host, context) {
     const ratio = Math.min(devicePixelRatio || 1, 2, Math.sqrt(15e6 / (scene.width * scene.height)));
     canvas.width = Math.round(scene.width * ratio); canvas.height = Math.round(scene.height * ratio);
     canvas.style.width = `${scene.width}px`; canvas.style.height = `${scene.height}px`;
-    if (!keepScroll) scroll.scrollTo({ left: scene.kind === 'school' ? (scene.width - scroll.clientWidth) / 2 : 0, top: 0, behavior: 'instant' });
+    if (!keepScroll) scroll.scrollTo({ left: land.x, top: land.y, behavior: 'instant' });
     host.dataset.plane = scene.kind;
     write(); hold(); describe();
     opening = animate && !previous && scene.kind === 'forest' && !opened; opened = true;
