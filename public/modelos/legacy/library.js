@@ -6028,10 +6028,10 @@ if (!host) return;
     if (!currentModelId) return;
     if (!evt.touches || evt.touches.length !== 1) return;
 
-    // En los módulos especiales, el gesto horizontal pertenece al graph,
-    // no al cierre de la ficha completa.
+    // En los módulos especiales y en la tira de modelos, el gesto horizontal
+    // les pertenece a ellos, no al cierre de la ficha completa.
     const touchTarget = evt.target instanceof Element ? evt.target : evt.target?.parentElement;
-    if (touchTarget?.closest('.ed-architecture')) return;
+    if (touchTarget?.closest('.ed-architecture, .reel')) return;
 
     const t = evt.touches[0];
     swipe.active = true;
@@ -15100,6 +15100,20 @@ const atlasLibrary = {
     const years = models.map(model => Number(model.year)).filter(year => year > 0);
     return years.length ? [Math.min(...years), Math.max(...years)] : null;
   },
+  // Quién acompaña a una ficha y con qué fotograma; no toca los filtros de la lista.
+  modelsOf: ({ group, target }) => getAllModelsPool()
+    .filter(model => {
+      if (group === 'epistemology') return isModelVisibleInApp(model) && isEpistemologiaModel(model);
+      if (!isTherapyModel(model)) return false;
+      return group === 'collection'
+        ? collectionDefinitionForSchool(model.grupo)?.id === target
+        : normSchoolName(model.grupo) === normSchoolName(target);
+    })
+    .sort((a, b) => (+a.year || 0) - (+b.year || 0) || String(a.label || '').localeCompare(String(b.label || ''), MODELOS_LOCALE)),
+  search: query => getAllModelsPool().filter(model => isModelVisibleInApp(model) && modelMatchesSearch(model, query)),
+  pathOf: buildModelPath,
+  stillOf: model => stillThumbUrl(getVidaIndexedImageUrls(model)[0]) || '',
+  stillsReady: () => ensureVidaImageIndexPromise(),
   uiText,
   modelIdFromPath: getModelIdFromPath,
   publicId: publicModelId,

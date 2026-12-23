@@ -2,6 +2,7 @@ import { createStore, readRoute, routeUrl, VIEWS } from './state.js';
 import { createAtlasData } from './data.js';
 import { text } from './ui.js';
 import { createLibraryHome } from './library-home.js';
+import { createReel } from './reel.js';
 
 export async function mountAtlas(library) {
   if (window.IS_EMBED || window.TMPS_ATLAS) return;
@@ -24,9 +25,10 @@ export async function mountAtlas(library) {
   const panel = document.querySelector('.panel.right'), sidebar = document.querySelector('.panel.left');
   const header = document.getElementById('atlasHeader');
   const views = new Map(), loading = new Map();
-  let transition = 0, applying = false, refreshQueued = false, profileFocus = null;
+  let transition = 0, selection = 0, applying = false, refreshQueued = false, profileFocus = null;
   let profileVisible = !!initial.modelId, overviewOpen = false, homeScroll = 0;
-  const home = createLibraryHome({ library, sidebar, showSchool, openModel: (id, context) => select(library.indexId(id), context), onTexts: () => { if (!store.get().modelId) library.syncLibrarySeo(); } });
+  const home = createLibraryHome({ library, sidebar, showSchool, openModel: (id, context, image) => select(library.indexId(id), context, image), onTexts: () => { if (!store.get().modelId) library.syncLibrarySeo(); } });
+  const reel = createReel({ library, panel, openModel: (id, image) => select(id, null, image), close: closeSelection });
   const labels = { list: text('Lista', 'List'), network: text('Red de afinidades', 'Affinity network'), map: text('Mapamundi', 'World map'), genealogy: text('Genealogía', 'Genealogy') };
   const spatial = () => ['map', 'genealogy'].includes(store.get().view);
 
@@ -56,8 +58,8 @@ export async function mountAtlas(library) {
     stage.hidden = !spatial();
     syncListHome(state);
   }
-  // Sin ficha abierta, la lista es la página: ocupa todo el ancho. Al abrir una
-  // ficha pasa a ser la columna de navegación, y al cerrarla vuelve a su sitio.
+  // Sin ficha abierta, la lista es la página. Con ella, la ficha ocupa toda la
+  // pantalla y los otros modelos van en su tira de fotogramas (reel.js).
   function syncListHome(state) {
     const body = document.body;
     const profile = !!state.modelId && profileVisible && !body.classList.contains('model-info-pending');
@@ -65,6 +67,9 @@ export async function mountAtlas(library) {
     const wasHome = body.classList.contains('atlas-list-home');
     if (wasHome && !isHome) homeScroll = sidebar.scrollTop;
     body.classList.toggle('atlas-list-home', isHome);
+    const isFicha = state.view === 'list' && profile;
+    body.classList.toggle('atlas-ficha', isFicha);
+    reel.sync(isFicha ? state : null);
     // Con toda la biblioteca a la vista, la lista se presenta como cartelera.
     // También mientras carga una ficha abierta desde ella: así no pierde su sitio.
     const wide = state.origin === 'home' ? { ...state, group: 'all', target: '', query: '' } : state;
@@ -74,22 +79,8 @@ export async function mountAtlas(library) {
     if (isHome) {
       home.sync(wide);
       if (!wasHome) sidebar.scrollTop = homeScroll;
-    } else if (wasHome && profile) {
-      keepActiveInView();
     }
     home.syncButtons(state, overviewOpen);
-  }
-  // Las tarjetas cambian de alto durante unos fotogramas al pasar a columna: se
-  // recoloca hasta que se asientan o hasta que el lector mueve la lista.
-  function keepActiveInView() {
-    const end = performance.now() + 900, stop = new AbortController();
-    for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) sidebar.addEventListener(type, () => stop.abort(), { signal: stop.signal, passive: true });
-    const step = () => {
-      if (stop.signal.aborted || document.body.classList.contains('atlas-list-home')) return stop.abort();
-      document.querySelector('#modelsList .mi-item.active')?.scrollIntoView({ block: 'center' });
-      if (performance.now() < end) requestAnimationFrame(step); else stop.abort();
-    };
-    step();
   }
   async function showSchool(id) {
     const route = id ? library.routeForSchool(id) : { group: 'all', target: '' };
@@ -172,14 +163,20 @@ export async function mountAtlas(library) {
       if (version === transition) { applying = false; stage.removeAttribute('aria-busy'); refresh(); }
     }
   }
-  // Desde la portada, la columna muestra la fila de la que sale la ficha: su
+  // Desde la portada, la tira muestra la fila de la que sale la ficha: su
   // escuela o su tag. `origin` recuerda que al cerrarla se vuelve a la portada.
   function listContext(id, { school, tags } = {}) {
     if (tags && library.tagsAvailable()) return { group: 'tags', target: tags };
     return library.routeForSchool(school || library.groupOf(id));
   }
-  async function select(id, context) {
-    profileFocus = document.activeElement;
+  async function select(id, context, image) {
+    // Al pasar de una ficha a otra se conserva a dónde volver al cerrar.
+    if (!document.body.classList.contains('atlas-ficha')) profileFocus = document.activeElement;
+    if (store.get().view === 'list') {
+      const request = ++selection;
+      await reel.fly(id, image);
+      if (request !== selection) return;
+    }
     profileVisible = true;
     const route = context && document.body.classList.contains('atlas-showcase') && listContext(id, context);
     if (route) {
@@ -277,10 +274,17 @@ export async function mountAtlas(library) {
     const related = event.target.closest('a[data-related-id]'), school = event.target.closest('a.fiche-related-school');
     if (!related && !school) return;
     event.preventDefault();
-    if (related) select(library.indexId(related.dataset.relatedId));
+    if (related) select(library.indexId(related.dataset.relatedId), null, related.querySelector('img'));
     else showSchool(readRoute(school.href).schoolId);
   });
+  // La cuadrícula de una escuela abre sus fichas por su cuenta: aquí solo la imagen.
+  sidebar.addEventListener('click', event => {
+    const card = event.target.closest('.mi-item[data-id]');
+    if (!card || store.get().view !== 'list' || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    reel.fly(decodeURIComponent(card.dataset.id), card.querySelector('.mi-still img'));
+  }, true);
   document.addEventListener('atlas:profile-ready', syncControls);
+  document.addEventListener('atlas:reel-stills', syncControls);
   document.addEventListener('atlas:library-change', scheduleRefresh);
   document.addEventListener('atlas:filters-change', () => { scheduleRefresh(); queueMicrotask(() => { if (!applying) writeHistory(true); }); });
   window.addEventListener('popstate', restoreRoute);

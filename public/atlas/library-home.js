@@ -20,7 +20,8 @@ export function createLibraryHome({ library, sidebar, showSchool, openModel, onT
     else if (model) {
       const row = model.closest('.show-row');
       event.preventDefault();
-      openModel(model.dataset.modelId, { school: row?.dataset.listSchool, tags: row?.dataset.listTags });
+      const image = (model.closest('.show-slide') || model).querySelector('img');
+      openModel(model.dataset.modelId, { school: row?.dataset.listSchool, tags: row?.dataset.listTags }, image);
     }
     else if (frame) showSlide(Number(frame.dataset.slide));
     else if (arrow) {
