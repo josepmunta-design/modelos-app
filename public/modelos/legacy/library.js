@@ -11098,10 +11098,7 @@ function renderNetworkModelGraphPanel(model){
   `;
 
   bindNetworkModelGraphPanel(host);
-  initDimHoverSync(host);
-  initProcessDetailSync(host);
-  initGraphEntranceAnimations(host);
-  initProcesosHeightSync(host);
+  initPerfiles(host);
   host.scrollTop = 0;
 }
 
@@ -13078,12 +13075,7 @@ if (!fotoUrl){
 // como envio normal del navegador.
 try { window.listaEspera?.iniciar?.(); } catch (_) {}
 
-initDimHoverSync(modelInfoEl);
-initProcessDetailSync(modelInfoEl);
-initGraphEntranceAnimations(modelInfoEl);
-syncMobileGraphDisclosures(modelInfoEl);
-initMobileGraphDisclosureResize();
-initProcesosHeightSync(modelInfoEl);
+initPerfiles(modelInfoEl);
 
       // === Mini map de fondo (lazy: no bloquea la ficha en móvil) ===
 requestAnimationFrame(() => {
@@ -13874,668 +13866,140 @@ function readProcessJustification(processObj, modelMeta, code, label){
   return '';
 }
 
+/* Dimensiones y procesos de cambio.
+   Dimensiones: reparten 100 puntos; rosa de ocho pétalos cuya área es el peso.
+   Procesos: nivel de 0 a 4 con nombre propio; columnas sobre esos niveles.
+   El orden es siempre el mismo, para que la silueta permita comparar modelos. */
+function perfilFigure({ kind, kicker, title, lead = '', chart = '', readings = [], selected = '', source = '' }){
+  return `<section class="ed-perfil is-${kind}">
+    <div class="ed-perfil-head">
+      <p class="ed-perfil-kicker">${escapeHtml(kicker)}</p>
+      <h3>${escapeHtml(title)}</h3>
+      ${lead ? `<p class="ed-perfil-lead">${escapeHtml(lead)}</p>` : ''}
+    </div>
+    ${chart}
+    ${readings.length ? `<div class="ed-perfil-reader" aria-live="polite">${readings.map((item) => `<div data-reading="${item.id}"${item.id === selected ? ' class="is-on"' : ''}>
+      <h4>${escapeHtml(item.name)}<span>${escapeHtml(item.contextual ? `${item.value} · ${uiText('graph.contextual', 'Contextual')}` : item.value)}</span></h4>
+      ${item.justification ? `<p>${escapeHtml(item.justification)}</p>` : ''}</div>`).join('')}</div>` : ''}
+    ${source}
+  </section>`;
+}
+
 function renderDimensionesCambioChart(dimObj, modelMeta = null){
-  const vals = CHANGE_DIMS.map((d, idx) => {
-    const value = readDimensionValue(dimObj, d.keys);
-    const justification = readDimensionJustification(dimObj, modelMeta, d.keys);
-    const color = CHANGE_DIM_COLORS_BY_ID[d.id] || '#A9B1C5';
-    return { ...d, label:changeDimensionLabel(d), color, value, justification, _idx: idx };
-  });
+  const kicker = uiText('graph.changeDimensions', 'Dimensiones de cambio');
+  const title = uiText('graph.whereActs', 'Dónde actúa');
+  const values = CHANGE_DIMS.map((d) => readDimensionValue(dimObj, d.keys));
+  const total = values.reduce((sum, value) => sum + value, 0);
+  if (total <= 0) return perfilFigure({ kind:'dimensiones', kicker, title, lead:uiText('graph.undefinedForModel', 'Sin definir en este modelo.') });
 
-  const total = vals.reduce((acc, d) => acc + d.value, 0);
-  const sortedVals = vals.slice().sort((a, b) => (b.value - a.value) || (a._idx - b._idx));
+  const percent = new Intl.NumberFormat(MODELOS_LOCALE, { style:'percent', maximumFractionDigits:1 });
+  const step = 360 / CHANGE_DIMS.length;
+  const dims = CHANGE_DIMS.map((d, index) => ({
+    id: d.id,
+    contextual: d.group === 'contextual',
+    name: changeDimensionLabel(d).replace(/^\d+\.\s*/, ''),
+    share: values[index] / total,
+    value: percent.format(values[index] / total),
+    angle: -90 + step * (index + .5),
+    justification: readDimensionJustification(dimObj, modelMeta, d.keys)
+  }));
+  const ranked = dims.filter((d) => d.share > 0).sort((a, b) => b.share - a.share);
+  const max = ranked[0].share;
 
-  if (total <= 0){
-    return `
-      <div class="dim-card">
-        <h4 class="dim-title">${escapeHtml(uiText('graph.intervenesDimensions', 'Interviene en las siguientes dimensiones'))}</h4>
-        <div class="dim-empty">${escapeHtml(uiText('graph.undefinedForModel', 'Sin definir en este modelo.'))}</div>
-      </div>
-    `;
-  }
-
-  const pctFormatter = new Intl.NumberFormat(MODELOS_LOCALE, { minimumFractionDigits:1, maximumFractionDigits:1 });
-  const fmtPct = (n) => `${pctFormatter.format(n)}%`;
-  const polar = (deg, r = 56) => {
-    const rad = (deg * Math.PI) / 180;
-    return [60 + (r * Math.cos(rad)), 60 + (r * Math.sin(rad))];
+  // El área, no el radio, es proporcional al peso.
+  const R = 100, HOLE = 9;
+  const radius = (share) => Math.sqrt(HOLE ** 2 + (share / max) * (R ** 2 - HOLE ** 2));
+  const point = (deg, r) => { const rad = deg * Math.PI / 180; return `${(r * Math.cos(rad)).toFixed(2)} ${(r * Math.sin(rad)).toFixed(2)}`; };
+  const petal = (d) => {
+    const r = radius(d.share), from = d.angle - step / 2, to = d.angle + step / 2;
+    // Separación constante de 1,6 unidades entre pétalos, también junto al centro.
+    const gap = (at) => Math.asin(.8 / at) * 180 / Math.PI;
+    const outer = `${point(from + gap(r), r)} A ${r.toFixed(2)} ${r.toFixed(2)} 0 0 1 ${point(to - gap(r), r)}`;
+    return `<g class="ed-rose-petal" data-pick="${d.id}"><path class="ed-rose-hit" d="M0 0 L${point(from, R)} A${R} ${R} 0 0 1 ${point(to, R)} Z"/>
+      ${d.share > 0 ? `<g class="ed-rose-mark"><path d="M${point(from + gap(HOLE), HOLE)} L${outer} L${point(to - gap(HOLE), HOLE)} A${HOLE} ${HOLE} 0 0 0 ${point(from + gap(HOLE), HOLE)} Z" fill="url(#GRAD)"/><path class="ed-rose-edge" d="M${outer}"/></g>` : ''}</g>`;
   };
-  const pieSectorPath = (startDeg, endDeg, r = 56) => {
-    const span = endDeg - startDeg;
-    const [x1, y1] = polar(startDeg, r);
-    const [x2, y2] = polar(endDeg, r);
-    const largeArc = span > 180 ? 1 : 0;
-    return `M 60 60 L ${x1.toFixed(3)} ${y1.toFixed(3)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(3)} ${y2.toFixed(3)} Z`;
-  };
-  const pieRevealPath = (endDeg, r = 86) => {
-    const startDeg = -90;
-    const clampedEnd = Math.max(startDeg + 0.001, Math.min(270, endDeg));
-    const [x1, y1] = polar(startDeg, r);
-    const [x2, y2] = polar(clampedEnd, r);
-    const span = clampedEnd - startDeg;
-    const largeArc = span > 180 ? 1 : 0;
-    return `M 60 60 L ${x1.toFixed(3)} ${y1.toFixed(3)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(3)} ${y2.toFixed(3)} Z`;
-  };
-
-  let angleAcc = 0;
-  const segments = [];
-  let segOrder = 0;
-  for (const d of sortedVals){
-    if (d.value <= 0) continue;
-    const startDeg = ((angleAcc / total) * 360) - 90;
-    angleAcc += d.value;
-    const endDeg = ((angleAcc / total) * 360) - 90;
-    const span = endDeg - startDeg;
-    const pct = (d.value / total) * 100;
-    const title = `${d.label} · ${fmtPct(pct)}`;
-
-    if (span >= 359.999){
-      segments.push(`
-        <circle
-          class="dim-segment"
-          data-dim-id="${d.id}"
-          style="--segmentColor:${d.color};--seg-i:${segOrder}"
-          cx="60" cy="60" r="56" fill="${d.color}">
-          <title>${escapeHtml(title)}</title>
-        </circle>
-      `);
-      segOrder += 1;
-      continue;
-    }
-
-    segments.push(`
-      <path
-        class="dim-segment"
-        data-dim-id="${d.id}"
-        style="--segmentColor:${d.color};--seg-i:${segOrder}"
-        fill="${d.color}"
-        d="${pieSectorPath(startDeg, endDeg)}">
-        <title>${escapeHtml(title)}</title>
-      </path>
-    `);
-    segOrder += 1;
-  }
-
-  const hasAnyJustification = sortedVals.some((d) => !!d.justification);
-  const clipId = `dimReveal_${Math.random().toString(36).slice(2, 10)}`;
-
-  const rowTemplate = (d) => {
-    const pct = (d.value / total) * 100;
-    const hasJustification = !!d.justification;
-    const canOpen = hasAnyJustification && hasJustification;
-    const rowClass = `dim-row${canOpen ? '' : ' no-justification'}`;
-    const detailHtml = canOpen
-      ? `<div class="dim-detail" data-dim-id="${d.id}" hidden>${escapeHtml(d.justification)}</div>`
-      : '';
-
-    return `
-      <div class="dim-item" data-dim-id="${d.id}" style="--dot:${d.color}">
-        <button
-          type="button"
-          class="${rowClass}"
-          data-dim-id="${d.id}"
-          data-can-open="${canOpen ? '1' : '0'}"
-          style="--dot:${d.color}"
-          aria-expanded="false">
-          <span class="dim-dot" style="--dot:${d.color}"></span>
-          <span class="dim-label">${escapeHtml(d.label)}</span>
-          <span class="dim-val">${fmtPct(pct)}</span>
-        </button>
-        ${detailHtml}
-      </div>
-    `;
-  };
-
-  const psychologicalRows = sortedVals
-    .filter((d) => d.group !== 'contextual')
-    .map(rowTemplate)
-    .join('');
-
-  const contextualRows = sortedVals
-    .filter((d) => d.group === 'contextual')
-    .map(rowTemplate)
-    .join('');
-
-  const rows = `
-    <div class="dim-group">
-      <div class="dim-groupTitle">${escapeHtml(uiText('graph.psychologicalDimensions', 'Dimensiones psicológicas'))}</div>
-      <div class="dim-groupList">${psychologicalRows || '<div class="dim-empty">—</div>'}</div>
-    </div>
-    <div class="dim-group">
-      <div class="dim-groupTitle">${escapeHtml(uiText('graph.contextualDimensions', 'Dimensiones contextuales'))}</div>
-      <div class="dim-groupList">${contextualRows || '<div class="dim-empty">—</div>'}</div>
-    </div>
-  `;
-
-  return `
-    <div class="dim-card">
-      <h4 class="dim-title">${escapeHtml(uiText('network.dimensions', 'Dimensiones'))}</h4>
-      <div class="dim-pieWrap">
-        <div class="dim-pie dim-interactive" role="img" aria-label="${escapeHtml(uiText('graph.dimensionDistribution', 'Distribución de dimensiones psicológicas y niveles contextuales'))}">
-          <svg class="dim-pieSvg" viewBox="0 0 120 120" aria-hidden="true">
-            <defs>
-              <clipPath id="${clipId}">
-                <path class="dim-revealMaskPath" data-reveal-path d="${pieRevealPath(-89.8)}"></path>
-              </clipPath>
-            </defs>
-            <g class="dim-segments" clip-path="url(#${clipId})">
-              ${segments.join('')}
-            </g>
-          </svg>
-        </div>
-      </div>
-      <div class="dim-list">${rows}</div>
-      <div class="dim-reference">
-        ${escapeHtml(uiText('graph.basedOnClassification', 'Basado en la clasificación descrita en'))} Hofmann, S. G., Hayes, S. C., &amp; Lorscheid, D. N. (2021). <em>Learning Process-Based Therapy: A Skills Training Manual for Targeting the Core Processes of Psychological Change in Clinical Practice</em>. Oakland, CA: New Harbinger Publications.
-      </div>
-    </div>
-  `;
-}
-
-function initDimHoverSync(rootEl){
-  const root = (rootEl && typeof rootEl.querySelectorAll === 'function') ? rootEl : document;
-  const cards = root.querySelectorAll('.dim-card');
-
-  cards.forEach((card) => {
-    if (card.dataset.dimHoverBound === '1') return;
-    card.dataset.dimHoverBound = '1';
-
-    const rows = Array.from(card.querySelectorAll('.dim-row[data-dim-id]'));
-    const items = Array.from(card.querySelectorAll('.dim-item[data-dim-id]'));
-    const details = Array.from(card.querySelectorAll('.dim-detail[data-dim-id]'));
-    const segs = Array.from(card.querySelectorAll('.dim-segment[data-dim-id]'));
-    if (!rows.length || !segs.length) return;
-
-    const setHover = (id) => {
-      card.classList.toggle('has-hover', !!id);
-      rows.forEach((row) => row.classList.toggle('is-linked-hover', !!id && row.dataset.dimId === id));
-      segs.forEach((seg) => seg.classList.toggle('is-linked-hover', !!id && seg.dataset.dimId === id));
-    };
-
-    const canOpenId = (id) => {
-      const row = rows.find((r) => r.dataset.dimId === id);
-      if (!row) return false;
-      if (row.dataset.canOpen !== '1') return false;
-      return details.some((detail) => detail.dataset.dimId === id);
-    };
-
-    const setOpen = (id) => {
-      if (!canOpenId(id)) return;
-      const current = String(card.dataset.openDimId || '');
-      const next = (current === id) ? '' : id;
-      card.dataset.openDimId = next;
-
-      items.forEach((item) => {
-        const on = !!next && item.dataset.dimId === next;
-        item.classList.toggle('is-open', on);
-      });
-
-      rows.forEach((row) => {
-        const on = !!next && row.dataset.dimId === next;
-        row.setAttribute('aria-expanded', on ? 'true' : 'false');
-      });
-
-      details.forEach((detail) => {
-        const on = !!next && detail.dataset.dimId === next;
-        detail.hidden = !on;
-      });
-
-      segs.forEach((seg) => seg.classList.toggle('is-linked-open', !!next && seg.dataset.dimId === next));
-    };
-
-    const bind = (el) => {
-      const id = el.dataset.dimId;
-      if (!id) return;
-      el.addEventListener('mouseenter', () => setHover(id));
-      el.addEventListener('mouseleave', () => setHover(''));
-      el.addEventListener('click', () => {
-        if (el.classList.contains('dim-row') && el.dataset.canOpen !== '1') return;
-        setOpen(id);
-      });
-    };
-
-    rows.forEach(bind);
-    segs.forEach(bind);
-  });
-}
-
-function initProcessDetailSync(rootEl){
-  const root = (rootEl && typeof rootEl.querySelectorAll === 'function') ? rootEl : document;
-  const cards = root.querySelectorAll('.grafica-procesos');
-
-  cards.forEach((card) => {
-    if (card.dataset.procDetailBound === '1') return;
-    card.dataset.procDetailBound = '1';
-
-    const rows = Array.from(card.querySelectorAll('.fila-proceso[data-proc-id]'));
-    const items = Array.from(card.querySelectorAll('.proceso-item[data-proc-id]'));
-    const details = Array.from(card.querySelectorAll('.proceso-detail[data-proc-id]'));
-    if (!rows.length) return;
-
-    const canOpenId = (id) => {
-      const row = rows.find((r) => r.dataset.procId === id);
-      if (!row || row.dataset.canOpen !== '1') return false;
-      return details.some((d) => d.dataset.procId === id);
-    };
-
-    const setOpen = (id) => {
-      if (!canOpenId(id)) return;
-      const current = String(card.dataset.openProcId || '');
-      const next = (current === id) ? '' : id;
-      card.dataset.openProcId = next;
-
-      items.forEach((item) => {
-        const on = !!next && item.dataset.procId === next;
-        item.classList.toggle('is-open', on);
-      });
-
-      rows.forEach((row) => {
-        const on = !!next && row.dataset.procId === next;
-        row.setAttribute('aria-expanded', on ? 'true' : 'false');
-      });
-
-      details.forEach((detail) => {
-        const on = !!next && detail.dataset.procId === next;
-        detail.hidden = !on;
-      });
-    };
-
-    rows.forEach((row) => {
-      row.addEventListener('click', () => {
-        const id = row.dataset.procId;
-        if (!id || row.dataset.canOpen !== '1') return;
-        setOpen(id);
-      });
-    });
-  });
-}
-
-function animateProcessBars(rootEl){
-  const root = (rootEl && typeof rootEl.querySelectorAll === 'function') ? rootEl : document;
-  const bars = Array.from(root.querySelectorAll('.grafica-procesos .barra[data-target-width]'));
-  if (!bars.length) return;
-
-  bars.forEach((bar) => {
-    const raw = Number(bar.dataset.targetWidth);
-    const target = Number.isFinite(raw) ? Math.max(0, Math.min(100, raw)) : 0;
-    bar.style.width = '0%';
-    bar.dataset.targetWidth = String(target);
-  });
-
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      bars.forEach((bar) => {
-        bar.style.width = `${bar.dataset.targetWidth}%`;
-      });
-    });
-  });
-}
-
-function animateDimPie(cardEl){
-  if (!cardEl || cardEl.dataset.dimAnimated === '1') return;
-  const segs = cardEl.querySelectorAll('.dim-segment');
-  if (!segs.length){
-    cardEl.dataset.dimAnimated = '1';
-    return;
-  }
-
-  const revealPathEl = cardEl.querySelector('.dim-revealMaskPath[data-reveal-path]');
-  const revealPathAt = (endDeg, r = 86) => {
-    const startDeg = -90;
-    const clampedEnd = Math.max(startDeg + 0.001, Math.min(270, endDeg));
-    const radA = (startDeg * Math.PI) / 180;
-    const radB = (clampedEnd * Math.PI) / 180;
-    const x1 = 60 + (r * Math.cos(radA));
-    const y1 = 60 + (r * Math.sin(radA));
-    const x2 = 60 + (r * Math.cos(radB));
-    const y2 = 60 + (r * Math.sin(radB));
-    const span = clampedEnd - startDeg;
-    const largeArc = span > 180 ? 1 : 0;
-    return `M 60 60 L ${x1.toFixed(3)} ${y1.toFixed(3)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(3)} ${y2.toFixed(3)} Z`;
-  };
-  const fullRevealPath = 'M 60 60 m -86 0 a 86 86 0 1 0 172 0 a 86 86 0 1 0 -172 0';
-
-  if (!revealPathEl){
-    cardEl.dataset.dimAnimated = '1';
-    return;
-  }
-
-  cardEl.classList.add('dim-anim-pending');
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      cardEl.classList.add('dim-anim-running');
-      cardEl.classList.remove('dim-anim-pending');
-      const prefersReduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-      if (prefersReduced){
-        revealPathEl.setAttribute('d', fullRevealPath);
-        cardEl.dataset.dimAnimated = '1';
-        cardEl.classList.remove('dim-anim-running');
-        return;
-      }
-
-      const duration = 1250;
-      const startTs = performance.now();
-      const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
-
-      const tick = (now) => {
-        const raw = (now - startTs) / duration;
-        const t = Math.max(0, Math.min(1, raw));
-        const eased = easeOutCubic(t);
-        const endDeg = -90 + (360 * eased);
-        revealPathEl.setAttribute('d', revealPathAt(endDeg));
-
-        if (t < 1){
-          requestAnimationFrame(tick);
-          return;
-        }
-
-        revealPathEl.setAttribute('d', fullRevealPath);
-        cardEl.dataset.dimAnimated = '1';
-        cardEl.classList.remove('dim-anim-running');
-      };
-
-      requestAnimationFrame(tick);
-    });
-  });
-}
-
-function initGraphEntranceAnimations(rootEl){
-  const root = (rootEl && typeof rootEl.querySelectorAll === 'function') ? rootEl : document;
-  const barCards = Array.from(root.querySelectorAll('.grafica-procesos'));
-  const dimCards = Array.from(root.querySelectorAll('.dim-card'));
-  const targets = [...barCards, ...dimCards];
-  if (!targets.length) return;
-
-  // estado inicial: barras a 0 y pie preparado
-  barCards.forEach((card) => {
-    const bars = card.querySelectorAll('.barra[data-target-width]');
-    bars.forEach((bar) => {
-      bar.style.width = '0%';
-    });
-    card.dataset.barsAnimated = '0';
-  });
-
-  dimCards.forEach((card) => {
-    card.classList.add('dim-anim-pending');
-    card.dataset.dimAnimated = '0';
-  });
-
-  const triggerTarget = (el) => {
-    if (!el) return;
-    if (el.classList.contains('grafica-procesos') && el.dataset.barsAnimated !== '1'){
-      animateProcessBars(el);
-      el.dataset.barsAnimated = '1';
-    }
-    if (el.classList.contains('dim-card') && el.dataset.dimAnimated !== '1'){
-      animateDimPie(el);
-    }
-  };
-
-  if (!('IntersectionObserver' in window)){
-    targets.forEach(triggerTarget);
-    return;
-  }
-
-  const io = new IntersectionObserver((entries, obs) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      triggerTarget(entry.target);
-      obs.unobserve(entry.target);
-    });
-  }, {
-    root: null,
-    threshold: 0.28,
-    rootMargin: '0px 0px -8% 0px'
-  });
-
-  targets.forEach((el) => io.observe(el));
-}
-
-function syncMobileGraphDisclosures(rootEl){
-  const root = (rootEl && typeof rootEl.querySelectorAll === 'function') ? rootEl : document;
-  const isMobile = !!(window.matchMedia && window.matchMedia('(max-width: 980px)').matches);
-  const disclosures = root.querySelectorAll('details.mobile-graphDisclosure');
-
-  disclosures.forEach((details) => {
-    if (details.dataset.mobileGraphBound !== '1'){
-      details.dataset.mobileGraphBound = '1';
-      details.addEventListener('toggle', () => {
-        if (!details.open) return;
-        requestAnimationFrame(() => {
-          initGraphEntranceAnimations(details);
-          syncProcesosGridHeights(details);
-        });
-      });
-    }
-
-    if (isMobile){
-      if (details.dataset.mobileInitialised !== '1'){
-        details.open = false;
-        details.dataset.mobileInitialised = '1';
-      }
-      return;
-    }
-
-    details.open = true;
-    details.dataset.mobileInitialised = '0';
-  });
-}
-
-function initMobileGraphDisclosureResize(){
-  if (window.__mobileGraphDisclosureResizeBound) return;
-  window.__mobileGraphDisclosureResizeBound = true;
-  window.addEventListener('resize', () => {
-    const panel = document.getElementById('modelInfo');
-    if (panel) syncMobileGraphDisclosures(panel);
-  }, { passive:true });
-}
-
-function syncProcesosGridHeights(rootEl){
-  const root = (rootEl && typeof rootEl.querySelectorAll === 'function') ? rootEl : document;
-  const isNarrow = !!(window.matchMedia && window.matchMedia('(max-width: 980px)').matches);
-  const grids = root.querySelectorAll('.procesos-grid');
-
-  grids.forEach((grid) => {
-    const left = grid.querySelector('.grafica-procesos');
-    const body = grid.querySelector('.dim-colBody');
-    const btn = grid.querySelector('.dim-expandBtn');
-    if (!left || !body || !btn) return;
-
-    body.classList.remove('is-collapsed');
-    body.style.maxHeight = 'none';
-
-    if (isNarrow){
-      body.dataset.expanded = '1';
-      btn.hidden = true;
-      btn.setAttribute('aria-expanded', 'true');
-      return;
-    }
-
-    const target = Math.ceil(left.getBoundingClientRect().height);
-    const natural = Math.ceil(body.scrollHeight);
-    let expanded = body.dataset.expanded === '1';
-    const hasOverflow = natural > (target + 2);
-
-    if (!hasOverflow){
-      body.dataset.expanded = '0';
-      expanded = false;
-    }
-
-    if (!expanded && hasOverflow){
-      body.style.maxHeight = `${target}px`;
-      body.classList.add('is-collapsed');
-    }
-
-    const showBtn = hasOverflow || expanded;
-    btn.hidden = !showBtn;
-    btn.textContent = expanded
-      ? uiText('common.viewLess', 'Ver menos')
-      : uiText('common.viewMore', 'Ver más');
-    btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
-  });
-}
-
-function initProcesosHeightSync(rootEl){
-  const root = (rootEl && typeof rootEl.querySelectorAll === 'function') ? rootEl : document;
-  const grids = root.querySelectorAll('.procesos-grid');
-
-  grids.forEach((grid) => {
-    const body = grid.querySelector('.dim-colBody');
-    const btn = grid.querySelector('.dim-expandBtn');
-    if (!body || !btn) return;
-
-    if (btn.dataset.bound !== '1'){
-      btn.dataset.bound = '1';
-      btn.addEventListener('click', () => {
-        body.dataset.expanded = (body.dataset.expanded === '1') ? '0' : '1';
-        syncProcesosGridHeights(root);
-      });
-    }
-  });
-
-  syncProcesosGridHeights(root);
-
-  if (!window.__procesosHeightResizeBound){
-    window.__procesosHeightResizeBound = true;
-    window.addEventListener('resize', () => {
-      const panel = document.getElementById('modelInfo');
-      if (panel) syncProcesosGridHeights(panel);
-    });
-  }
-}
-
-function renderGraficaProcesos(modelOrProcesos, options = {}){
-  const hasModelObj = !!(modelOrProcesos && typeof modelOrProcesos === 'object');
-  const procesos = hasModelObj ? getModelProcessMap(modelOrProcesos) : (modelOrProcesos || {});
-  const dimensiones = hasModelObj ? getModelDimensionMap(modelOrProcesos) : null;
-  const hasProcValues = Object.values(procesos || {}).some((v) => Number(v) > 0);
-  const includeDimensions = options.includeDimensions !== false;
-
-  const processOnlyEmptyHtml = `
-    <div class="mp-section">
-      <div class="grafica-procesos">
-        <h4 class="dim-title">${escapeHtml(uiText('graph.throughProcesses', 'A través de (procesos de cambio)'))}</h4>
-        <div class="dim-empty">${escapeHtml(uiText('graph.noProcesses', 'Sin procesos definidos.'))}</div>
-      </div>
-    </div>
-  `;
-
-  const processOnlyHtml = (filas) => `
-    <div class="mp-section">
-      <div class="grafica-procesos">
-        <h4 class="dim-title">${escapeHtml(uiText('graph.throughProcesses', 'A través de (procesos de cambio)'))}</h4>
-        ${filas}
-      </div>
-    </div>
-  `;
-
-  if(!procesos || typeof procesos !== 'object' || !hasProcValues){
-    if (!includeDimensions) return processOnlyEmptyHtml;
-    return `
-      <div class="mp-section">
-        <div class="procesos-grid">
-          <details class="mobile-graphDisclosure" data-mobile-graph="dimensions" open>
-            <summary>${escapeHtml(uiText('graph.changeDimensions', 'Dimensiones de cambio'))}</summary>
-            <div class="mobile-graphDisclosureBody">
-          <div class="dim-col">
-            <div class="dim-colBody" data-expanded="0">
-              ${renderDimensionesCambioChart(dimensiones, modelOrProcesos)}
-            </div>
-              <button class="dim-expandBtn" type="button" hidden aria-expanded="false">${escapeHtml(uiText('common.viewMore', 'Ver más'))}</button>
-          </div>
-            </div>
-          </details>
-          <details class="mobile-graphDisclosure" data-mobile-graph="processes" open>
-            <summary>${escapeHtml(uiText('graph.changeProcesses', 'Procesos de cambio'))}</summary>
-            <div class="mobile-graphDisclosureBody">
-          <div class="grafica-procesos">
-            <h4 class="dim-title">${escapeHtml(uiText('graph.throughProcesses', 'A través de (procesos de cambio)'))}</h4>
-            <div class="dim-empty">${escapeHtml(uiText('graph.noProcesses', 'Sin procesos definidos.'))}</div>
-          </div>
-            </div>
-          </details>
-        </div>
-      </div>
-    `;
-  }
-
-  const orden = ['RF', 'RE', 'AP', 'RI', 'N', 'I', 'AG', 'R'];
-  const labels = {
-    RF: changeProcessLabel('RF', 'Regular cuerpo'),
-    RE: changeProcessLabel('RE', 'Regular emociones'),
-    AP: changeProcessLabel('AP', 'Procesar experiencia emocional'),
-    RI: changeProcessLabel('RI', 'Transformar la relación con uno mismo'),
-    N: changeProcessLabel('N', 'Construir significado / narrativa'),
-    I: changeProcessLabel('I', 'Configurar identidad'),
-    AG: changeProcessLabel('AG', 'Ejercer agencia'),
-    R: changeProcessLabel('R', 'Transformar las relaciones')
-  };
-
-  const filas = orden.map((code) => {
-    const raw = Number(procesos?.[code]);
-    const valor = Number.isFinite(raw) ? Math.max(0, Math.min(4, raw)) : 0;
-    const width = (valor / 4) * 100;
-    const widthSafe = Math.max(0, Math.min(100, width));
-    const tip = labels[code] || code;
-    const justification = readProcessJustification(procesos, modelOrProcesos, code, tip);
-    const canOpen = !!justification;
-    const rowClass = `fila-proceso${canOpen ? '' : ' no-justification'}`;
-    const detailHtml = canOpen
-      ? `<div class="proceso-detail" data-proc-id="${code}" hidden>${escapeHtml(justification)}</div>`
-      : '';
-
-    return `
-      <div class="proceso-item" data-proc-id="${code}">
-        <button
-          type="button"
-          class="${rowClass}"
-          data-proc-id="${code}"
-          data-can-open="${canOpen ? '1' : '0'}"
-          aria-expanded="false">
-        <div class="label-proceso" title="${escapeHtml(tip)}">
-          <span class="proceso-codigo">${code}</span>
-          <span class="proceso-nombre">${escapeHtml(tip)}</span>
-        </div>
-        <div class="barra-container" title="${escapeHtml(tip)}">
-          <div class="barra" data-target-width="${widthSafe}" style="width:0%"></div>
-        </div>
-        <span class="proceso-percent">${Math.round(widthSafe)}%</span>
-        </button>
-        ${detailHtml}
-      </div>
-    `;
+  const rings = [.05, .1, .2, .4, .8].filter((share) => share < max * .92).slice(-2);
+  const gradient = `rose-${Math.random().toString(36).slice(2, 9)}`;
+  const labels = dims.map((d) => {
+    const rad = d.angle * Math.PI / 180;
+    return `<button type="button" class="ed-rose-label${Math.cos(rad) < 0 ? ' is-left' : ''}${d.share > 0 ? '' : ' is-zero'}" data-pick="${d.id}" aria-pressed="${d.id === ranked[0].id}" style="--x:${Math.cos(rad).toFixed(4)};--y:${Math.sin(rad).toFixed(4)}"><b>${d.value}</b><span>${escapeHtml(d.name)}</span>${d.contextual ? `<small>${escapeHtml(uiText('graph.contextual', 'Contextual'))}</small>` : ''}</button>`;
   }).join('');
+  const chart = `<div class="ed-perfil-chart ed-rose" role="group" aria-label="${escapeHtml(title)}">
+    <svg viewBox="-104 -104 208 208" aria-hidden="true">
+      <defs><radialGradient id="${gradient}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="${R}"><stop offset="0" stop-color="var(--pf-accent)" stop-opacity=".12"/><stop offset="1" stop-color="var(--pf-accent)" stop-opacity=".78"/></radialGradient></defs>
+      <circle class="ed-rose-ring is-outer" r="${R}"/>
+      ${dims.map((d) => `<path class="ed-rose-ring" d="M${point(d.angle - step / 2, HOLE)} L${point(d.angle - step / 2, R)}"/>`).join('')}
+      ${dims.map(petal).join('').replaceAll('#GRAD', `#${gradient}`)}
+      ${rings.map((share) => `<circle class="ed-rose-ring is-scale" r="${radius(share).toFixed(2)}"/><text class="ed-rose-scale" x="0" y="${(-radius(share) - 1.6).toFixed(2)}">${percent.format(share)}</text>`).join('')}
+    </svg>${labels}</div>`;
 
-  if (!includeDimensions){
-    return processOnlyHtml(filas);
-  }
+  const top = ranked.slice(0, 3);
+  const names = new Intl.ListFormat(MODELOS_LOCALE, { type:'conjunction' }).format(top.map((d) => d.name.toLocaleLowerCase(MODELOS_LOCALE)));
+  const lead = ranked.length > 3
+    ? uiText('graph.topShare', '{names} reúnen el {share} del peso del modelo.', {
+      names: names.charAt(0).toLocaleUpperCase(MODELOS_LOCALE) + names.slice(1),
+      share: percent.format(top.reduce((sum, d) => sum + d.share, 0))
+    })
+    : '';
+  const source = `<p class="ed-perfil-source"><span>${escapeHtml(uiText('architecture.source', 'Fuente'))}</span>${escapeHtml(uiText('graph.basedOnClassification', 'Basado en la clasificación descrita en'))} Hofmann, S. G., Hayes, S. C., &amp; Lorscheid, D. N. (2021). <em>Learning Process-Based Therapy: A Skills Training Manual for Targeting the Core Processes of Psychological Change in Clinical Practice</em>. Oakland, CA: New Harbinger Publications.</p>`;
+  return perfilFigure({ kind:'dimensiones', kicker, title, lead, chart, readings:dims, selected:ranked[0].id, source });
+}
 
-  return `
-    <div class="mp-section">
-      <div class="procesos-grid">
-        <details class="mobile-graphDisclosure" data-mobile-graph="dimensions" open>
-          <summary>${escapeHtml(uiText('graph.changeDimensions', 'Dimensiones de cambio'))}</summary>
-          <div class="mobile-graphDisclosureBody">
-        <div class="dim-col">
-          <div class="dim-colBody" data-expanded="0">
-            ${renderDimensionesCambioChart(dimensiones, modelOrProcesos)}
-          </div>
-          <button class="dim-expandBtn" type="button" hidden aria-expanded="false">${escapeHtml(uiText('common.viewMore', 'Ver más'))}</button>
-        </div>
-          </div>
-        </details>
-        <details class="mobile-graphDisclosure" data-mobile-graph="processes" open>
-          <summary>${escapeHtml(uiText('graph.changeProcesses', 'Procesos de cambio'))}</summary>
-          <div class="mobile-graphDisclosureBody">
-        <div class="grafica-procesos">
-          <h4 class="dim-title">${escapeHtml(uiText('graph.throughProcesses', 'A través de (procesos de cambio)'))}</h4>
-          ${filas}
-        </div>
-          </div>
-        </details>
-      </div>
-    </div>
-  `;
+const PROCESS_LEVELS = [['none', 'No se trabaja'], ['secondary', 'Secundario'], ['important', 'Importante'], ['core', 'Nuclear'], ['defining', 'Definitorio']];
+const processLevelName = (level) => uiText(`graph.level.${PROCESS_LEVELS[level][0]}`, PROCESS_LEVELS[level][1]);
+
+function renderProcesosCambio(model){
+  const procesos = getModelProcessMap(model);
+  const kicker = uiText('graph.changeProcesses', 'Procesos de cambio');
+  const title = uiText('graph.whichProcesses', 'Qué procesos moviliza');
+  const items = PROCESS_FILTERS.map(({ id, label }) => {
+    const raw = Number(procesos?.[id]);
+    const score = Number.isFinite(raw) ? Math.max(0, Math.min(4, raw)) : 0;
+    const name = changeProcessLabel(id, label);
+    // Un valor intermedio se dibuja en su sitio y se nombra por el nivel más próximo.
+    return { id, name, score, value:processLevelName(score > 0 ? Math.max(1, Math.round(score)) : 0), justification:readProcessJustification(procesos, model, id, name) };
+  });
+  if (!items.some((item) => item.score)) return perfilFigure({ kind:'procesos', kicker, title, lead:uiText('graph.noProcesses', 'Sin procesos definidos.') });
+
+  const selected = items.reduce((best, item) => item.score > best.score ? item : best).id;
+  const chart = `<div class="ed-perfil-chart ed-columns" role="group" aria-label="${escapeHtml(title)}">
+    <div class="ed-columns-axis" aria-hidden="true">${[4, 3, 2, 1].map((level) => `<span style="--l:${level / 4}">${escapeHtml(processLevelName(level))}</span>`).join('')}</div>
+    <div class="ed-columns-plot">${items.map((item) => `<button type="button" class="ed-column${item.score ? '' : ' is-zero'}" data-pick="${item.id}" aria-pressed="${item.id === selected}" style="--v:${item.score / 4}" aria-label="${escapeHtml(`${item.name}: ${item.value}`)}"><span class="ed-column-track"><i></i></span><span class="ed-column-name">${escapeHtml(item.name)}</span></button>`).join('')}</div>
+  </div>`;
+  return perfilFigure({ kind:'procesos', kicker, title, chart, readings:items, selected });
+}
+
+function renderGraficaProcesos(model, { includeDimensions = true } = {}){
+  return `<div class="ed-perfiles">${includeDimensions ? renderDimensionesCambioChart(getModelDimensionMap(model), model) : ''}${renderProcesosCambio(model)}</div>`;
+}
+
+// Selección compartida entre marca, etiqueta y lectura; los gráficos crecen al entrar en pantalla.
+function initPerfiles(rootEl){
+  const animate = 'IntersectionObserver' in window && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const observer = animate ? new IntersectionObserver((entries) => entries.forEach((entry) => {
+    if (!entry.isIntersecting) return;
+    entry.target.classList.remove('is-waiting');
+    observer.unobserve(entry.target);
+  }), { rootMargin:'0px 0px -18% 0px' }) : null;
+
+  rootEl?.querySelectorAll('.ed-perfil').forEach((figure) => {
+    const chart = figure.querySelector('.ed-perfil-chart');
+    if (!chart) return;
+    const select = (id) => {
+      figure.querySelectorAll('[data-pick]').forEach((mark) => {
+        mark.classList.toggle('is-on', mark.dataset.pick === id);
+        if (mark.matches('button')) mark.setAttribute('aria-pressed', String(mark.dataset.pick === id));
+      });
+      figure.querySelectorAll('[data-reading]').forEach((reading) => reading.classList.toggle('is-on', reading.dataset.reading === id));
+    };
+    const pick = (event) => {
+      const mark = event.target.closest?.('[data-pick]');
+      if (mark && (event.type !== 'pointerover' || event.pointerType === 'mouse')) select(mark.dataset.pick);
+    };
+    ['click', 'focusin', 'pointerover'].forEach((type) => chart.addEventListener(type, pick));
+    select(figure.querySelector('[data-reading].is-on')?.dataset.reading);
+    if (observer){ chart.classList.add('is-waiting'); observer.observe(chart); }
+  });
 }
 
 function renderSubDetailsList(items){
