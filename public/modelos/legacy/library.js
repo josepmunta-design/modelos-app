@@ -4889,7 +4889,10 @@ function localeTaxonomyLabel(group, value){
 }
 
 function schoolDisplayLabel(value){
-  return localeTaxonomyLabel('escuelas', value);
+  const label = localeTaxonomyLabel('escuelas', value);
+  // Sin traducción en la taxonomía, vale la de su colección.
+  const collection = MODELOS_LOCALE !== 'es' && label === String(value ?? '').trim() && collectionDefinitionForSchool(value);
+  return collection ? uiText(collection.labelKey, label) : label;
 }
 
 function isCanonicalSchoolName(value){
