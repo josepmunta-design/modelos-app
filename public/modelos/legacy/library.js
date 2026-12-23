@@ -12890,7 +12890,8 @@ const authorHTML =
       </section>` : ''}
 
       ${(isPublicRender || nTech || nProc || nSeq || nMicro) ? `
-      <section class="ed-chapter ed-alt" id="ed-section-practice" data-smh-section data-smh-label="${escapeHtml(uiText('fiche.practice', 'Práctica'))}">
+      <section class="ed-chapter ed-alt${modelSceneUrl(m, 'practica') ? ' has-scene' : ''}" id="ed-section-practice" data-smh-section data-smh-label="${escapeHtml(uiText('fiche.practice', 'Práctica'))}">
+        ${modelSceneUrl(m, 'practica') ? `<figure class="ed-scene">${modelSceneImg(modelSceneUrl(m, 'practica'), '(max-width:980px) 100vw, 75vw', 1672, 941)}${sceneCredit(false)}</figure>` : ''}
         <div class="ed-chap-head"><span class="ed-chap-num">04</span><div><p class="ed-chap-kicker">${escapeHtml(uiText('fiche.chapter', 'Capítulo'))}</p><h2 class="ed-chap-title">${escapeHtml(uiText('fiche.practice', 'La práctica'))}</h2></div></div>
         ${isPublicRender ? renderPublicLockedSection(uiText('fiche.techniquesAndMicro', 'Técnicas y microintervenciones'), 'practice') : `<div class="ed-practiceTools">
           <div class="ed-acc">
@@ -13226,6 +13227,24 @@ function renderFuncionamiento(model){
   </section>`;
 }
 
+/* PRUEBA: escenas por modelo. Si se adopta, el índice pasa a tmps-data
+   (Core/imagenes/escenas/index.json), como el de imágenes de vida. */
+const MODEL_SCENES = {
+  'terapia-gestalt-perls-1951': { caso:'caso-portada', escenas:['caso-escena-1', 'caso-escena-2', 'caso-escena-3'], practica:'practica-silla-vacia', epoca:'contexto-epoca', problema:'contexto-problema' }
+};
+function modelSceneUrl(model, key, index){
+  const entry = MODEL_SCENES[model?.id];
+  const file = index == null ? entry?.[key] : entry?.[key]?.[index];
+  return file ? `/assets/escenas/${model.id}/${file}.webp` : '';
+}
+function modelSceneImg(url, sizes, width, height){
+  return `<img src="${url}" srcset="${url.replace('.webp', '-m.webp')} 900w, ${url} ${width}w" sizes="${sizes}" width="${width}" height="${height}" alt="" loading="lazy" decoding="async">`;
+}
+function sceneCredit(people = true){
+  const text = people ? uiText('image.sceneCredit', 'Escena recreada con IA · personas ficticias') : uiText('image.stillCredit', 'Imagen creada con IA');
+  return `<figcaption class="ed-scene-credit">${escapeHtml(text)}</figcaption>`;
+}
+
 function renderCasoIlustrativo(model){
   const data = model?.casoIlustrativo;
   if (!data || typeof data !== 'object' || Array.isArray(data)) return '';
@@ -13236,7 +13255,9 @@ function renderCasoIlustrativo(model){
   if (!titulo || !escenas.length) return '';
 
   const texto = value => escapeHtml(typeof value === 'string' ? value.trim() : '');
-  return `<section class="ed-case" aria-labelledby="ed-case-title">
+  const portada = modelSceneUrl(model, 'caso');
+  return `<section class="ed-case${portada ? ' has-scene' : ''}" aria-labelledby="ed-case-title">
+    ${portada ? `<figure class="ed-scene">${modelSceneImg(portada, '(max-width:980px) 100vw, 75vw', 1672, 941)}${sceneCredit()}</figure>` : ''}
     <div class="ed-case-head">
       <p class="ed-case-kicker">${escapeHtml(uiText('fiche.illustrativeCase', 'Caso ilustrativo'))}</p>
       <div>
@@ -13250,8 +13271,10 @@ function renderCasoIlustrativo(model){
         ${data.situacion ? `<p class="ed-case-situation">${texto(data.situacion)}</p>` : ''}
         <ol class="ed-case-scenes">${escenas.map((escena, index) => {
           const parrafos = Array.isArray(escena.parrafos) ? escena.parrafos : [];
+          const still = modelSceneUrl(model, 'escenas', index);
           return `<li class="ed-case-scene">
-            <span class="ed-case-number">${String(index + 1).padStart(2, '0')}</span>
+            <div class="ed-case-side"><span class="ed-case-number">${String(index + 1).padStart(2, '0')}</span>
+            ${still ? `<div class="ed-case-still">${modelSceneImg(still, '(max-width:720px) 100vw, 32vw', 1536, 1024)}</div>` : ''}</div>
             <div class="ed-case-scene-body">
               <h4>${texto(escena.titulo)}</h4>
               ${parrafos.map(parrafo => {
@@ -13437,8 +13460,9 @@ function contextOriginMedia(key, title, model = null){
 }
 
 function contextOriginImageTag(key, title, model = null, headerImageUrl = ''){
-  const usesLifeZoom = key === 'problema';
-  const urls = usesLifeZoom
+  const scene = modelSceneUrl(model, key);
+  const usesLifeZoom = key === 'problema' && !scene;
+  const urls = scene ? [scene] : usesLifeZoom
     ? contextOriginImageUrls('vida', model)
     : contextOriginImageUrls(key, model);
   const [firstUrl, ...fallbackUrls] = urls;
@@ -13617,7 +13641,8 @@ function renderContextOriginSection(model, headerImageUrl = ''){
           <article class="mp-co-article">
             <div class="mp-co-hero">
               ${rows.map(row => `
-                <div class="mp-co-image" data-key="${escapeHtml(row.key)}">
+                <div class="mp-co-image${modelSceneUrl(model, row.key) ? ' is-scene' : ''}" data-key="${escapeHtml(row.key)}">
+                  ${modelSceneUrl(model, row.key) ? sceneCredit(row.key === 'problema').replaceAll('figcaption', 'p') : ''}
                   ${contextOriginImageTag(row.key, row.title.replace(/&[^;]+;/g, ''), model, headerImageUrl)}
                   ${row.key === 'epoca' ? contextOriginTimeline(model) : ''}
                 </div>

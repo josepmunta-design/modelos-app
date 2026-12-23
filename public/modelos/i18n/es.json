@@ -446,6 +446,8 @@
   ,"network.modelProfile": "Perfil del modelo"
   ,"network.noProfile": "Sin procesos ni dimensiones definidas."
   ,"network.closeGraph": "Cerrar gráfica"
+  ,"image.sceneCredit": "Escena recreada con IA · personas ficticias"
+  ,"image.stillCredit": "Imagen creada con IA"
   ,"image.aiNotice": "Foto recreada con IA a partir de imágenes públicas del autor, con fines educativos."
   ,"epistemology.label": "Epistemología"
   ,"epistemology.plural": "Epistemologías"

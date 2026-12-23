@@ -374,3 +374,43 @@
     justify-content:center;
   }
 }
+
+/* Escenas: imágenes a sangre que abren el caso y la práctica. */
+.atlas-enabled .ed-ficha { --ed-bleed:clamp(20px,4cqw,54px); }
+.ed-scene { position:relative; margin:0 calc(var(--ed-bleed) * -1); height:min(50cqw,680px); overflow:hidden; background:#0c0a0d; }
+.ed-scene img { display:block; width:100%; height:100%; object-fit:cover; object-position:center 30%; }
+.ed-scene::after { content:''; position:absolute; inset:0; background:
+  linear-gradient(0deg,var(--ed-sceneBg,#0c0a0d) 0%,color-mix(in srgb,var(--ed-sceneBg,#0c0a0d) 55%,transparent) 26%,transparent 58%),
+  linear-gradient(180deg,var(--ed-sceneBg,#0c0a0d) 0%,transparent 22%),
+  linear-gradient(90deg,color-mix(in srgb,var(--ed-sceneBg,#0c0a0d) 88%,transparent) 0%,color-mix(in srgb,var(--ed-sceneBg,#0c0a0d) 50%,transparent) 36%,transparent 62%); }
+.ed-scene-credit { position:absolute; z-index:1; right:var(--ed-bleed); bottom:16px; margin:0; color:rgba(244,238,228,.62); font-size:.75rem; line-height:1.4; }
+.ed-ficha .ed-case.has-scene { padding-top:0; border-top:0; }
+.ed-case.has-scene .ed-case-head { position:relative; z-index:1; display:block; max-width:600px; margin-top:-250px; min-height:220px; }
+.ed-case.has-scene .ed-case-kicker { margin-bottom:16px; }
+.ed-case.has-scene .ed-case-summary { color:rgba(244,238,228,.86); }
+.ed-chapter.has-scene { --ed-sceneBg:#0e0c10; padding-top:0; }
+.ed-chapter.has-scene > .ed-scene { height:min(50cqw,520px); }
+.ed-chapter.has-scene > .ed-chap-head { position:relative; z-index:1; margin-top:-104px; }
+/* Época y problema: la foto entera arriba y el texto debajo, no recortada tras él. */
+.ed-ficha .mp-co-image.is-scene { inset:0 0 auto; height:auto; aspect-ratio:16 / 9; }
+.ed-ficha .mp-co-image.is-scene img { width:100%; height:100%; object-fit:cover; object-position:center; filter:none; }
+.ed-ficha .mp-co-image.is-scene::after { background:linear-gradient(0deg,#151014 0%,rgba(21,16,20,.72) 16%,transparent 46%); }
+.ed-ficha .mp-co-image.is-scene .ed-scene-credit { z-index:4; top:16px; left:20px; right:auto; bottom:auto; text-shadow:0 1px 8px rgba(0,0,0,.8); }
+.ed-ficha .mp-co-image.is-scene .mp-co-timeline { display:none; }
+.ed-ficha .mp-co-article:has(.mp-co-image.is-scene) { container:co-article / inline-size; }
+.ed-ficha .mp-co-radio[data-key="epoca"]:checked ~ .mp-co-layout .mp-co-hero:has(.is-scene[data-key="epoca"]) .mp-co-copy,
+.ed-ficha .mp-co-radio[data-key="problema"]:checked ~ .mp-co-layout .mp-co-hero:has(.is-scene[data-key="problema"]) .mp-co-copy { width:100%; justify-content:flex-start; margin-top:calc(56.25cqw - 90px); }
+.ed-case-still { margin-top:22px; overflow:hidden; border-radius:4px; }
+.ed-case-still img { display:block; width:100%; height:auto; }
+@container atlas-profile (max-width: 720px) {
+  .ed-scene, .ed-chapter.has-scene > .ed-scene { height:75cqw; }
+  .ed-scene img { object-position:78% center; }
+  .ed-scene::after { background:
+    linear-gradient(0deg,var(--ed-sceneBg,#0c0a0d) 0%,transparent 45%),
+    linear-gradient(180deg,var(--ed-sceneBg,#0c0a0d) 0%,transparent 16%); }
+  .ed-scene-credit { top:14px; bottom:auto; }
+  .ed-case.has-scene .ed-case-head { max-width:none; min-height:0; margin-top:-44px; }
+  .ed-chapter.has-scene > .ed-chap-head { margin-top:-64px; }
+  .ed-case-side { display:flex; flex-direction:column; }
+  .ed-case-still { margin:14px 0 12px; }
+}

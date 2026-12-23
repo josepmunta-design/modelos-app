@@ -446,6 +446,8 @@
   ,"network.modelProfile": "Model profile"
   ,"network.noProfile": "No processes or dimensions defined."
   ,"network.closeGraph": "Close graph"
+  ,"image.sceneCredit": "Scene recreated with AI · fictional people"
+  ,"image.stillCredit": "Image created with AI"
   ,"image.aiNotice": "Image recreated with AI from publicly available images of the author, for educational purposes."
   ,"epistemology.label": "Epistemology"
   ,"epistemology.plural": "Epistemologies"
