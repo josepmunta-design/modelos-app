@@ -48,6 +48,27 @@ const firstAuthors = (model, locale = 'es') => String(model.autores || '').split
 const byYear = (a, b) => (a.year || 9999) - (b.year || 9999) || a.label.localeCompare(b.label);
 const byWeight = (a, b) => (b.importance || 0) - (a.importance || 0) || byYear(a, b);
 
+// Se ejecuta en la página, pegado a la cabecera: elige al azar la ficha con la que
+// se abre, distinta de la última vez. Ninguna foto lleva `src` en el HTML porque
+// el navegador se adelantaría a descargar una que quizá no toca.
+export const PICKER = `(function (doc) {
+  var slides = doc.querySelectorAll('.show-slide'), frames = doc.querySelectorAll('.show-frame'), key = 'tmps.portada', last = -1;
+  try { last = parseInt(localStorage.getItem(key), 10); } catch (error) {}
+  var repeats = slides.length > 1 && last >= 0 && last < slides.length;
+  var pick = Math.floor(Math.random() * (slides.length - (repeats ? 1 : 0)));
+  if (repeats && pick >= last) pick++;
+  try { localStorage.setItem(key, pick); } catch (error) {}
+  for (var i = 0; i < slides.length; i++) {
+    slides[i].classList.toggle('is-active', i === pick);
+    slides[i].inert = i !== pick;
+    frames[i].setAttribute('aria-pressed', String(i === pick));
+  }
+  var img = slides[pick].querySelector('img');
+  img.fetchPriority = 'high';
+  img.srcset = img.dataset.srcset; img.src = img.dataset.src;
+  img.removeAttribute('data-srcset'); img.removeAttribute('data-src');
+})(document);`;
+
 export function renderBillboard(models, data, locale = 'es') {
   const copy = COPY[locale], base = locale === 'en' ? '/en/models/' : '/modelos/';
   const missing = portada.destacados.filter(id => !models.some(model => model.id === id));
@@ -57,18 +78,18 @@ export function renderBillboard(models, data, locale = 'es') {
   const fact = (label, value) => value ? `<div><dt>${label}</dt><dd>${escapeHtml(value)}</dd></div>` : '';
   const slide = (model, index) => {
     const url = data.image(model.id), href = base + encodeURIComponent(model.id);
-    // Solo la primera se descarga al entrar; el resto, al elegirla.
-    const sources = index ? `data-src="${url}" data-srcset="${srcset(url)}"` : `src="${url}" srcset="${srcset(url)}" fetchpriority="high"`;
-    return `<article class="show-slide${index ? '' : ' is-active'}" id="showSlide${index}" style="--schoolColor:${color(model)}"${index ? ' inert' : ''}>
-      <div class="show-slide-image"><img ${sources} sizes="100vw" width="1600" height="900" alt=""></div>
+    // Sin JavaScript se ve la primera.
+    const fallback = index ? '' : `<noscript><style>#showSlide0{opacity:1;visibility:visible}</style><img src="${url}" width="1600" height="900" alt=""></noscript>`;
+    return `<article class="show-slide" id="showSlide${index}" style="--schoolColor:${color(model)}"${index ? ' inert' : ''}>
+      <div class="show-slide-image">${fallback}<img data-src="${url}" data-srcset="${srcset(url)}" sizes="100vw" width="1600" height="900" alt=""></div>
       <div class="show-slide-copy"><p class="show-eyebrow">${escapeHtml(model.grupo)}</p>
         <h2 class="show-title"><a href="${href}" data-model-id="${escapeHtml(model.id)}">${escapeHtml(model.label)}</a></h2>
         ${model.frase ? `<p class="show-quote">${escapeHtml(model.frase)}</p>` : ''}
         <dl class="show-facts">${fact(copy.author, firstAuthors(model, locale))}${fact(copy.place, model.ciudad)}${fact(copy.year, model.year)}</dl>
         <a class="show-open" href="${href}" data-model-id="${escapeHtml(model.id)}" tabindex="-1" aria-hidden="true">${copy.open}</a></div></article>`;
   };
-  const frame = (model, index) => `<button type="button" class="show-frame" data-slide="${index}" aria-pressed="${!index}" aria-label="${copy.show} ${escapeHtml(model.label)}" style="--schoolColor:${color(model)}"><img data-src="${stillUrl(data.image(model.id))}" width="640" height="360" alt="" decoding="async"><span>${escapeHtml(model.year)}</span></button>`;
-  return `<div class="show-billboard" role="group" aria-label="${copy.featured}">${slides.map(slide).join('')}<div class="show-frames">${slides.map(frame).join('')}</div><p class="show-credit">${copy.credit}</p></div>`;
+  const frame = (model, index) => `<button type="button" class="show-frame" data-slide="${index}" aria-pressed="false" aria-label="${copy.show} ${escapeHtml(model.label)}" style="--schoolColor:${color(model)}"><img data-src="${stillUrl(data.image(model.id))}" width="640" height="360" alt="" decoding="async"><span>${escapeHtml(model.year)}</span></button>`;
+  return `<div class="show-billboard" role="group" aria-label="${copy.featured}">${slides.map(slide).join('')}<div class="show-frames">${slides.map(frame).join('')}</div><p class="show-credit">${copy.credit}</p><script data-picker>${PICKER}</script></div>`;
 }
 
 export function renderRows(models, data, locale = 'es', labels = {}) {

@@ -2,7 +2,8 @@ import { plainStyles } from './critical-css.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import test from 'node:test';
-import { portada, renderBillboard, renderRows, schoolStill } from './build-showcase.mjs';
+import vm from 'node:vm';
+import { PICKER, portada, renderBillboard, renderRows, schoolStill } from './build-showcase.mjs';
 import { renderEnglishLibraryPage, renderSchoolPage, renderSpanishLibraryPage } from './build-model-pages.mjs';
 import { escuelas, schoolColor } from './seo-navigation.mjs';
 
@@ -17,14 +18,41 @@ const MODELS = [
 const DATA = { image: id => `/atlas/generated-data/files/${id}.webp`, tags: id => id === 'tres' ? { foco: ['trauma'] } : {} };
 const ids = html => [...html.matchAll(/class="show-card"[^>]*data-model-id="([^"]+)"/g)].map(match => match[1]);
 
-test('la cabecera destaca las fichas elegidas y solo descarga la primera imagen grande', () => {
+test('la cabecera destaca las fichas elegidas y no adelanta ninguna imagen grande', () => {
   const html = renderBillboard(MODELS, DATA);
   assert.equal((html.match(/<article/g) || []).length, 2);
-  assert.equal((html.match(/fetchpriority="high"/g) || []).length, 1);
-  assert.equal((html.match(/data-srcset=/g) || []).length, 1);
+  const live = html.replace(/<noscript>[\s\S]*?<\/noscript>|<script[\s\S]*?<\/script>/g, '');
+  assert.equal((live.match(/ data-srcset=/g) || []).length, 2);
+  assert.doesNotMatch(live, / src="|is-active/);
   assert.match(html, /Frase &lt;uno&gt;\./);
   assert.match(html, /<dd>A y B<\/dd>/);
   assert.match(html, /Imagen recreada con IA/);
+});
+
+test('la portada abre con una ficha al azar que no repite la anterior', () => {
+  const visit = (storage, count = portada.destacados.length) => {
+    const element = () => ({ attrs: {}, on: false, dataset: { src: 'a', srcset: 'b' }, setAttribute(name, value) { this.attrs[name] = value; }, removeAttribute() {} });
+    const slides = Array.from({ length: count }, () => {
+      const slide = element(), img = element();
+      return Object.assign(slide, { img, classList: { toggle: (_name, on) => { slide.on = on; } }, querySelector: () => img });
+    });
+    const frames = slides.map(element);
+    vm.runInNewContext(PICKER, { localStorage: storage, document: { querySelectorAll: selector => selector === '.show-slide' ? slides : frames } });
+    const active = slides.findIndex(slide => slide.on);
+    assert.equal(slides.filter(slide => slide.on).length, 1);
+    assert.deepEqual(slides.map(slide => slide.inert), slides.map((_slide, i) => i !== active));
+    assert.deepEqual(frames.map(frame => frame.attrs['aria-pressed']), slides.map((_slide, i) => String(i === active)));
+    assert.deepEqual(slides.map(slide => !!slide.img.src), slides.map((_slide, i) => i === active));
+    return active;
+  };
+  let saved = null, previous = -1;
+  const storage = { getItem: () => saved, setItem: (_key, value) => { saved = String(value); } }, seen = new Set();
+  for (let i = 0; i < 300; i++) { const active = visit(storage); assert.notEqual(active, previous); seen.add(previous = active); }
+  assert.equal(seen.size, portada.destacados.length);
+  saved = '99'; visit(storage);
+  saved = '0'; assert.equal(visit(storage, 1), 0);
+  // Con el almacenamiento bloqueado también elige.
+  visit({ getItem() { throw new Error('no'); }, setItem() { throw new Error('no'); } });
 });
 
 test('las filas recogen todos los modelos de la lista, y solo esos', () => {

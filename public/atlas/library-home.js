@@ -88,6 +88,12 @@ export function createLibraryHome({ library, sidebar, showSchool, openModel, onT
       .then(response => { if (!response.ok) throw new Error(`HTTP ${response.status}`); return response.text(); })
       .then(html => {
         if (!node('libraryHome')) sidebar.insertAdjacentHTML('afterbegin', html);
+        // Un script insertado como texto no se ejecuta: se repone el que elige la ficha destacada.
+        const picker = sidebar.querySelector('script[data-picker]');
+        if (picker) {
+          const live = document.createElement('script');
+          live.textContent = picker.textContent; picker.replaceWith(live);
+        }
         window.TMPS_MODELOS_I18N?.translateDom(node('libraryHome'));
         window.listaEspera?.iniciar();
         prepareRows();
