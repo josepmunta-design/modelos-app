@@ -30,9 +30,17 @@ export const FIGURES = {
     { kind:'movil', module:'ciclo-sintoma-regulacion-estructural-minuchin', image:'movil-pared' },
     { kind:'horizonte', module:'estructural-formulaciones-evidencia', image:'evidencia-lamparas', order:[0, 1, 2], above:0, below:1 },
   ],
+  // Rogers: las patatas del sótano (A Way of Being), los dos círculos del self y la
+  // experiencia (Client-Centered Therapy) y el río (On Becoming a Person).
+  'terapia-centrada-en-la-persona-rogers-1951': [
+    { kind:'sotano', module:'mapa-condiciones-cambio-terapia-centrada-persona', image:'sotano-sombra', lit:'sotano-luz' },
+    { kind:'circulos', module:'mapa-condiciones-cambio-terapia-centrada-persona', node:'incongruencia', from:'condiciones-valor', stops:['incongruencia', 'simbolizacion-experiencia', 'congruencia-self'] },
+    { kind:'rio', module:'taxonomia-persona-plenamente-funcional-rogers', image:'rio-hielo', flow:'rio-corriente' },
+    { kind:'ondas', module:'linea-tiempo-evolucion-enfoque-rogers', image:'lago-ondas' },
+  ],
 };
 // Escenas propias de un modelo: figures-<nombre>.js y .css, que solo baja su ficha.
-const PACKS = { 'psicoanalisis-clasico-freud':'freud', 'terapia-familiar-estructural-1965':'minuchin' };
+const PACKS = { 'psicoanalisis-clasico-freud':'freud', 'terapia-familiar-estructural-1965':'minuchin', 'terapia-centrada-en-la-persona-rogers-1951':'rogers' };
 
 export const calm = matchMedia('(prefers-reduced-motion: reduce)');
 export const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -399,7 +407,7 @@ export async function mountFigures(section, modelId, modules, t){
   } catch (error){ wrap.remove(); throw error; }
   const index = document.createElement('div');
   index.className = 'fig-index';
-  index.innerHTML = script.map((cfg, i) => `<a href="#figura-${i + 1}"><svg viewBox="0 0 40 40" aria-hidden="true">${glyphs[cfg.kind]}</svg><span>${esc(byId.get(cfg.module).titulo)}</span></a>`).join('');
+  index.innerHTML = script.map((cfg, i) => `<a href="#figura-${i + 1}"><svg viewBox="0 0 40 40" aria-hidden="true">${glyphs[cfg.kind]}</svg><span>${esc(cfg.node ? title(byId.get(cfg.module).datos.find((item) => item.id === cfg.node)) : byId.get(cfg.module).titulo)}</span></a>`).join('');
   index.addEventListener('click', (event) => {
     const link = event.target.closest('a'); if (!link) return;
     event.preventDefault(); section.querySelector(link.hash).scrollIntoView({ behavior:calm.matches ? 'auto' : 'smooth', block:'start' });
