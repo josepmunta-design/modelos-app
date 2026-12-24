@@ -21,6 +21,11 @@ test('cada tipo de escena tiene montaje e icono', async () => {
   }
 });
 
+test('las escenas se montan una sola vez y solo en su propia sección', () => {
+  assert.match(read('public/modelos/legacy/library.js'), /const figureSection = [^;]*querySelector\('\.ed-architecture'\);\s*if \(figureSection\) import\('\/atlas\/figures\.js'\)/);
+  assert.match(read('public/atlas/figures.js'), /section\.dataset\.figures\) return;[^\n]*\n\s*section\.dataset\.figures = modelId/);
+});
+
 test('cada escena con imagen tiene sus dos tamaños', () => {
   for (const [model, scenes] of Object.entries(FIGURES)) for (const { image } of scenes){
     if (image) for (const size of ['', '-m']) assert.ok(fs.existsSync(file(`public/assets/escenas/${model}/${image}${size}.webp`)), `${model}/${image}${size}`);

@@ -364,9 +364,10 @@ function loadStyles(href){
   });
 }
 
-export async function mountFigures(host, modelId, modules, t){
-  const script = FIGURES[modelId], section = host.querySelector('.ed-architecture');
-  if (!script || !section) return;
+export async function mountFigures(section, modelId, modules, t){
+  const script = FIGURES[modelId];
+  if (!script || !section?.isConnected || section.dataset.figures) return; // otra ficha, o ya montada
+  section.dataset.figures = modelId;
   const name = PACKS[modelId];
   const [pack] = await Promise.all([name ? import(`/atlas/figures-${name}.js`) : null, loadStyles('/atlas/figures.css'), name && loadStyles(`/atlas/figures-${name}.css`)]);
   const kinds = { ...KINDS, ...pack?.KINDS }, glyphs = { ...GLYPHS, ...pack?.GLYPHS };

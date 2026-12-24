@@ -12953,7 +12953,9 @@ if (window.__SMH){
 hydratePrivateProxyImages(modelInfoEl);
 bindSpecialModelModules(modelInfoEl);
 // Arquitectura en escenas: se descarga solo en las fichas que tienen guion.
-if (FIGURE_MODELS.has(m.id)) import('/atlas/figures.js').then(({ mountFigures }) => mountFigures(modelInfoEl, m.id, getSpecialModelModules(m), uiText)).catch((error) => console.warn('Sin escenas de arquitectura:', error));
+// La ficha se dibuja varias veces: cada vez se monta solo en la sección que acaba de crear.
+const figureSection = FIGURE_MODELS.has(m.id) && modelInfoEl.querySelector('.ed-architecture');
+if (figureSection) import('/atlas/figures.js').then(({ mountFigures }) => mountFigures(figureSection, m.id, getSpecialModelModules(m), uiText)).catch((error) => console.warn('Sin escenas de arquitectura:', error));
 bindModelInfluenceGraph(modelInfoEl);
 hydrateModelInfluenceGraph(modelInfoEl, m).catch((e) => {
   console.warn('No se pudo cargar el graph de influencias:', e);
