@@ -2800,6 +2800,8 @@ try{
   GH_SCHOOLS = Array.isArray(GH_SCHOOLS) ? GH_SCHOOLS : [];
 }
 
+// Modelos con guion en /atlas/figures.js (FIGURES).
+const FIGURE_MODELS = new Set(['act-hayes-strosahl-wilson-1999']);
 const SPECIAL_MODULE_TYPES = new Set([
   'taxonomia', 'jerarquia', 'ciclo', 'mapa', 'matriz',
   'lineaTiempo', 'arbolDecision', 'continuo', 'genograma'
@@ -12950,6 +12952,8 @@ if (window.__SMH){
 }
 hydratePrivateProxyImages(modelInfoEl);
 bindSpecialModelModules(modelInfoEl);
+// Arquitectura en escenas: se descarga solo en las fichas que tienen guion.
+if (FIGURE_MODELS.has(m.id)) import('/atlas/figures.js').then(({ mountFigures }) => mountFigures(modelInfoEl, m.id, getSpecialModelModules(m), uiText)).catch((error) => console.warn('Sin escenas de arquitectura:', error));
 bindModelInfluenceGraph(modelInfoEl);
 hydrateModelInfluenceGraph(modelInfoEl, m).catch((e) => {
   console.warn('No se pudo cargar el graph de influencias:', e);
