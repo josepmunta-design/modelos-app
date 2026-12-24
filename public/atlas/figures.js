@@ -24,9 +24,15 @@ export const FIGURES = {
     { kind:'surco', module:'ciclo-repeticion-retorno-reprimido-freud', image:'ciclo-circulo-pisado' },
     { kind:'estratos', module:'lineaTiempo-evolucion-conceptual-freud', image:'evolucion-estratos' },
   ],
+  'terapia-familiar-estructural-1965': [
+    { kind:'sillas', module:'genograma-estructural-minuchin', plans:'taxonomia-configuraciones-estructurales-minuchin', moves:'matriz-intervencion-estructural-minuchin', image:'sillas-suelo' },
+    { kind:'puerta', module:'continuo-limites-estructurales-minuchin', image:'puerta-vano' },
+    { kind:'movil', module:'ciclo-sintoma-regulacion-estructural-minuchin', image:'movil-pared' },
+    { kind:'horizonte', module:'estructural-formulaciones-evidencia', image:'evidencia-lamparas', order:[0, 1, 2], above:0, below:1 },
+  ],
 };
 // Escenas propias de un modelo: figures-<nombre>.js y .css, que solo baja su ficha.
-const PACKS = { 'psicoanalisis-clasico-freud':'freud' };
+const PACKS = { 'psicoanalisis-clasico-freud':'freud', 'terapia-familiar-estructural-1965':'minuchin' };
 
 export const calm = matchMedia('(prefers-reduced-motion: reduce)');
 export const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));

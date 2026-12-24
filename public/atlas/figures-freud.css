@@ -1,5 +1,4 @@
 /* Escenas de Freud (figures-freud.js). Lo común está en figures.css. */
-.ed-ficha .fig .fig-said{ color:#efe6da; font:400 1.28rem/1.32 var(--arch-serif); text-wrap:pretty; }
 .fig:is(.fig-umbral,.fig-amos,.fig-cauces,.fig-marcha) canvas{ position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
 .fig:is(.fig-umbral,.fig-cauces,.fig-marcha,.fig-surco,.fig-estratos) .fig-stage > .fig-credit{ position:absolute; right:var(--ed-bleed); bottom:14px; }
 
@@ -20,11 +19,6 @@
 .ed-ficha .fig-umbral .fig-said{ margin-top:20px; color:#f7f1e8; }
 .fig .fig-place{ position:absolute; min-height:44px; padding:0 10px; color:#f7f1e8; font:400 1.4rem/1 var(--arch-serif); text-shadow:0 0 14px #080709,0 0 8px #080709,0 0 3px #080709; transform:translate(-50%,-50%); }
 .fig-place:hover,.fig-place[aria-pressed="true"]{ text-decoration:underline; text-decoration-color:var(--ed-accent); text-decoration-thickness:2px; text-underline-offset:7px; }
-.fig-forms{ display:grid; gap:18px; margin-top:24px; }
-.fig-forms > div{ display:flex; flex-wrap:wrap; gap:0 20px; }
-.ed-ficha .fig-forms h4{ flex-basis:100%; color:color-mix(in srgb,var(--ed-accent) 45%,#f4eee4); font-size:1.18rem; }
-.fig-forms button{ min-height:36px; text-align:left; }
-.fig-forms button:hover,.fig-forms button[aria-pressed="true"]{ color:#fff; text-decoration:underline; text-decoration-color:var(--ed-accent); text-decoration-thickness:2px; text-underline-offset:6px; }
 .ed-ficha .fig-umbral > .fig-source{ grid-area:3/1/4/-1; margin:0; padding:18px 0 40px; }
 
 /* ---- Amos ---- */
@@ -125,7 +119,6 @@
 .ed-ficha .fig-estratos > .fig-source{ margin:0; padding:20px 0 48px; }
 
 @container atlas-profile (max-width:900px){
-  .ed-ficha .fig .fig-said{ font-size:1.16rem; }
   .fig:is(.fig-umbral,.fig-amos,.fig-surco){ display:flex; flex-direction:column; align-items:stretch; }
   .fig:is(.fig-cauces,.fig-marcha,.fig-estratos) > .fig-copy{ grid-template-columns:1fr; }
   .ed-ficha .fig-cauces .fig-said{ grid-column:1; }
