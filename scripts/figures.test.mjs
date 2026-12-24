@@ -34,7 +34,7 @@ test('cada escena con imagen tiene sus dos tamaños', () => {
 
 test('los textos de las escenas existen en los dos idiomas', () => {
   const code = fs.readdirSync(file('public/atlas/')).filter((name) => /^figures.*\.js$/.test(name)).map((name) => read(`public/atlas/${name}`)).join('\n');
-  const keys = [...new Set([...code.matchAll(/(?:\bt|say|label)\((?:ctx, )?'(figures\.\w+)'/g)].map((match) => match[1]))];
+  const keys = [...new Set([...code.matchAll(/'(figures\.\w+)'/g)].map((match) => match[1]))];
   assert.ok(keys.length > 5);
   for (const lang of ['es', 'en']){
     const words = JSON.parse(read(`public/modelos/i18n/${lang}.json`));

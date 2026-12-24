@@ -29,6 +29,15 @@
 .ed-ficha .fig .fig-source{ position:relative; margin-top:34px; color:var(--ed-mut2); font-size:.86rem; line-height:1.5; }
 .fig-source span{ margin-right:8px; color:var(--ed-mut); }
 
+/* ---- Frase de contexto, listas de casos y rótulos de columna ---- */
+.ed-ficha .fig .fig-said{ color:#efe6da; font:400 1.28rem/1.32 var(--arch-serif); text-wrap:pretty; }
+.fig-forms{ display:grid; gap:18px; margin-top:24px; }
+.fig-forms > div{ display:flex; flex-wrap:wrap; gap:0 20px; }
+.ed-ficha .fig-forms h4{ flex-basis:100%; color:color-mix(in srgb,var(--ed-accent) 45%,#f4eee4); font-size:1.18rem; }
+.fig-forms button{ min-height:36px; text-align:left; }
+.fig-forms button:hover,.fig-forms button[aria-pressed="true"]{ color:#fff; text-decoration:underline; text-decoration-color:var(--ed-accent); text-decoration-thickness:2px; text-underline-offset:6px; }
+.ed-ficha .fig .fig-column{ margin-bottom:8px; color:color-mix(in srgb,var(--ed-accent) 45%,#f4eee4); font-size:.92rem; line-height:1.35; }
+
 /* ---- Red de hilos ---- */
 .fig-red{ display:grid; grid-template-columns:minmax(290px,.44fr) minmax(0,1fr); column-gap:clamp(20px,3cqw,48px); }
 .fig-red > .fig-copy{ grid-row:1 / span 2; }
@@ -185,6 +194,7 @@
 
 /* ---- Estrecho ---- */
 @container atlas-profile (max-width:900px){
+  .ed-ficha .fig .fig-said{ font-size:1.16rem; }
   .fig-index{ grid-template-columns:1fr 1fr; }
   .fig:is(.fig-red,.fig-abertura){ display:block; }
   .fig:is(.fig-horizonte,.fig-bifurcacion,.fig-cuerda) > .fig-copy{ grid-template-columns:1fr; }
