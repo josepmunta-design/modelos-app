@@ -38,9 +38,17 @@ export const FIGURES = {
     { kind:'rio', module:'taxonomia-persona-plenamente-funcional-rogers', image:'rio-hielo', flow:'rio-corriente' },
     { kind:'ondas', module:'linea-tiempo-evolucion-enfoque-rogers', image:'lago-ondas' },
   ],
+  // Ellis: su demostración de los once dólares y las comparaciones de los manuales de REBT.
+  'rebt-terapia-racional-emotiva-ellis': [
+    { kind:'dinero', module:'arquitectura-abcde-rebt', image:'dinero-mesa' },
+    { kind:'ventana', module:'demandas-y-derivados-rebt', image:'ventana-verano' },
+    { kind:'cesta', module:'matriz-creencias-racionales-rebt', image:'cesta-fruta', rotten:'cesta-podrida' },
+    { kind:'giro', module:'continuo-emociones-negativas-rebt' },
+    { kind:'espejo', module:'ciclo-perturbacion-secundaria-rebt', image:'espejo-lampara' },
+  ],
 };
 // Escenas propias de un modelo: figures-<nombre>.js y .css, que solo baja su ficha.
-const PACKS = { 'psicoanalisis-clasico-freud':'freud', 'terapia-familiar-estructural-1965':'minuchin', 'terapia-centrada-en-la-persona-rogers-1951':'rogers' };
+const PACKS = { 'psicoanalisis-clasico-freud':'freud', 'terapia-familiar-estructural-1965':'minuchin', 'terapia-centrada-en-la-persona-rogers-1951':'rogers', 'rebt-terapia-racional-emotiva-ellis':'ellis' };
 
 export const calm = matchMedia('(prefers-reduced-motion: reduce)');
 export const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -70,7 +78,7 @@ export function live(stage, canvas, draw, resized){
     pen.setTransform(ratio, 0, 0, ratio, 0, 0); resized?.(width, height); paint();
   }).observe(stage);
   watch(stage, (on) => { visible = on; if (on && !calm.matches && !frame) frame = requestAnimationFrame(loop); }, .1);
-  return () => { if (calm.matches) paint(); }; // sin movimiento: se repinta en cada cambio
+  return (now) => { if (now || calm.matches) paint(); }; // sin movimiento: se repinta en cada cambio
 }
 export function accentOf(element){
   const pen = Object.assign(document.createElement('canvas'), { width:1, height:1 }).getContext('2d');
@@ -83,6 +91,10 @@ export const picture = (ctx, name, position = 'center') => {
   return `<img src="${url}" srcset="${url.replace('.webp', '-m.webp')} 900w, ${url} 1672w" sizes="100vw" width="1672" height="941" alt="" loading="lazy" decoding="async" style="object-position:${position}">`;
 };
 export const heading = (module) => `<h3>${esc(module.titulo)}</h3>${module.descripcion ? `<p>${esc(module.descripcion)}</p>` : ''}`;
+export const say = (ctx, key, fallback) => `<p class="fig-said">${esc(ctx.t(key, fallback))}</p>`;
+export const press = (buttons, on) => buttons.forEach((button) => button.setAttribute('aria-pressed', button === on));
+// Lleva un punto de la foto (0-1) a la escena, con la foto cubriéndola desde px, py; devuelve también su ancho.
+export const cover = (w, h, px = .5, py = .5, ratio = 1672 / 941) => { const W = Math.max(w, h * ratio), H = W / ratio; return (x, y) => [x * W - (W - w) * px, y * H - (H - h) * py, W]; };
 export const credit = (ctx) => `<span class="fig-credit">${esc(ctx.t('figures.imageCredit', 'Imagen creada con IA'))}</span>`;
 const sources = (ctx, modules) => {
   const list = [...new Set(modules.map((module) => module?.fuente).filter(Boolean))];

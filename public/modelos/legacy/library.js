@@ -2801,7 +2801,7 @@ try{
 }
 
 // Modelos con guion en /atlas/figures.js (FIGURES).
-const FIGURE_MODELS = new Set(['act-hayes-strosahl-wilson-1999', 'psicoanalisis-clasico-freud', 'terapia-familiar-estructural-1965', 'terapia-centrada-en-la-persona-rogers-1951']);
+const FIGURE_MODELS = new Set(['act-hayes-strosahl-wilson-1999', 'psicoanalisis-clasico-freud', 'terapia-familiar-estructural-1965', 'terapia-centrada-en-la-persona-rogers-1951', 'rebt-terapia-racional-emotiva-ellis']);
 const SPECIAL_MODULE_TYPES = new Set([
   'taxonomia', 'jerarquia', 'ciclo', 'mapa', 'matriz',
   'lineaTiempo', 'arbolDecision', 'continuo', 'genograma'
