@@ -13,29 +13,63 @@ export const FIGURES = {
     { kind:'bifurcacion', module:'arbol-workability', image:'eleccion-bifurcacion', sides:['right', 'left'] },
     { kind:'cuerda', module:'linea-raices-act' },
   ],
+  // Las imágenes son del propio Freud: las dos habitaciones y el pueblo en marcha
+  // (Conferencias XIX y XXII), los tres amos (El yo y el ello), la corriente con el
+  // cauce obstruido (Tres ensayos) y la excavación (Construcciones en el análisis).
+  'psicoanalisis-clasico-freud': [
+    { kind:'umbral', module:'jerarquia-modelo-topografico-freud', forms:'taxonomia-formaciones-inconsciente-freud', image:'umbral-dos-habitaciones' },
+    { kind:'amos', module:'mapa-arquitectura-conflicto-psiquico-freud' },
+    { kind:'cauces', module:'taxonomia-defensas-destinos-pulsion-freud', image:'cauces-dique' },
+    { kind:'marcha', module:'matriz-fases-libidinales-freud', image:'fases-marcha' },
+    { kind:'surco', module:'ciclo-repeticion-retorno-reprimido-freud', image:'ciclo-circulo-pisado' },
+    { kind:'estratos', module:'lineaTiempo-evolucion-conceptual-freud', image:'evolucion-estratos' },
+  ],
 };
+// Escenas propias de un modelo: figures-<nombre>.js y .css, que solo baja su ficha.
+const PACKS = { 'psicoanalisis-clasico-freud':'freud' };
 
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
-const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
-const mix = (a, b, t) => a + (b - a) * t;
-const smooth = (t) => t * t * (3 - 2 * t);
-const esc = (value) => String(value ?? '').replace(/[&<>"]/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' })[c]);
-const title = (item) => String(item?.nombre || item?.titulo || item?.etiqueta || item?.pregunta || item?.resultado || '');
-const short = (item) => title(item).replace(/\s*\(.*\)$/, '');
-const text = (item) => String(item?.definicion || item?.descripcion || item?.texto || '');
-const random = (seed) => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+export const calm = matchMedia('(prefers-reduced-motion: reduce)');
+export const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+export const mix = (a, b, t) => a + (b - a) * t;
+export const smooth = (t) => t * t * (3 - 2 * t);
+export const esc = (value) => String(value ?? '').replace(/[&<>"]/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' })[c]);
+export const title = (item) => String(item?.nombre || item?.titulo || item?.etiqueta || item?.pregunta || item?.resultado || '');
+export const short = (item) => title(item).replace(/\s*\(.*\)$/, '');
+export const text = (item) => String(item?.definicion || item?.descripcion || item?.texto || '');
+export const random = (seed) => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 
 // Avisa cuando la lámina entra y sale de pantalla: nada se anima sin verse.
-function watch(element, change, threshold = .25){
+export function watch(element, change, threshold = .25){
   new IntersectionObserver((entries) => entries.forEach((entry) => change(entry.isIntersecting)), { threshold }).observe(element);
 }
 
-const picture = (ctx, name, position = 'center') => {
+// Lienzo que se ajusta a la escena y solo se anima mientras se ve. draw(pen, ancho, alto, segundos).
+export function live(stage, canvas, draw, resized){
+  const pen = canvas.getContext('2d');
+  let width = 0, height = 0, frame = 0, visible = false;
+  const paint = (now = 0) => { if (width){ pen.clearRect(0, 0, width, height); draw(pen, width, height, now / 1000); } };
+  const loop = (now) => { paint(now); frame = visible ? requestAnimationFrame(loop) : 0; };
+  new ResizeObserver(() => {
+    const ratio = Math.min(devicePixelRatio || 1, 2);
+    width = stage.clientWidth; height = stage.clientHeight;
+    canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio);
+    pen.setTransform(ratio, 0, 0, ratio, 0, 0); resized?.(width, height); paint();
+  }).observe(stage);
+  watch(stage, (on) => { visible = on; if (on && !calm.matches && !frame) frame = requestAnimationFrame(loop); }, .1);
+  return () => { if (calm.matches) paint(); }; // sin movimiento: se repinta en cada cambio
+}
+export function accentOf(element){
+  const pen = Object.assign(document.createElement('canvas'), { width:1, height:1 }).getContext('2d');
+  pen.fillStyle = getComputedStyle(element).getPropertyValue('--ed-accent').trim() || '#d9645f'; pen.fillRect(0, 0, 1, 1);
+  return [...pen.getImageData(0, 0, 1, 1).data].slice(0, 3);
+}
+
+export const picture = (ctx, name, position = 'center') => {
   const url = `/assets/escenas/${ctx.modelId}/${name}.webp`;
   return `<img src="${url}" srcset="${url.replace('.webp', '-m.webp')} 900w, ${url} 1672w" sizes="100vw" width="1672" height="941" alt="" loading="lazy" decoding="async" style="object-position:${position}">`;
 };
-const heading = (module) => `<h3>${esc(module.titulo)}</h3>${module.descripcion ? `<p>${esc(module.descripcion)}</p>` : ''}`;
-const credit = (ctx) => `<span class="fig-credit">${esc(ctx.t('figures.imageCredit', 'Imagen creada con IA'))}</span>`;
+export const heading = (module) => `<h3>${esc(module.titulo)}</h3>${module.descripcion ? `<p>${esc(module.descripcion)}</p>` : ''}`;
+export const credit = (ctx) => `<span class="fig-credit">${esc(ctx.t('figures.imageCredit', 'Imagen creada con IA'))}</span>`;
 const sources = (ctx, modules) => {
   const list = [...new Set(modules.map((module) => module?.fuente).filter(Boolean))];
   return list.length ? `<p class="fig-source"><span>${esc(ctx.t('architecture.source', 'Fuente'))}</span> ${esc(list.join(' · '))}</p>` : '';
@@ -322,8 +356,7 @@ const GLYPHS = {
   cuerda:'<path d="M5 14H35M10 34Q10 17 20 17H35M22 34Q22 20 30 20H35"/>',
 };
 
-function loadStyles(){
-  const href = '/atlas/figures.css';
+function loadStyles(href){
   if (document.querySelector(`link[href="${href}"]`)) return Promise.resolve();
   return new Promise((resolve, reject) => {
     const link = Object.assign(document.createElement('link'), { rel:'stylesheet', href, onload:resolve, onerror:reject });
@@ -334,7 +367,9 @@ function loadStyles(){
 export async function mountFigures(host, modelId, modules, t){
   const script = FIGURES[modelId], section = host.querySelector('.ed-architecture');
   if (!script || !section) return;
-  await loadStyles();
+  const name = PACKS[modelId];
+  const [pack] = await Promise.all([name ? import(`/atlas/figures-${name}.js`) : null, loadStyles('/atlas/figures.css'), name && loadStyles(`/atlas/figures-${name}.css`)]);
+  const kinds = { ...KINDS, ...pack?.KINDS }, glyphs = { ...GLYPHS, ...pack?.GLYPHS };
   if (!section.isConnected) return; // ya se ha abierto otra ficha
   const byId = new Map(modules.map((module) => [module.id, module]));
   const wrap = document.createElement('div');
@@ -352,12 +387,12 @@ export async function mountFigures(host, modelId, modules, t){
         return element;
       };
       const ctx = { modelId, t, scene, get:(id) => { const module = byId.get(id); if (!module) throw new Error(`Falta el módulo ${id}`); return module; } };
-      KINDS[cfg.kind](ctx, cfg);
+      kinds[cfg.kind](ctx, cfg);
     });
   } catch (error){ wrap.remove(); throw error; }
   const index = document.createElement('div');
   index.className = 'fig-index';
-  index.innerHTML = script.map((cfg, i) => `<a href="#figura-${i + 1}"><svg viewBox="0 0 40 40" aria-hidden="true">${GLYPHS[cfg.kind]}</svg><span>${esc(byId.get(cfg.module).titulo)}</span></a>`).join('');
+  index.innerHTML = script.map((cfg, i) => `<a href="#figura-${i + 1}"><svg viewBox="0 0 40 40" aria-hidden="true">${glyphs[cfg.kind]}</svg><span>${esc(byId.get(cfg.module).titulo)}</span></a>`).join('');
   index.addEventListener('click', (event) => {
     const link = event.target.closest('a'); if (!link) return;
     event.preventDefault(); section.querySelector(link.hash).scrollIntoView({ behavior:calm.matches ? 'auto' : 'smooth', block:'start' });
