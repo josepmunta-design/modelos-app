@@ -211,3 +211,15 @@ test('la ficha generada identifica su modelo sin alterar el artículo ni los met
   assert.match(page, /rel="canonical" href="https:\/\/apps\.tumentorpsicologia\.com\/modelos\/a"/);
   assert.doesNotMatch(renderEnglishLibraryPage(template, []), /data-generated-model/);
 });
+
+test('las fichas renombradas llevan a su dirección actual en un solo paso', async () => {
+  const { redirects } = JSON.parse(await fs.readFile('vercel.json', 'utf8'));
+  const find = source => redirects.find(rule => rule.source === source && !rule.has);
+  for (const id of ['s21nardone', 'terapia-existencial-may-yalom-1961', 'pe-prolonged-exposure-1986', 'pst-solucion-problemas-dzurilla-goldfried-1971', 'terapia-dialectico-conductual-linehan-1993']) {
+    for (const base of ['/modelos/', '/en/models/']) {
+      const rule = find(base + id);
+      assert.ok(rule, base + id);
+      assert.equal(find(rule.destination), undefined);
+    }
+  }
+});
