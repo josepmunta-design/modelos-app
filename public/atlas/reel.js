@@ -138,7 +138,7 @@ export function createReel({ library, panel, openModel, close }) {
     const schools = [...picker.querySelectorAll('.library-school')].filter(link => link.dataset.librarySchool).map(link =>
       `<button type="button" data-school="${escapeHtml(link.dataset.librarySchool)}" style="${escapeHtml(link.getAttribute('style') || '')}">${escapeHtml(link.querySelector('.library-school-name').textContent)} <small>${escapeHtml(link.querySelector('.library-school-count')?.textContent || '')}</small></button>`);
     index.innerHTML = `<div class="reel-bar"><h2 id="reelIndexTitle" tabindex="-1">${text('Otros modelos', 'Other models')}</h2>
-      <input type="search" placeholder="${text('Buscar en todas las escuelas', 'Search every school')}" aria-label="${text('Buscar un modelo o autor', 'Search a model or author')}" autocomplete="off">
+      <input type="search" placeholder="${text('Modelo, autor o problema', 'Model, author or problem')}" aria-label="${text('Buscar un modelo, autor o problema en todas las escuelas', 'Search every school for a model, author or problem')}" autocomplete="off">
       <button class="reel-close" type="button" aria-label="${text('Cerrar', 'Close')}"></button></div>
       <nav aria-label="${text('Escuelas', 'Schools')}">${schools.join('')}</nav>
       <div class="reel-results"><p class="visually-hidden" role="status"></p><ul></ul></div>`;
@@ -155,12 +155,14 @@ export function createReel({ library, panel, openModel, close }) {
     index.addEventListener('cancel', event => { if (input.value) { event.preventDefault(); input.value = ''; showResults(); } });
   }
   function showResults() {
-    const query = index.querySelector('input').value.trim(), results = index.querySelector('.reel-results');
+    const input = () => index.querySelector('input'), query = input().value.trim(), results = index.querySelector('.reel-results');
+    // Un problema («toc») se busca en las etiquetas, que llegan aparte la primera vez.
+    if (query) library.pendingSearchTags(query)?.then(() => { if (input().value.trim() === query) showResults(); });
     const models = query ? library.search(query) : library.modelsOf(library.routeForSchool(school) || {});
     index.querySelectorAll('[data-school]').forEach(button => button.setAttribute('aria-pressed', String(!query && button.dataset.school === school)));
     results.querySelector('[role=status]').textContent = `${models.length} ${text('modelos', 'models')}`;
     results.querySelector('ul').innerHTML = models.map(card).join('')
-      || `<li class="reel-none">${text(`Ningún modelo coincide con «${escapeHtml(query)}». Prueba con un autor o con parte del nombre.`, `No model matches “${escapeHtml(query)}”. Try an author or part of the name.`)}</li>`;
+      || `<li class="reel-none">${text(`Ningún modelo coincide con «${escapeHtml(query)}». Prueba con un autor, con parte del nombre o con un problema.`, `No model matches “${escapeHtml(query)}”. Try an author, part of the name or a problem.`)}</li>`;
     results.scrollTop = 0;
   }
   function openIndex() {

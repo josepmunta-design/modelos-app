@@ -17,7 +17,7 @@
   "library.models": "Modelos",
   "library.openTimeline": "abrir timeline",
   "library.search": "Buscar modelos",
-  "library.searchPlaceholder": "Buscar modelo, autor o escuela…",
+  "library.searchPlaceholder": "Buscar modelo, autor o problema…",
   "library.closeSearch": "Cerrar buscador",
   "welcome.eyebrow": "Biblioteca viva",
   "welcome.title": "Modelos psicoterapéuticos",
@@ -58,6 +58,8 @@
   ,"landing.status.filtered": "{shown} de {total} escuelas"
   ,"landing.status.collections": "{count} escuelas"
   ,"landing.status.summary": "{models} modelos · {schools} escuelas"
+  ,"list.searchTopics.one": "tema"
+  ,"list.searchTopics.many": "temas"
   ,"tags.loadError": "No se han podido cargar los tags."
   ,"tags.emptyIndex": "El índice de tags está vacío."
   ,"tags.active.one": "1 filtro activo"
@@ -845,6 +847,7 @@
   ,"taxonomy.tagValue.insomnio": "Insomnio"
   ,"taxonomy.tagValue.construccionismo-social": "Construccionismo social"
   ,"taxonomy.tagValue.toc": "TOC"
+  ,"taxonomy.tagValue.psicodelicos": "Psicodélicos"
   ,"waitlist.fiche.title": "Apúntate ahora y tendrás precio de fundador cuando abra la suscripción."
   ,"waitlist.fiche.note": "El Atlas sigue creciendo. Déjame tu correo y te aviso cuando haya modelos nuevos y cuando abra el acceso completo."
   ,"waitlist.emailLabel": "Tu correo electrónico"

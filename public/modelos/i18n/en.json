@@ -17,7 +17,7 @@
   "library.models": "Models",
   "library.openTimeline": "open timeline",
   "library.search": "Search models",
-  "library.searchPlaceholder": "Search by model, author, or school…",
+  "library.searchPlaceholder": "Search by model, author or problem…",
   "library.closeSearch": "Close search",
   "welcome.eyebrow": "Living library",
   "welcome.title": "Psychotherapy models",
@@ -58,6 +58,8 @@
   ,"landing.status.filtered": "{shown} of {total} schools"
   ,"landing.status.collections": "{count} schools"
   ,"landing.status.summary": "{models} models · {schools} schools"
+  ,"list.searchTopics.one": "topic"
+  ,"list.searchTopics.many": "topics"
   ,"tags.loadError": "Tags could not be loaded."
   ,"tags.emptyIndex": "The tag index is empty."
   ,"tags.active.one": "1 active filter"
@@ -845,6 +847,7 @@
   ,"taxonomy.tagValue.insomnio": "Insomnia"
   ,"taxonomy.tagValue.construccionismo-social": "Social constructionism"
   ,"taxonomy.tagValue.toc": "OCD"
+  ,"taxonomy.tagValue.psicodelicos": "Psychedelics"
   ,"waitlist.fiche.title": "Sign up now and you will get founder pricing when the subscription opens."
   ,"waitlist.fiche.note": "The Atlas keeps growing. Leave me your email and I will let you know when new models arrive and when full access opens."
   ,"waitlist.emailLabel": "Your email address"
