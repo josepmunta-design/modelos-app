@@ -147,3 +147,24 @@ Sustituye a lo dicho arriba sobre la portada y las escuelas.
 - **Identificadores.** Nueve fichas se enlazaban desde la lista con un id distinto
   del de su página y daban error. Se corrige con `manifest.ids`; lo definitivo
   sería unificar los ids en `tmps-data`.
+
+## Cambio del 25 de diciembre de 2026: títulos, imágenes y avisos
+
+- **Títulos.** El `<title>` ya no es «Nombre | Atlas de la psicoterapia», sino
+  «Terapia Gestalt: qué es, técnicas y autores», en 62 caracteres como máximo.
+  Lo decide `scripts/seo-titles.mjs`. Los nombres con los que se busca cada
+  modelo (sobre todo los que en la ficha están en inglés) se editan en
+  `scripts/seo-titulos.json`; el H1 no cambia. Las fichas de Fronteras dicen
+  «origen y críticas», no «técnicas».
+- **Descripciones.** Frases enteras cuando caben en 158 caracteres.
+- **Inglés.** 115 fichas mostraban el resumen breve en español, y 112 también
+  «cómo funciona» y el caso. Sin traducción, la ficha inglesa los omite; al
+  traducirlos en `tmps-data` vuelven solos.
+- **Imagen al compartir.** `build-atlas-data.mjs` crea `<hash>-og.jpg`
+  (1200 × 630) de cada imagen de vida, con el aviso de recreación por IA dentro.
+- **IndexNow.** El build publica `seo-huellas.json`, con una huella del contenido
+  de cada página. Tras cada despliegue de producción,
+  `.github/workflows/indexnow.yml` avisa a Bing solo de las que cambian. Google
+  no participa en IndexNow.
+- `public/assets/enlaces/` guarda imágenes con dirección fija para la portada de
+  tumentorpsicologia.com (Teachable). No renombrarlas.

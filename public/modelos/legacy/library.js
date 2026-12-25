@@ -4806,7 +4806,7 @@ async function ensureModelPublic(m){
     const translated = overlayBelongsTo(localeOverlay, id, publicData.id);
     if (translated){
       try{
-        localizedPublicData = mergeModelLocaleOverlay(publicData, localeOverlay);
+        localizedPublicData = withoutUntranslatedBlocks(mergeModelLocaleOverlay(publicData, localeOverlay), localeOverlay);
       }catch(error){
         // Un overlay desalineado con la fuente no debe romper la ficha: se
         // descarta y la vista publica sigue en espanol hasta la ficha completa.
@@ -5146,11 +5146,21 @@ function mergeModelLocaleOverlay(source, overlay, path = '$'){
   return merged;
 }
 
+// Bloques opcionales de la ficha. Si la traducción no los trae, una ficha en otro
+// idioma los omite en lugar de mostrarlos en español. Vuelven solos al traducirse.
+const OPTIONAL_TRANSLATED_BLOCKS = ['resumenClaro', 'funcionamiento', 'casoIlustrativo', 'modulosEspeciales'];
+
+function withoutUntranslatedBlocks(model, overlay){
+  const result = { ...model };
+  OPTIONAL_TRANSLATED_BLOCKS.forEach((key) => { if (!overlay?.[key]) delete result[key]; });
+  return result;
+}
+
 function mergeLoadedModelLocaleOverlay(model, overlay, id){
   if (!overlay) return model;
   try{
     return {
-      ...mergeModelLocaleOverlay(model, overlay),
+      ...withoutUntranslatedBlocks(mergeModelLocaleOverlay(model, overlay), overlay),
       __locale:MODELOS_LOCALE,
       __translation:overlay._translation || null
     };
