@@ -2,9 +2,8 @@
 // los dos círculos del self y la experiencia con su ejemplo de la mecánica (Client-Centered
 // Therapy, 1951, pp. 525-530) y la vida como río que fluye (On Becoming a Person, 1961).
 // Las ondas del lago solo ordenan las fechas: no son una imagen de Rogers.
-import { accentOf, calm, clamp, credit, esc, heading, live, mix, picture, random, smooth, text, title } from './figures.js';
+import { accentOf, calm, cite, clamp, credit, esc, heading, live, mix, ours, picture, random, said, say, smooth, text, title } from './figures.js';
 
-const say = (ctx, key, fallback) => `<p class="fig-said">${esc(ctx.t(key, fallback))}</p>`;
 const press = (buttons, on) => buttons.forEach((button) => button.setAttribute('aria-pressed', button === on));
 const RATIO = 1672 / 941;
 // Lleva un punto de la foto (0-1) a la escena, con la foto cubriéndola desde px, py.
@@ -61,9 +60,9 @@ function sotano(ctx, cfg){
   function read(id){
     const lamp = LAMPS.includes(id); press([...spots.values()], spots.get(id));
     // El contacto se une a las otras tres sin etiqueta: basta su propio texto y una de cada.
-    reader.innerHTML = `<div><h4>${esc(title(node.get(id)))}</h4><p>${esc(text(node.get(id)))}</p></div>${ties(id, lamp && id !== LAMPS[0] ? 'origen' : '')}`;
+    reader.innerHTML = `<div><h4>${esc(title(node.get(id)))}</h4><p>${esc(text(node.get(id)))}${cite(node.get(id))}</p></div>${ties(id, lamp && id !== LAMPS[0] ? 'origen' : '')}`;
   }
-  function rest(){ press([...spots.values()], null); reader.innerHTML = `<div><h4>${esc(before.titulo)}</h4><p>${esc(before.subtitulo)}</p></div>${Object.keys(START).map((id) => `<div><h5>${esc(title(node.get(id)))}</h5><p>${esc(text(node.get(id)))}</p></div>`).join('')}`; }
+  function rest(){ press([...spots.values()], null); reader.innerHTML = `<div><h4>${esc(before.titulo)}</h4><p>${esc(before.subtitulo)}</p></div>${Object.keys(START).map((id) => `<div><h5>${esc(title(node.get(id)))}</h5><p>${esc(text(node.get(id)))}${cite(node.get(id))}</p></div>`).join('')}`; }
   lamps.forEach((lamp, i) => lamp.addEventListener('click', () => {
     const on = lamp.getAttribute('aria-checked') !== 'true'; lamp.setAttribute('aria-checked', on);
     // Sin contacto no hay nada que percibir: encender otra lo trae; apagarlo las apaga.
@@ -79,11 +78,11 @@ function sotano(ctx, cfg){
 function circulos(ctx, cfg){
   const map = ctx.get(cfg.module), node = (id) => map.datos.find((item) => item.id === id), stops = cfg.stops.map(node);
   const lines = [['figures.rogersSelf1', '«Soy un inútil con la mecánica.»', 'figures.rogersSelf2', '«Mis padres me veían torpe con la mecánica.»'], ['figures.rogersBoth1', 'He fallado varias veces con las máquinas.', 'figures.rogersBoth2', '«En varias cosas, mi experiencia lo confirma.»'], ['figures.rogersDenied1', 'He arreglado algo difícil.', 'figures.rogersDenied2', '«Pero algo sí sé hacer.»']];
-  const root = ctx.scene('circulos', `<div class="fig-copy"><h3>${esc(title(node(cfg.node)))}</h3><p>${esc(text(node(cfg.node)))}</p>${say(ctx, 'figures.rogersCircles', 'Rogers la dibujó en 1951 con dos círculos y un ejemplo: alguien convencido de que no sirve para la mecánica. Acércalos y mira adónde va cada frase.')}<div class="fig-reader" aria-live="polite"></div></div>
+  const root = ctx.scene('circulos', `<div class="fig-copy"><h3>${esc(title(node(cfg.node)))}</h3><p>${esc(text(node(cfg.node)))}${cite(node(cfg.node))}</p>${say(ctx, 'figures.rogersCircles', 'Rogers la dibujó en 1951 con dos círculos y un ejemplo: alguien convencido de que no sirve para la mecánica. Acércalos y mira adónde va cada frase.')}<div class="fig-reader" aria-live="polite"></div></div>
     <div class="fig-stage"><canvas aria-hidden="true"></canvas><p class="fig-ring">${esc(ctx.t('figures.selfStructure', 'Estructura del self'))}</p><p class="fig-ring">${esc(ctx.t('figures.experience', 'Experiencia'))}</p>
       ${lines.map(([a, one, b, two], i) => `<p class="fig-line"><i>${['II', 'I', 'III'][i]}</i><span>${esc(ctx.t(a, one))}</span><span>${esc(ctx.t(b, two))}</span></p>`).join('')}</div>
     <div class="fig-axis"><strong>${esc(title(stops[0]))}</strong><strong>${esc(title(stops[2]))}</strong><div class="fig-track">${[0, 50, 100].map((x) => `<i style="left:${x}%"></i>`).join('')}<input type="range" min="0" max="100" value="0" aria-label="${esc(title(node(cfg.node)))}"></div></div>
-    <ol class="fig-zones">${[['I', 'figures.rogersZone1', 'La idea de sí y la experiencia coinciden.'], ['II', 'figures.rogersZone2', 'Valores tomados de los padres o de otros, que se viven como si fueran experiencia propia.'], ['III', 'figures.rogersZone3', 'Experiencias que no llegan a la conciencia porque no encajan con la idea de sí. A lo sumo asoman deformadas: «fue pura suerte».']].map(([n, key, value]) => `<li><b>${n}</b><p>${esc(ctx.t(key, value))}</p></li>`).join('')}</ol>`, [map]);
+    <ol class="fig-zones">${[['I', 'figures.rogersZone1', 'La idea de sí y la experiencia coinciden.'], ['II', 'figures.rogersZone2', 'Valores tomados de los padres o de otros, que se viven como si fueran experiencia propia.'], ['III', 'figures.rogersZone3', 'Experiencias que no llegan a la conciencia porque no encajan con la idea de sí. A lo sumo asoman deformadas: «fue pura suerte».']].map(([n, key, value]) => `<li><b>${n}</b><p>${esc(ctx.t(key, value))}${said(ctx, key)}</p></li>`).join('')}</ol>`, [map]);
   const stage = root.querySelector('.fig-stage'), range = root.querySelector('input'), reader = root.querySelector('.fig-reader'), rings = [...root.querySelectorAll('.fig-ring')], says = [...root.querySelectorAll('.fig-line')];
   const next = random(23), accent = accentOf(root).map((v) => Math.round(mix(v, 255, .25)));
   const drops = Array.from({ length:1500 }, () => ({ far:Math.sqrt(next()), turn:next() * 6.28, speed:(.05 + next() * .13) * (next() < .85 ? 1 : -1), wave:next() * 6.28, size:next() }));
@@ -125,7 +124,7 @@ function circulos(ctx, cfg){
   });
   function read(){
     const v = Number(range.value), i = v < 30 ? 0 : v < 75 ? 1 : 2; root.dataset.after = v >= 60;
-    if (i !== near){ near = i; reader.innerHTML = i ? `<h4>${esc(title(stops[i]))}</h4><p>${esc(text(stops[i]))}</p>` : `<h4>${esc(title(node(cfg.from)))}</h4><p>${esc(text(node(cfg.from)))}</p>`; }
+    if (i !== near){ near = i; reader.innerHTML = i ? `<h4>${esc(title(stops[i]))}</h4><p>${esc(text(stops[i]))}${cite(stops[i])}</p>` : `<h4>${esc(title(node(cfg.from)))}</h4><p>${esc(text(node(cfg.from)))}${cite(node(cfg.from))}</p>`; }
     range.setAttribute('aria-valuetext', title(stops[i])); refresh();
   }
   range.addEventListener('input', read); read();
@@ -167,7 +166,7 @@ function rio(ctx, cfg){
   }, (w, h) => { at = cover(w, h, .5, .72); drawn = null; });
   function read(){
     const i = Math.min(items.length - 1, Math.floor(Number(range.value) / 100 * items.length)), item = items[i];
-    if (i !== near){ near = i; press(buttons, buttons[i]); reader.innerHTML = `<div><h4>${esc(title(item))}</h4><p>${esc(text(item))}</p></div><div><h5>${esc(ctx.t('architecture.clinicalExample', 'Ejemplo clínico'))}</h5><p>${esc(item.ejemploClinico)}</p><p class="fig-near">${item.relaciones.map(esc).join(' · ')}</p></div>`; }
+    if (i !== near){ near = i; press(buttons, buttons[i]); reader.innerHTML = `<div><h4>${esc(title(item))}</h4><p>${esc(text(item))}${cite(item)}</p></div><div><h5>${esc(ctx.t('architecture.clinicalExample', 'Ejemplo clínico'))}</h5><p>${esc(item.ejemploClinico)}${ours(ctx)}</p><p class="fig-near">${item.relaciones.map(esc).join(' · ')}</p></div>`; }
     buttons.forEach((button, k) => { button.dataset.wet = k <= i; }); range.setAttribute('aria-valuetext', title(item)); refresh();
   }
   buttons.forEach((button, i) => button.addEventListener('click', () => { range.value = i === items.length - 1 ? 100 : stop(i); read(); }));
@@ -209,7 +208,7 @@ function ondas(ctx, cfg){
     // Las fechas se abren hacia quien mira, una a cada lado.
     buttons.forEach((button, i) => { const a = (i % 2 ? 28 : 152) * Math.PI / 180, f = size(i); button.style.cssText = wide ? `left:${box[0] + Math.cos(a) * box[2] * f}px;top:${box[1] + Math.sin(a) * box[3] * f}px` : ''; });
   });
-  function go(i){ on = i; wave = 0; press(buttons, buttons[i]); reader.innerHTML = `<p class="fig-date">${esc(marks[i].periodo || marks[i].year)}</p><h4>${esc(title(marks[i]))}</h4><p>${esc(text(marks[i]))}</p>`; refresh(); }
+  function go(i){ on = i; wave = 0; press(buttons, buttons[i]); reader.innerHTML = `<p class="fig-date">${esc(marks[i].periodo || marks[i].year)}</p><h4>${esc(title(marks[i]))}</h4><p>${esc(text(marks[i]))}${cite(marks[i])}</p>`; refresh(); }
   buttons.forEach((button, i) => {
     button.addEventListener('click', () => go(i));
     button.addEventListener('keydown', (event) => { const step = { ArrowRight:1, ArrowLeft:-1 }[event.key]; if (step){ event.preventDefault(); const to = clamp(i + step, 0, count - 1); buttons[to].focus({ preventScroll:true }); go(to); } });

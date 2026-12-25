@@ -1,7 +1,6 @@
 // Escenas de Freud. Las seis parten de imágenes suyas (ver FIGURES en figures.js).
-import { accentOf, calm, clamp, credit, esc, heading, live, mix, picture, random, short, smooth, text, title } from './figures.js';
+import { accentOf, calm, cite, clamp, credit, esc, heading, live, mix, ours, picture, random, said, short, say, smooth, text, title } from './figures.js';
 
-const say = (ctx, key, fallback) => `<p class="fig-said">${esc(ctx.t(key, fallback))}</p>`;
 // De fracción de la foto a píxel de la escena, con object-fit:cover.
 const onPhoto = (w, h, ratio, [px, py] = [.5, .5]) => {
   const W = Math.max(w, h * ratio), H = W / ratio;
@@ -74,11 +73,11 @@ function umbral(ctx, cfg){
 
   function see(key){
     place = key; guest = null; press(places, places.find((button) => button.dataset.place === key)); press(buttons, null);
-    reader.innerHTML = `<h4>${esc(title(texts[key]))}</h4><p>${esc(text(texts[key]))}</p>`; refresh();
+    reader.innerHTML = `<h4>${esc(title(texts[key]))}</h4><p>${esc(text(texts[key]))}${cite(texts[key])}</p>`; refresh();
   }
   function send(i){
     guest = {}; press(buttons, buttons[i]); press(places, null);
-    reader.innerHTML = `<h4>${esc(title(items[i]))}</h4><p>${esc(text(items[i]))}</p>${items[i].ejemploClinico ? `<h5>${esc(ctx.t('architecture.clinicalExample', 'Ejemplo clínico'))}</h5><p>${esc(items[i].ejemploClinico)}</p>` : ''}`; refresh();
+    reader.innerHTML = `<h4>${esc(title(items[i]))}</h4><p>${esc(text(items[i]))}${cite(items[i])}</p>${items[i].ejemploClinico ? `<h5>${esc(ctx.t('architecture.clinicalExample', 'Ejemplo clínico'))}</h5><p>${esc(items[i].ejemploClinico)}${ours(ctx)}</p>` : ''}`; refresh();
   }
   function show(mode){
     root.dataset.mode = mode; press(modes, modes.find((button) => button.dataset.mode === mode));
@@ -158,9 +157,9 @@ function amos(ctx, cfg){
 
   function read(key){
     active = key; press([...buttons.values()], buttons.get(key));
-    if (!key){ reader.innerHTML = `<p>${esc(module.descripcion)}</p><p class="fig-hint">${esc(ctx.t('figures.mastersHint', 'Arrastra el Yo, o pulsa a uno de sus amos, y mira hasta dónde llega la tensión.'))}</p>`; return; }
+    if (!key){ reader.innerHTML = `<p>${esc(module.descripcion)}</p><p class="fig-hint">${esc(ctx.t('figures.mastersHint', 'Arrastra el Yo, o pulsa a uno de sus amos, y mira hasta dónde llega la tensión.'))}${said(ctx, 'figures.mastersHint')}</p>`; return; }
     const node = byId.get(key), links = module.relaciones.filter((edge) => edge.origen === node.id || edge.destino === node.id);
-    reader.innerHTML = `<h4>${esc(title(node))}</h4><p>${esc(text(node))}</p><ul class="fig-ties">${links.map((edge) => { const other = byId.get((edge.origen === node.id ? edge.destino : edge.origen).replace(/-freud$/, '')), out = edge.origen === node.id; return `<li><b>${esc(out ? title(node) : title(other))}</b> <i>${esc(edge.etiqueta)}</i> <b>${esc(out ? title(other) : title(node))}</b></li>`; }).join('')}</ul>`;
+    reader.innerHTML = `<h4>${esc(title(node))}</h4><p>${esc(text(node))}${cite(node)}</p><ul class="fig-ties">${links.map((edge) => { const other = byId.get((edge.origen === node.id ? edge.destino : edge.origen).replace(/-freud$/, '')), out = edge.origen === node.id; return `<li><b>${esc(out ? title(node) : title(other))}</b> <i>${esc(edge.etiqueta)}</i> <b>${esc(out ? title(other) : title(node))}</b></li>`; }).join('')}</ul>`;
   }
   const toward = (key) => { const [mx, my] = spot(key), [x, y] = spot('yo'), dx = (mx - x) * W, dy = (my - y) * H, d = Math.hypot(dx, dy) || 1; return [dx / d, dy / d]; };
   buttons.forEach((button, key) => button.addEventListener('click', () => {
@@ -220,7 +219,7 @@ function cauces(ctx, cfg){
   function read(i){
     chosen = i; const item = i < 0 ? dam : items[i].item;
     press([stone, ...buttons], i < 0 ? stone : buttons[i]);
-    reader.innerHTML = `<div><h4>${esc(title(item))}</h4><p>${esc(text(item))}</p></div>${item.ejemploClinico ? `<div><h5>${esc(ctx.t('architecture.clinicalExample', 'Ejemplo clínico'))}</h5><p>${esc(item.ejemploClinico)}</p></div>` : ''}`; refresh();
+    reader.innerHTML = `<div><h4>${esc(title(item))}</h4><p>${esc(text(item))}${cite(item)}</p></div>${item.ejemploClinico ? `<div><h5>${esc(ctx.t('architecture.clinicalExample', 'Ejemplo clínico'))}</h5><p>${esc(item.ejemploClinico)}${ours(ctx)}</p></div>` : ''}`; refresh();
   }
   stone.addEventListener('click', () => read(-1));
   buttons.forEach((button, i) => { button.addEventListener('click', () => read(i)); });
@@ -263,7 +262,7 @@ function marcha(ctx, cfg){
   });
   function go(i){
     now = i; press(camps, camps[i]);
-    reader.innerHTML = filas[i].celdas.map((cell, c) => `<div><p class="fig-column">${esc(title(columnas[c]))}</p><h4>${esc(title(cell))}</h4><p>${esc(text(cell))}</p></div>`).join(''); refresh();
+    reader.innerHTML = filas[i].celdas.map((cell, c) => `<div><p class="fig-column">${esc(title(columnas[c]))}</p><h4>${esc(title(cell))}</h4><p>${esc(text(cell))}${cite(cell)}</p></div>`).join('') + cite(filas[i]); refresh();
   }
   camps.forEach((button, i) => button.addEventListener('click', () => go(i)));
   go(last); // la marcha entera pasa ante el lector y deja sus hogueras
@@ -298,7 +297,7 @@ function surco(ctx, cfg){
     if (again) walked -= 360; // sigue andando hacia delante en la vuelta nueva
     field.classList.toggle('is-open', at === exit); field.style.setProperty('--worn', clamp((lap - 1) / 4 + .12));
     press(marks, marks[at]); walk(angle(at), at === exit);
-    reader.innerHTML = `<p class="fig-lap">${esc(ctx.t('figures.lap', 'Vuelta {number}', { number:lap }))}</p><h4><i>${at + 1}</i>${esc(title(steps[at]))}</h4><p>${esc(text(steps[at]))}</p>`;
+    reader.innerHTML = `<p class="fig-lap">${esc(ctx.t('figures.lap', 'Vuelta {number}', { number:lap }))}</p><h4><i>${at + 1}</i>${esc(title(steps[at]))}</h4><p>${esc(text(steps[at]))}${cite(steps[at])}</p>`;
     const label = (key, fallback, name, main) => `<button type="button" data-do="${name}"${main ? ' class="is-main"' : ''}>${esc(ctx.t(key, fallback))}</button>`;
     actions.innerHTML = at === exit ? label('figures.restart', 'Volver a empezar', 'restart') : at === exit - 1 ? label('figures.repeatLap', 'Repetir otra vuelta', 'repeat') + label('figures.workThrough', 'Elaborar', 'next', true) : label('figures.nextStep', 'Paso siguiente', 'next', true);
   }
@@ -316,7 +315,7 @@ function estratos(ctx, cfg){
   const module = ctx.get(cfg.module), layers = [...module.datos].reverse();
   const root = ctx.scene('estratos', `<div class="fig-copy">${heading(module)}</div>${say(ctx, 'figures.freudDig', 'Freud comparó su trabajo con una excavación. Aquí la superficie es el último hito y el fondo, el primero.')}
     <div class="fig-stage"><div class="fig-photo">${picture(ctx, cfg.image).replace('height="941"', 'height="1672"')}</div><div class="fig-photo is-lit">${picture(ctx, cfg.image).replace('height="941"', 'height="1672"')}</div>
-      <ol>${layers.map((layer) => `<li><p class="fig-date">${esc(layer.year || layer.periodo || layer.fecha)}</p><h4>${esc(title(layer))}</h4><p>${esc(text(layer))}</p></li>`).join('')}</ol>${credit(ctx)}</div>`, [module]);
+      <ol>${layers.map((layer) => `<li><p class="fig-date">${esc(layer.year || layer.periodo || layer.fecha)}</p><h4>${esc(title(layer))}</h4><p>${esc(text(layer))}${cite(layer)}</p></li>`).join('')}</ol>${credit(ctx)}</div>`, [module]);
   const stage = root.querySelector('.fig-stage'), lit = root.querySelector('.is-lit');
   const light = (x, y) => { lit.style.setProperty('--mx', `${x}px`); lit.style.setProperty('--my', `${y}px`); };
   stage.addEventListener('pointermove', (event) => { if (event.pointerType !== 'mouse') return; const box = stage.getBoundingClientRect(); light(event.clientX - box.left, event.clientY - box.top); });

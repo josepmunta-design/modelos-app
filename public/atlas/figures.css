@@ -27,6 +27,9 @@
 .fig-stage{ position:relative; }
 .ed-ficha .fig .fig-credit{ color:rgba(244,238,228,.66); font-size:.78rem; line-height:1.4; }
 .ed-ficha .fig .fig-source{ position:relative; margin-top:34px; color:var(--ed-mut2); font-size:.86rem; line-height:1.5; }
+.ed-ficha .fig .fig-source p{ margin:0; color:inherit; font:inherit; max-width:none; }
+.fig-source p + p{ margin-top:6px !important; }
+.ed-ficha .fig .fig-ref{ display:block; margin-top:7px; color:var(--ed-mut); font:500 .78rem/1.4 var(--ed-sans, 'Hanken Grotesk', sans-serif); letter-spacing:0; text-transform:none; }
 .fig-source span{ margin-right:8px; color:var(--ed-mut); }
 
 /* ---- Frase de contexto, listas de casos y rótulos de columna ---- */
@@ -120,6 +123,7 @@
 .ed-ficha .fig-reader .fig-lap{ color:var(--arch-accent); font:400 1.3rem/1 var(--arch-serif); }
 .ed-ficha .fig-lap + h4{ display:flex; gap:14px; align-items:baseline; margin-top:14px; }
 .fig-reader h4 i{ color:var(--arch-accent); font-style:normal; }
+.fig-reader + .fig-actions{ margin-top:18px; }
 .fig-actions{ display:flex; flex-wrap:wrap; gap:12px 24px; align-items:center; }
 .fig-actions button{ min-height:46px; color:var(--ed-mut); }
 .fig-actions .is-main{ padding:0 22px; background:#f7f1e8; color:#0c0a0d; font-weight:600; }
@@ -160,6 +164,7 @@
 .fig-bifurcacion [data-path="left-right"] .fig-photo{ transform:scale(2.1); transform-origin:14% 60%; }
 .fig-bifurcacion [data-path="left-left"] .fig-photo{ transform:scale(2.1); transform-origin:2% 46%; }
 .fig-bifurcacion .fig-stage > .fig-credit{ z-index:1; }
+.ed-ficha .fig-bifurcacion .fig-stage .fig-ref{ text-align:center; color:#efe6da; text-shadow:0 1px 8px #0c0a0d; }
 .fig-bifurcacion .fig-stage::after{ content:''; position:absolute; inset:0; background:linear-gradient(180deg,#0c0a0d 0,rgba(12,10,13,.52) 26%,rgba(12,10,13,.1) 56%,transparent 80%,#0c0a0d 100%); pointer-events:none; }
 .fig-walk{ position:absolute; inset:0; z-index:1; padding:clamp(60px,11vh,110px) var(--ed-bleed) 0; }
 .ed-ficha .fig-walk h4{ max-width:17em; margin-inline:auto; font-size:clamp(1.9rem,4.1cqw,3.4rem); line-height:1.03; text-align:center; text-shadow:0 2px 22px rgba(12,10,13,.55); outline:none; animation:fig-in .9s .35s both; }

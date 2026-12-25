@@ -3,6 +3,8 @@
 // modelos con guion (FIGURES); el resto conserva los diagramas de library.js.
 // Todo el texto sale de modulosEspeciales: aquí no se escribe contenido clínico.
 
+import { REFS, citation, imageNote, leaves, saidRef, stamp, works } from './figures-refs.js';
+
 export const FIGURES = {
   'act-hayes-strosahl-wilson-1999': [
     { kind:'red', module:'mapa-hexaflex-act', groups:'taxonomia-triflex', poles:'taxonomia-hexaflex-inflexibilidad', axis:'continuo-inflexibilidad-flexibilidad',
@@ -46,9 +48,28 @@ export const FIGURES = {
     { kind:'giro', module:'continuo-emociones-negativas-rebt' },
     { kind:'espejo', module:'ciclo-perturbacion-secundaria-rebt', image:'espejo-lampara' },
   ],
+  // Kelly: patrones transparentes, calles de doble sentido, fichas, reformas con techo, vueltas y bocetos.
+  'k1kelly55': [
+    { kind:'patrones', module:'pcp-corolarios-teoria-constructos-personales' },
+    { kind:'calle', module:'pcp-tipos-formales-constructos' },
+    { kind:'fichas', module:'pcp-formas-rep-test' },
+    { kind:'casa', module:'pcp-matriz-arquitectura-constructos', axes:'pcp-ejes-organizacion-constructos' },
+    { kind:'vuelta', module:'pcp-ciclo-experiencia-desarrollo-posterior', hostility:'pcp-matriz-transiciones-constructivas', row:4 },
+    { kind:'trama', module:'pcp-matriz-transiciones-constructivas' },
+    { kind:'encrucijada', module:'pcp-ciclo-cpc', image:'encrucijada-real' },
+    { kind:'boceto', module:'pcp-ciclo-creatividad' },
+  ],
+  // Skinner: su caja, el viajero que se marea y el registro acumulativo.
+  'condicionamiento-operante-skinner-1938': [
+    { kind:'caja', module:'mapa-arquitectura-condicionamiento-operante' },
+    { kind:'carta', module:'ciclo-evitacion-refuerzo-negativo' },
+    { kind:'registro', module:'taxonomia-consecuencias-operantes' },
+  ],
 };
 // Escenas propias de un modelo: figures-<nombre>.js y .css, que solo baja su ficha.
-const PACKS = { 'psicoanalisis-clasico-freud':'freud', 'terapia-familiar-estructural-1965':'minuchin', 'terapia-centrada-en-la-persona-rogers-1951':'rogers', 'rebt-terapia-racional-emotiva-ellis':'ellis' };
+const PACKS = { 'psicoanalisis-clasico-freud':'freud', 'terapia-familiar-estructural-1965':'minuchin', 'terapia-centrada-en-la-persona-rogers-1951':'rogers', 'rebt-terapia-racional-emotiva-ellis':'ellis', 'k1kelly55':'kelly', 'condicionamiento-operante-skinner-1938':'skinner' };
+// Las que además comparten la lista, el texto y la imagen a la vez (figures-tablero.css).
+const BOARDS = new Set(['kelly', 'skinner']);
 
 export const calm = matchMedia('(prefers-reduced-motion: reduce)');
 export const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -91,14 +112,23 @@ export const picture = (ctx, name, position = 'center') => {
   return `<img src="${url}" srcset="${url.replace('.webp', '-m.webp')} 900w, ${url} 1672w" sizes="100vw" width="1672" height="941" alt="" loading="lazy" decoding="async" style="object-position:${position}">`;
 };
 export const heading = (module) => `<h3>${esc(module.titulo)}</h3>${module.descripcion ? `<p>${esc(module.descripcion)}</p>` : ''}`;
-export const say = (ctx, key, fallback) => `<p class="fig-said">${esc(ctx.t(key, fallback))}</p>`;
+export const say = (ctx, key, fallback) => `<p class="fig-said">${esc(ctx.t(key, fallback))}${mark(saidRef(ctx.modelId, key))}</p>`;
 export const press = (buttons, on) => buttons.forEach((button) => button.setAttribute('aria-pressed', button === on));
 // Lleva un punto de la foto (0-1) a la escena, con la foto cubriéndola desde px, py; devuelve también su ancho.
 export const cover = (w, h, px = .5, py = .5, ratio = 1672 / 941) => { const W = Math.max(w, h * ratio), H = W / ratio; return (x, y) => [x * W - (W - w) * px, y * H - (H - h) * py, W]; };
 export const credit = (ctx) => `<span class="fig-credit">${esc(ctx.t('figures.imageCredit', 'Imagen creada con IA'))}</span>`;
-const sources = (ctx, modules) => {
-  const list = [...new Set(modules.map((module) => module?.fuente).filter(Boolean))];
-  return list.length ? `<p class="fig-source"><span>${esc(ctx.t('architecture.source', 'Fuente'))}</span> ${esc(list.join(' · '))}</p>` : '';
+// La cita breve bajo cada texto; la referencia completa va al pie de la escena.
+const mark = (ref) => ref ? `<cite class="fig-ref">${esc(citation(ref))}</cite>` : '';
+export const cite = (item) => mark(item?.cita);
+export const quote = (ref, before) => before ? mark(ref).replace('>', `>${esc(before)} `) : mark(ref); // before: «Comparación del atlas sobre»
+// Los ejemplos clínicos los escribe el atlas: se dice, para que nadie los tome por casos publicados.
+export const ours = (ctx) => `<span class="fig-ref">${esc(ctx.t('figures.ourExample', 'Ejemplo didáctico del atlas'))}</span>`;
+export const said = (ctx, key) => mark(saidRef(ctx.modelId, key));
+const sources = (ctx, modules, kind) => {
+  const refs = [...new Set([...Object.entries(REFS[ctx.modelId]?.said || {}).filter(([key]) => ctx.asked.has(`figures.${key}`)).map(([, ref]) => ref), ...modules.flatMap((module) => leaves(module).map((item) => item.cita)).filter(Boolean)])];
+  const list = refs.length ? works(refs) : [...new Set(modules.map((module) => module?.fuente).filter(Boolean))], note = imageNote(ctx.modelId, kind);
+  if (!list.length && !note) return '';
+  return `<div class="fig-source">${list.length ? `<p><span>${esc(ctx.t('architecture.source', 'Fuente'))}</span> ${esc(list.join(' · '))}</p>` : ''}${note ? `<p><span>${esc(ctx.t('figures.image', 'Imagen'))}</span> ${esc(note)}</p>` : ''}</div>`;
 };
 
 /* ---- Red de hilos: el mismo haz se anuda (polo rígido) o se abre (flexible) ---- */
@@ -228,13 +258,13 @@ function red(ctx, cfg){
 
   function read(relation = -1){
     if (mode === 'groups' && active < 0){
-      reader.innerHTML = `<ul class="fig-groups">${groups.map((group) => `<li><h4>${esc(title(group))}</h4>${group.items.map((item) => `<p><b>${esc(title(item))}.</b> ${esc(text(item))}</p>`).join('')}</li>`).join('')}</ul>`;
+      reader.innerHTML = `<ul class="fig-groups">${groups.map((group) => `<li><h4>${esc(title(group))}</h4>${group.items.map((item) => `<p><b>${esc(title(item))}.</b> ${esc(text(item))}${cite(item)}</p>`).join('')}</li>`).join('')}</ul>`;
       return;
     }
-    if (active < 0){ reader.innerHTML = `<p>${esc(map.descripcion)}</p><h4>${esc(title(core))}</h4><p>${esc(text(core))}</p><p class="fig-hint">${esc(ctx.t('figures.networkHint', 'Pulsa un proceso para seguir sus hilos. Mueve el tirador para ver su polo rígido.'))}</p>`; return; }
+    if (active < 0){ reader.innerHTML = `<p>${esc(map.descripcion)}</p><h4>${esc(title(core))}</h4><p>${esc(text(core))}${cite(core)}</p><p class="fig-hint">${esc(ctx.t('figures.networkHint', 'Pulsa un proceso para seguir sus hilos. Mueve el tirador para ver su polo rígido.'))}</p>`; return; }
     const node = nodes[active], links = edges.filter((edge) => edge.a === active || edge.b === active);
-    reader.innerHTML = `<h4>${esc(title(node))}</h4><p>${esc(text(node))}</p>
-      <h5>${esc(title(node.rigid))}</h5><p>${esc(text(node.rigid))}</p>
+    reader.innerHTML = `<h4>${esc(title(node))}</h4><p>${esc(text(node))}${cite(node)}</p>
+      <h5>${esc(title(node.rigid))}</h5><p>${esc(text(node.rigid))}${cite(node.rigid)}</p>
       <div class="fig-links"><span>${esc(ctx.t('figures.linkedTo', 'Enlaza con'))}</span>${links.map((edge) => { const other = edge.a === active ? edge.b : edge.a; return `<button type="button" data-link="${other}" aria-expanded="${other === relation}">${esc(title(nodes[other]))}</button>`; }).join('')}</div>
       ${relation >= 0 ? `<p class="fig-relation">${esc(links.find((edge) => edge.a === relation || edge.b === relation)?.text)}</p>` : ''}`;
   }
@@ -309,7 +339,7 @@ function abertura(ctx, cfg){
     const arc = (step / count) * 360 - 90;
     svg.innerHTML = `<circle r="100"></circle>${LAPS.slice(1, lap + 1).map((r) => `<circle class="is-lap" r="${r * 88}"></circle>`).join('')}${step ? `<path d="M${point(-90)}A100 100 0 ${step / count > .5 ? 1 : 0} 1 ${point(arc)}"></path>` : ''}`;
     buttons.forEach((button, index) => button.setAttribute('aria-pressed', index === step));
-    reader.innerHTML = `<p class="fig-lap">${esc(ctx.t('figures.lap', 'Vuelta {number}', { number:lap + 1 }))}</p><h4><i>${step + 1}</i>${esc(title(steps[step]))}</h4><p>${esc(text(steps[step]))}</p>`;
+    reader.innerHTML = `<p class="fig-lap">${esc(ctx.t('figures.lap', 'Vuelta {number}', { number:lap + 1 }))}</p><h4><i>${step + 1}</i>${esc(title(steps[step]))}</h4><p>${esc(text(steps[step]))}${cite(steps[step])}</p>`;
     back.disabled = position === 0;
     forward.textContent = position === total - 1 ? ctx.t('figures.restart', 'Volver a empezar') : ctx.t('figures.nextStep', 'Paso siguiente');
   }
@@ -323,11 +353,11 @@ function abertura(ctx, cfg){
 function horizonte(ctx, cfg){
   const module = ctx.get(cfg.module), { columnas, filas } = module.datos;
   const rows = cfg.order.map((index) => filas[index]);
-  const cell = (row, column, name) => { const item = row.celdas[column]; return `<div class="fig-cell is-${name}"><p class="fig-where">${esc(title(columnas[column]))}</p><h5>${esc(title(item))}</h5><p>${esc(text(item))}</p>${item.relacion ? `<p class="fig-aside">${esc(item.relacion)}</p>` : ''}</div>`; };
+  const cell = (row, column, name) => { const item = row.celdas[column]; return `<div class="fig-cell is-${name}"><p class="fig-where">${esc(title(columnas[column]))}</p><h5>${esc(title(item))}</h5><p>${esc(text(item))}${cite(item)}</p>${item.relacion ? `<p class="fig-aside">${esc(item.relacion)}</p>` : ''}</div>`; };
   ctx.scene('horizonte', `<div class="fig-copy">${heading(module)}</div>
     <div class="fig-stage"><div class="fig-photo">${picture(ctx, cfg.image)}</div>
       <p class="fig-skin is-above" aria-hidden="true">${esc(title(columnas[cfg.above]))}</p><p class="fig-skin is-below" aria-hidden="true">${esc(title(columnas[cfg.below]))}</p>
-      <div class="fig-columns">${rows.map((row) => `<article><h4>${esc(title(row))}</h4>${cell(row, cfg.above, 'above')}${cell(row, cfg.below, 'below')}</article>`).join('')}</div>${credit(ctx)}</div>`, [module]);
+      <div class="fig-columns">${rows.map((row) => `<article><h4>${esc(title(row))}${cite(row)}</h4>${cell(row, cfg.above, 'above')}${cell(row, cfg.below, 'below')}</article>`).join('')}</div>${credit(ctx)}</div>`, [module]);
 }
 
 /* ---- Bifurcación: la pregunta se contesta andando ---- */
@@ -341,7 +371,7 @@ function bifurcacion(ctx, cfg){
     const options = node.opciones || [];
     stage.dataset.path = trail.map((step) => step.side).join('-') || 'start';
     walk.innerHTML = `${trail.length ? `<p class="fig-chosen">${esc(title({ etiqueta:node.etiqueta }))}</p>` : ''}
-      <h4 tabindex="-1">${esc(node.pregunta || node.resultado)}</h4>
+      <h4 tabindex="-1">${esc(node.pregunta || node.resultado)}</h4>${cite(module.datos)}
       ${options.length ? `<div class="fig-options">${options.map((option, index) => `<button type="button" data-option="${index}" data-side="${cfg.sides[index]}">${esc(option.etiqueta)}</button>`).join('')}</div>` : ''}
       ${trail.length ? `<button type="button" class="fig-back">${esc(ctx.t('figures.backToFork', 'Volver al cruce anterior'))}</button>` : ''}`;
     if (focus) walk.querySelector('h4').focus({ preventScroll:true });
@@ -367,7 +397,7 @@ function cuerda(ctx, cfg){
   };
   const root = ctx.scene('cuerda', `<div class="fig-copy">${heading(module)}</div>
     <div class="fig-stage" style="--count:${count}"><svg aria-hidden="true"></svg>
-      <ol>${items.map((item, index) => `<li style="--i:${index}"><p class="fig-date">${esc(item.fecha || item.year || item.periodo)}</p><h4>${esc(title(item))}</h4><p>${esc(text(item))}</p></li>`).join('')}</ol></div>`, [module]);
+      <ol>${items.map((item, index) => `<li style="--i:${index}"><p class="fig-date">${esc(item.fecha || item.year || item.periodo)}</p><h4>${esc(title(item))}</h4><p>${esc(text(item))}${cite(item)}</p></li>`).join('')}</ol></div>`, [module]);
   const stage = root.querySelector('.fig-stage'), svg = stage.querySelector('svg');
   new ResizeObserver(() => { const W = Math.round(stage.clientWidth); if (W && svg.dataset.width !== String(W)){ svg.dataset.width = W; svg.innerHTML = strands(W); } }).observe(stage);
   watch(stage, (on) => { if (on) stage.classList.add('is-in'); }, .3);
@@ -395,10 +425,11 @@ export async function mountFigures(section, modelId, modules, t){
   if (!script || !section?.isConnected || section.dataset.figures) return; // otra ficha, o ya montada
   section.dataset.figures = modelId;
   const name = PACKS[modelId];
-  const [pack] = await Promise.all([name ? import(`/atlas/figures-${name}.js`) : null, loadStyles('/atlas/figures.css'), name && loadStyles(`/atlas/figures-${name}.css`)]);
+  const [pack] = await Promise.all([name ? import(`/atlas/figures-${name}.js`) : null, loadStyles('/atlas/figures.css'), BOARDS.has(name) && loadStyles('/atlas/figures-tablero.css'), name && loadStyles(`/atlas/figures-${name}.css`)]);
   const kinds = { ...KINDS, ...pack?.KINDS }, glyphs = { ...GLYPHS, ...pack?.GLYPHS };
   if (!section.isConnected) return; // ya se ha abierto otra ficha
   const byId = new Map(modules.map((module) => [module.id, module]));
+  stamp(modelId, modules);
   const wrap = document.createElement('div');
   wrap.className = 'fig-scenes';
   // Se monta fuera de la página: si algo falla, los diagramas de siempre siguen ahí.
@@ -409,11 +440,11 @@ export async function mountFigures(section, modelId, modules, t){
       const scene = (kind, html, used) => {
         const element = document.createElement('section');
         element.className = `fig fig-${kind}`; element.id = `figura-${index + 1}`;
-        element.innerHTML = html + sources(ctx, used);
+        element.innerHTML = html + sources(ctx, used, kind);
         wrap.append(element);
         return element;
       };
-      const ctx = { modelId, t, scene, get:(id) => { const module = byId.get(id); if (!module) throw new Error(`Falta el módulo ${id}`); return module; } };
+      const asked = new Set(), ctx = { modelId, asked, scene, t:(key, ...rest) => { asked.add(key); return t(key, ...rest); }, get:(id) => { const module = byId.get(id); if (!module) throw new Error(`Falta el módulo ${id}`); return module; } };
       kinds[cfg.kind](ctx, cfg);
     });
   } catch (error){ wrap.remove(); throw error; }

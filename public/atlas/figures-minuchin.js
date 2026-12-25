@@ -1,9 +1,8 @@
 // Escenas de Minuchin (Families and Family Therapy, 1974): la sala como mapa, con sus
 // signos para límites y vínculos; la familia de las puertas abiertas; y el conflicto
 // que se desvía hacia un hijo (también 1975). Las posiciones de las sillas son ejemplos.
-import { accentOf, calm, clamp, credit, esc, heading, live, mix, picture, random, short, smooth, text, title } from './figures.js';
+import { accentOf, calm, cite, clamp, credit, esc, heading, live, mix, ours, picture, random, short, say, smooth, text, title } from './figures.js';
 
-const say = (ctx, key, fallback) => `<p class="fig-said">${esc(ctx.t(key, fallback))}</p>`;
 const press = (buttons, on) => buttons.forEach((button) => button.setAttribute('aria-pressed', button === on));
 const sentence = (value) => value.replace(/\p{Lu}{2,}/gu, (word, at) => at ? word.toLowerCase() : word[0] + word.slice(1).toLowerCase());
 const RED = [255, 112, 92], CREAM = [250, 238, 216];
@@ -101,7 +100,7 @@ function sillas(ctx, cfg){
   function readHome(key){
     root.dataset.at = key || ''; lit = null;
     const person = who[key];
-    reader.innerHTML = person ? block(`<h4>${esc(names[key])}</h4>`, `<p>${esc(text(person))}</p>`) + D.relaciones.filter((tie) => tie.etiqueta && [tie.desde, tie.hasta].includes(person.id)).map((tie) => block(`<h5>${esc(tie.etiqueta)}</h5>`, `<p>${esc(tie.descripcion)}</p>`)).join('')
+    reader.innerHTML = person ? block(`<h4>${esc(names[key])}</h4>`, `<p>${esc(text(person))}${cite(person)}</p>`) + D.relaciones.filter((tie) => tie.etiqueta && [tie.desde, tie.hasta].includes(person.id)).map((tie) => block(`<h5>${esc(tie.etiqueta)}</h5>`, `<p>${esc(tie.descripcion)}</p>`)).join('')
       : D.recuadros.map((note, i) => `<div class="is-note" data-note="${i}"><p class="fig-column">${esc(sentence(note.etiqueta))}</p><h4>${esc(note.titulo)}</h4><p>${esc(note.texto)}</p></div>`).join('');
     if (person) lit = scene.ties.filter((tie) => tie.includes(key)).map(([a, b]) => a + b);
     press([...chairs.values()], person ? chairs.get(key) : null);
@@ -113,8 +112,8 @@ function sillas(ctx, cfg){
   function readPlan(i, side = 'a'){
     plan = i; half = side; lit = null; const item = items[i], { row, [side]:next } = PLANS[i], { columnas, filas } = moves.datos;
     press(buttons, buttons[i]); turn.hidden = row === undefined; press(turns, turns[side === 'a' ? 0 : 1]);
-    const cells = row === undefined ? [] : (side === 'a' ? [0, 1] : [2, 3]).map((c) => block(`<p class="fig-column">${esc(title(columnas[c]))}</p><h4>${esc(title(filas[row].celdas[c]))}</h4>`, `<p>${esc(text(filas[row].celdas[c]))}</p>`));
-    const known = block(`<h4>${esc(title(item))}</h4>`, `<p>${esc(text(item))}</p>`), example = block(`<h5>${esc(ctx.t('architecture.clinicalExample', 'Ejemplo clínico'))}</h5>`, `<p>${esc(item.ejemploClinico)}</p>`);
+    const cells = row === undefined ? [] : (side === 'a' ? [0, 1] : [2, 3]).map((c) => block(`<p class="fig-column">${esc(title(columnas[c]))}</p><h4>${esc(title(filas[row].celdas[c]))}</h4>`, `<p>${esc(text(filas[row].celdas[c]))}${cite(filas[row])}</p>`));
+    const known = block(`<h4>${esc(title(item))}</h4>`, `<p>${esc(text(item))}${cite(item)}</p>`), example = block(`<h5>${esc(ctx.t('architecture.clinicalExample', 'Ejemplo clínico'))}</h5>`, `<p>${esc(item.ejemploClinico)}${ours(ctx)}</p>`);
     reader.innerHTML = row === undefined ? known + example + block(`<h5>${esc(ctx.t('figures.workWith', 'Se trabaja con'))}</h5>`, `<p>${item.relaciones.map(esc).join(' · ')}</p>`) : side === 'a' ? known + example + cells.join('') : cells.join('');
     root.dataset.half = side; arrange(next); refresh();
   }
@@ -177,7 +176,7 @@ function puerta(ctx, cfg){
   });
   function read(){
     const v = Number(range.value), found = stops.reduce((best, stop, i) => Math.abs(stop.posicion - v) < Math.abs(stops[best].posicion - v) ? i : best, 0);
-    if (found !== near){ near = found; reader.innerHTML = `<h4>${esc(title(stops[near]))}</h4><p>${esc(text(stops[near]))}</p>`; }
+    if (found !== near){ near = found; reader.innerHTML = `<h4>${esc(title(stops[near]))}</h4><p>${esc(text(stops[near]))}${cite(stops[near])}</p>`; }
     range.setAttribute('aria-valuetext', title(stops[near])); refresh();
   }
   range.addEventListener('input', read); read();
@@ -232,7 +231,7 @@ function movil(ctx, cfg){
   });
   function go(to){
     step = to; press(buttons, buttons[to]);
-    reader.innerHTML = `<p class="fig-lap">${esc(ctx.t('figures.lap', 'Vuelta {number}', { number:lap }))}</p><h4><i>${to + 1}</i>${esc(title(steps[to]))}</h4><p>${esc(text(steps[to]))}</p>`;
+    reader.innerHTML = `<p class="fig-lap">${esc(ctx.t('figures.lap', 'Vuelta {number}', { number:lap }))}</p><h4><i>${to + 1}</i>${esc(title(steps[to]))}</h4><p>${esc(text(steps[to]))}${cite(steps[to])}</p>`;
     actions.innerHTML = `<button type="button" class="is-main">${esc(to === last ? ctx.t('figures.repeatLap', 'Repetir otra vuelta') : ctx.t('figures.nextStep', 'Paso siguiente'))}</button>`; refresh();
   }
   actions.addEventListener('click', (event) => { if (!event.target.closest('button')) return; if (step === last) lap++; go((step + 1) % steps.length); actions.querySelector('button').focus({ preventScroll:true }); });
