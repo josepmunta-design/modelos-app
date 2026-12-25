@@ -2,6 +2,8 @@ name: Avisar a Bing (IndexNow)
 
 # Vercel informa a GitHub de cada despliegue. Cuando producción queda lista se
 # avisa solo de las páginas cuyo contenido ha cambiado desde el último aviso.
+# Son dos pasos porque un evento de despliegue no puede guardar caché (no está
+# ligado a una rama): el primero solo lanza el segundo sobre main.
 on:
   deployment_status:
   workflow_dispatch:
@@ -9,14 +11,24 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: indexnow
-
 jobs:
-  indexnow:
-    if: github.event_name == 'workflow_dispatch' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+  lanzar:
+    if: github.event_name == 'deployment_status' && github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 2
+    permissions:
+      actions: write
+    steps:
+      - run: gh workflow run indexnow.yml --ref main --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  avisar:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: indexnow
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

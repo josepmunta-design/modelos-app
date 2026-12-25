@@ -9,7 +9,7 @@ import { modelDescription, modelTitle, titleKind, TITLE_MAX } from './seo-titles
 import { renderModelPage } from './build-model-pages.mjs';
 import { SHARE_SIZE, shareImage, shareUrl } from './build-atlas-data.mjs';
 import { contentFingerprint } from './build-seo.mjs';
-import { changedUrls, findKey } from './indexnow.mjs';
+import { changedUrls, findKey, submit } from './indexnow.mjs';
 import { plainStyles } from './critical-css.mjs';
 
 const model = { id: 'x', label: 'Terapia X', grupo: 'Humanista', descripcion: 'Texto. '.repeat(40), ideasPrincipales: [], influencias: [], refs: [] };
@@ -59,6 +59,15 @@ test('en inglés se omiten los bloques sin traducir y se conservan los traducido
   const full = { label: 'Model', descripcion: 'Text', resumenClaro: 'Resumen', funcionamiento: {}, casoIlustrativo: { a: 1 }, modulosEspeciales: [1] };
   assert.deepEqual(Object.keys(context.run(full, { casoIlustrativo: { a: 'x' } })), ['label', 'descripcion', 'casoIlustrativo']);
   assert.equal(full.resumenClaro, 'Resumen');
+});
+
+test('espera a que Bing verifique la clave y no insiste con otros errores', async () => {
+  const reply = (ok, text) => ({ ok, status: ok ? 202 : 403, text: async () => text });
+  const pending = [reply(false, '{"errorCode":"SiteVerificationNotCompleted"}'), reply(true, '')];
+  assert.equal((await submit({}, { send: async () => pending.shift(), pause: 0 })).status, 202);
+  let calls = 0;
+  await assert.rejects(submit({}, { send: async () => { calls++; return reply(false, 'InvalidKey'); }, pause: 0 }), /InvalidKey/);
+  assert.equal(calls, 1);
 });
 
 test('la huella cambia con el contenido y no con los scripts, y se avisa solo de lo cambiado', async () => {
