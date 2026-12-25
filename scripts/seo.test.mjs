@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import vm from 'node:vm';
 import { buildSitemap } from './build-seo.mjs';
-import { hasCompletePublicTranslation, isIndexableModel, relatedModelsFor, renderModelPage, renderEnglishLibraryPage, renderSpanishLibraryPage } from './build-model-pages.mjs';
+import { hasCompletePublicTranslation, isIndexableModel, relatedModelsFor, renderModelPage, renderEnglishLibraryPage, renderSpanishLibraryPage, withoutHidden } from './build-model-pages.mjs';
 import { buildSchoolsIndex, renderDirectory, replaceDirectory, schoolFor } from './seo-navigation.mjs';
 
 test('sitemap no hereda fechas globales y excluye EN sin pareja ES', () => {
@@ -99,8 +99,8 @@ test('hidratar conserva schema sin cambiar la vista y navegar no arrastra hrefla
 test('la lista general es la portada: enlaza las escuelas y aparta fronteras y epistemología', async () => {
   const template = plainStyles(await fs.readFile('public/modelos/index.html', 'utf8'));
   const models = [{id:'b', label:'B', grupo:'Cognitivo', year:1990}, {id:'a', label:'A', grupo:'Sistémico', year:1950}, {id:'e', label:'E', grupo:'Epistemología', year:1900}];
-  models.push({id:'o', label:'Oculto', grupo:'Cognitivo', year:1980, __hidden:true});
-  const html = renderSpanishLibraryPage(template, models);
+  models.push({id:'o', label:'Oculto', grupo:'Cognitivo', year:1980});
+  const html = renderSpanishLibraryPage(template, withoutHidden(models, new Set(['o'])));
   assert.ok(!html.includes('data-id="o"'));
   assert.equal((html.match(/<h1\b/g) || []).length, 1);
   assert.match(html, /2 modelos, de Freud a hoy/);
@@ -210,4 +210,16 @@ test('la ficha generada identifica su modelo sin alterar el artículo ni los met
   assert.match(page, /<h1>Modelo A<\/h1>/);
   assert.match(page, /rel="canonical" href="https:\/\/apps\.tumentorpsicologia\.com\/modelos\/a"/);
   assert.doesNotMatch(renderEnglishLibraryPage(template, []), /data-generated-model/);
+});
+
+test('las fichas renombradas llevan a su dirección actual en un solo paso', async () => {
+  const { redirects } = JSON.parse(await fs.readFile('vercel.json', 'utf8'));
+  const find = source => redirects.find(rule => rule.source === source && !rule.has);
+  for (const id of ['s21nardone', 'terapia-existencial-may-yalom-1961', 'pe-prolonged-exposure-1986', 'pst-solucion-problemas-dzurilla-goldfried-1971', 'terapia-dialectico-conductual-linehan-1993']) {
+    for (const base of ['/modelos/', '/en/models/']) {
+      const rule = find(base + id);
+      assert.ok(rule, base + id);
+      assert.equal(find(rule.destination), undefined);
+    }
+  }
 });

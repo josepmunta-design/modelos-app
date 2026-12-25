@@ -256,6 +256,56 @@
       "permanent": true
     },
     {
+      "source": "/modelos/s21nardone",
+      "destination": "/modelos/terapia-estrategica-breve-nardone",
+      "permanent": true
+    },
+    {
+      "source": "/en/models/s21nardone",
+      "destination": "/en/models/terapia-estrategica-breve-nardone",
+      "permanent": true
+    },
+    {
+      "source": "/modelos/terapia-existencial-may-yalom-1961",
+      "destination": "/modelos/psicoterapia-existencial-yalom-1980",
+      "permanent": true
+    },
+    {
+      "source": "/en/models/terapia-existencial-may-yalom-1961",
+      "destination": "/modelos/psicoterapia-existencial-yalom-1980",
+      "permanent": false
+    },
+    {
+      "source": "/modelos/pe-prolonged-exposure-1986",
+      "destination": "/modelos/prolonged-exposure-foa-1991",
+      "permanent": true
+    },
+    {
+      "source": "/en/models/pe-prolonged-exposure-1986",
+      "destination": "/en/models/prolonged-exposure-foa-1991",
+      "permanent": true
+    },
+    {
+      "source": "/modelos/pst-solucion-problemas-dzurilla-goldfried-1971",
+      "destination": "/modelos/problem-solving-therapy-dzurilla-goldfried-1971",
+      "permanent": true
+    },
+    {
+      "source": "/en/models/pst-solucion-problemas-dzurilla-goldfried-1971",
+      "destination": "/en/models/problem-solving-therapy-dzurilla-goldfried-1971",
+      "permanent": true
+    },
+    {
+      "source": "/modelos/terapia-dialectico-conductual-linehan-1993",
+      "destination": "/modelos/terapia-dialectica-conductual-linehan-1993",
+      "permanent": true
+    },
+    {
+      "source": "/en/models/terapia-dialectico-conductual-linehan-1993",
+      "destination": "/en/models/terapia-dialectica-conductual-linehan-1993",
+      "permanent": true
+    },
+    {
       "source": "/modelosnou",
       "destination": "/modelos/",
       "permanent": true
