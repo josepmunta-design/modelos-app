@@ -36,6 +36,22 @@ async function get(url) {
   return response;
 }
 
+// Con una clave nueva responde 403 «SiteVerificationNotCompleted» mientras la
+// comprueba: se espera y se repite. Cualquier otro error se da por definitivo.
+export async function submit(body, { send = fetch, pause = 60000, attempts = 6 } = {}) {
+  for (let attempt = 1; ; attempt++) {
+    const response = await send(ENDPOINT, {
+      method: 'POST', signal: AbortSignal.timeout(30000),
+      headers: { 'Content-Type': 'application/json; charset=utf-8' }, body: JSON.stringify(body)
+    });
+    if (response.ok) return response;
+    const detail = await response.text();
+    if (attempt >= attempts || !detail.includes('SiteVerificationNotCompleted')) throw new Error(`IndexNow: HTTP ${response.status} ${detail}`);
+    console.log(`IndexNow: verificando la clave, intento ${attempt} de ${attempts}.`);
+    await new Promise(resolve => setTimeout(resolve, pause));
+  }
+}
+
 async function main([stateFile, ...flags]) {
   if (!stateFile) throw new Error('Uso: node scripts/indexnow.mjs <huellas-anteriores.json> [--dry-run]');
   const current = await (await get(`${BASE_URL}/seo-huellas.json`)).json();
@@ -48,12 +64,7 @@ async function main([stateFile, ...flags]) {
     const keyLocation = `${BASE_URL}/${key}.txt`;
     if ((await (await get(keyLocation)).text()).trim() !== key) throw new Error('La clave publicada no coincide.');
     for (let i = 0; i < urls.length; i += LIMIT) {
-      const response = await fetch(ENDPOINT, {
-        method: 'POST', signal: AbortSignal.timeout(30000),
-        headers: { 'Content-Type': 'application/json; charset=utf-8' },
-        body: JSON.stringify({ host: new URL(BASE_URL).host, key, keyLocation, urlList: urls.slice(i, i + LIMIT) })
-      });
-      if (!response.ok) throw new Error(`IndexNow: HTTP ${response.status} ${await response.text()}`);
+      const response = await submit({ host: new URL(BASE_URL).host, key, keyLocation, urlList: urls.slice(i, i + LIMIT) });
       console.log(`IndexNow: aceptado (HTTP ${response.status}).`);
     }
   }
