@@ -119,11 +119,37 @@ export const FIGURES = {
     { kind:'fantasma', module:'mirar-el-miedo-pampa-morita', image:'pampas-negro-alfa' },
     { kind:'etapas', module:'cuatro-etapas-tratamiento-morita', image:'casa-entera-alfa' },
   ],
+  'terapia-dialectica-conductual-linehan-1993': [
+    { kind:'registrador', module:'teoria-biosocial-dbt', image:'registrador-alfa', group:['Teoría', 'Theory'] },
+    { kind:'balancin', module:'equilibrio-dialectico-dbt', image:'canon' },
+    { kind:'dilemas', module:'dilemas-dialecticos-dbt', image:'pizarra-alfa' },
+    { kind:'supuestos', module:'supuestos-tratamiento-dbt', image:'sillas', group:['Estructura del tratamiento', 'Treatment structure'] },
+    { kind:'puerta', module:'acuerdos-compromiso-dbt', image:'puerta-abierta' },
+    { kind:'escalera', module:'jerarquia-objetivos-fases-dbt', image:'escalera-pozo' },
+    { kind:'sala', module:'modos-programa-dbt', image:'sala-grupo' },
+    { kind:'tarjeta', module:'tarjeta-diaria-dbt', image:'tarjeta-alfa', group:['Estrategias del terapeuta', 'Therapist strategies'] },
+    { kind:'cadena', module:'analisis-cadena-dbt', image:'cadena-alfa' },
+    { kind:'batea', module:'validacion-dbt', image:'batea-alfa', found:'batea-pepita-alfa' },
+    { kind:'dialecticas', module:'estrategias-dialecticas-dbt' },
+    { kind:'vias', module:'estilos-comunicacion-dbt', image:'vias' },
+    { kind:'pozo', module:'mente-sabia-dbt', image:'pozo', group:['Habilidades', 'Skills'] },
+    { kind:'cinta', module:'habilidades-que-como-dbt', image:'cinta-alfa' },
+    { kind:'letras', module:'dear-man-give-fast-dbt' },
+    { kind:'mando', module:'intensidad-peticion-dbt', image:'mando-alfa' },
+    { kind:'ola', module:'modelo-emocion-dbt', image:'ola' },
+    { kind:'cuidados', module:'please-master-dbt' },
+    { kind:'opuesta', module:'accion-opuesta-dbt' },
+    { kind:'crisis', module:'supervivencia-crisis-dbt', image:'caja-alfa' },
+    { kind:'manta', module:'aceptacion-realidad-dbt', image:'manta' },
+    { kind:'telefono', module:'protocolo-crisis-telefono-dbt', image:'telefono', group:['Protocolos y resultados', 'Protocols and results'] },
+    { kind:'equipo', module:'equipo-consulta-dbt', image:'metronomos' },
+    { kind:'resultados', module:'ensayos-controlados-dbt', image:'corcho-alfa' },
+  ],
 };
 // Escenas propias de un modelo: figures-<nombre>.js y .css, que solo baja su ficha.
-const PACKS = { 'psicoanalisis-clasico-freud':'freud', 'terapia-familiar-estructural-1965':'minuchin', 'terapia-centrada-en-la-persona-rogers-1951':'rogers', 'rebt-terapia-racional-emotiva-ellis':'ellis', 'k1kelly55':'kelly', 'terapia-cognitiva-beck-depresion-1967':'beck', 'condicionamiento-operante-skinner-1938':'skinner', 'terapia-narrativa-white-epston':'narrativa', 'terapia-gestalt-perls-1951':'gestalt', 'o1morita':'morita', 'desensibilizacion-sistematica-wolpe-1958':'wolpe' };
+const PACKS = { 'psicoanalisis-clasico-freud':'freud', 'terapia-familiar-estructural-1965':'minuchin', 'terapia-centrada-en-la-persona-rogers-1951':'rogers', 'rebt-terapia-racional-emotiva-ellis':'ellis', 'k1kelly55':'kelly', 'terapia-cognitiva-beck-depresion-1967':'beck', 'condicionamiento-operante-skinner-1938':'skinner', 'terapia-narrativa-white-epston':'narrativa', 'terapia-gestalt-perls-1951':'gestalt', 'o1morita':'morita', 'desensibilizacion-sistematica-wolpe-1958':'wolpe', 'terapia-dialectica-conductual-linehan-1993':'linehan' };
 // Las que además comparten la lista, el texto y la imagen a la vez (figures-tablero.css).
-const BOARDS = new Set(['kelly', 'beck', 'skinner', 'narrativa', 'gestalt', 'morita', 'wolpe']);
+const BOARDS = new Set(['kelly', 'beck', 'skinner', 'narrativa', 'gestalt', 'morita', 'wolpe', 'linehan']);
 
 export const calm = matchMedia('(prefers-reduced-motion: reduce)');
 export const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -508,7 +534,7 @@ export async function mountFigures(section, modelId, modules, t){
   } catch (error){ wrap.remove(); throw error; }
   const index = document.createElement('div');
   index.className = 'fig-index';
-  index.innerHTML = script.map((cfg, i) => `<a href="#figura-${i + 1}"><svg viewBox="0 0 40 40" aria-hidden="true">${glyphs[cfg.kind]}</svg><span>${esc(cfg.node ? title(byId.get(cfg.module).datos.find((item) => item.id === cfg.node)) : byId.get(cfg.module).titulo)}</span></a>`).join('');
+  index.innerHTML = script.map((cfg, i) => `${cfg.group ? `<h4>${esc(cfg.group[document.documentElement.lang.startsWith('en') ? 1 : 0])}</h4>` : ''}<a href="#figura-${i + 1}"><svg viewBox="0 0 40 40" aria-hidden="true">${glyphs[cfg.kind]}</svg><span>${esc(cfg.node ? title(byId.get(cfg.module).datos.find((item) => item.id === cfg.node)) : byId.get(cfg.module).titulo)}</span></a>`).join('');
   index.addEventListener('click', (event) => {
     const link = event.target.closest('a'); if (!link) return;
     event.preventDefault(); section.querySelector(link.hash).scrollIntoView({ behavior:calm.matches ? 'auto' : 'smooth', block:'start' });

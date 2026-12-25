@@ -2801,7 +2801,7 @@ try{
 }
 
 // Modelos con guion en /atlas/figures.js (FIGURES).
-const FIGURE_MODELS = new Set(['act-hayes-strosahl-wilson-1999', 'terapia-cognitiva-beck-depresion-1967', 'psicoanalisis-clasico-freud', 'terapia-familiar-estructural-1965', 'terapia-centrada-en-la-persona-rogers-1951', 'rebt-terapia-racional-emotiva-ellis', 'k1kelly55', 'condicionamiento-operante-skinner-1938', 'terapia-narrativa-white-epston', 'terapia-gestalt-perls-1951', 'o1morita', 'desensibilizacion-sistematica-wolpe-1958']);
+const FIGURE_MODELS = new Set(['terapia-dialectica-conductual-linehan-1993', 'act-hayes-strosahl-wilson-1999', 'terapia-cognitiva-beck-depresion-1967', 'psicoanalisis-clasico-freud', 'terapia-familiar-estructural-1965', 'terapia-centrada-en-la-persona-rogers-1951', 'rebt-terapia-racional-emotiva-ellis', 'k1kelly55', 'condicionamiento-operante-skinner-1938', 'terapia-narrativa-white-epston', 'terapia-gestalt-perls-1951', 'o1morita', 'desensibilizacion-sistematica-wolpe-1958']);
 const SPECIAL_MODULE_TYPES = new Set([
   'taxonomia', 'jerarquia', 'ciclo', 'mapa', 'matriz',
   'lineaTiempo', 'arbolDecision', 'continuo', 'genograma'
@@ -12954,8 +12954,8 @@ hydratePrivateProxyImages(modelInfoEl);
 bindSpecialModelModules(modelInfoEl);
 // Arquitectura en escenas: se descarga solo en las fichas que tienen guion.
 // La ficha se dibuja varias veces: cada vez se monta solo en la sección que acaba de crear.
-const figureSection = FIGURE_MODELS.has(m.id) && modelInfoEl.querySelector('.ed-architecture');
-if (figureSection) import('/atlas/figures.js').then(({ mountFigures }) => mountFigures(figureSection, m.id, getSpecialModelModules(m), uiText)).catch((error) => console.warn('Sin escenas de arquitectura:', error));
+const figureSection = FIGURE_MODELS.has(publicModelId(m.id)) && modelInfoEl.querySelector('.ed-architecture');
+if (figureSection) import('/atlas/figures.js').then(({ mountFigures }) => mountFigures(figureSection, publicModelId(m.id), getSpecialModelModules(m), uiText)).catch((error) => console.warn('Sin escenas de arquitectura:', error));
 bindModelInfluenceGraph(modelInfoEl);
 hydrateModelInfluenceGraph(modelInfoEl, m).catch((e) => {
   console.warn('No se pudo cargar el graph de influencias:', e);

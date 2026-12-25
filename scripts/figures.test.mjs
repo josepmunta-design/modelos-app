@@ -72,7 +72,7 @@ test('Kelly: cada corolario y cada propiedad tiene su dibujo o su foto, con pág
 });
 
 test('Fichas de tablero: cada objeto recortado existe en sus dos tamaños y ninguna imagen sobra', () => {
-  for (const [model, name] of [['k1kelly55', 'kelly'], ['condicionamiento-operante-skinner-1938', 'skinner'], ['terapia-narrativa-white-epston', 'narrativa'], ['terapia-gestalt-perls-1951', 'gestalt'], ['o1morita', 'morita'], ['terapia-cognitiva-beck-depresion-1967', 'beck'], ['desensibilizacion-sistematica-wolpe-1958', 'wolpe']]){
+  for (const [model, name] of [['k1kelly55', 'kelly'], ['condicionamiento-operante-skinner-1938', 'skinner'], ['terapia-narrativa-white-epston', 'narrativa'], ['terapia-gestalt-perls-1951', 'gestalt'], ['o1morita', 'morita'], ['terapia-cognitiva-beck-depresion-1967', 'beck'], ['desensibilizacion-sistematica-wolpe-1958', 'wolpe'], ['terapia-dialectica-conductual-linehan-1993', 'linehan']]){
     const code = fs.readdirSync(file('public/atlas/')).filter((one) => one.startsWith(`figures-${name}`)).map((one) => read(`public/atlas/${one}`)).join('\n') + JSON.stringify(FIGURES[model]);
     const files = fs.readdirSync(file(`public/assets/escenas/${model}/`)).filter((one) => !/^(caso|contexto|practica)-/.test(one)), used = [...new Set([...code.matchAll(/\b([a-z]+(?:-[a-z]+)*-alfa)\b/g)].map((match) => match[1]))];
     for (const one of used.filter((one) => !one.startsWith('-'))) for (const end of ['', '-m']) assert.ok(files.includes(`${one}${end}.webp`), `${model}: falta ${one}${end}`);
