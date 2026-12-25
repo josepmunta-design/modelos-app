@@ -8,7 +8,7 @@
 .fig-sotano{ display:grid; grid-template-columns:31% minmax(0,1fr); grid-template-rows:auto auto auto; column-gap:40px; padding-block:0 60px; background:#070605; }
 .fig-sotano > .fig-stage{ grid-area:1/1/3/-1; min-height:clamp(600px,calc(100svh - 190px),860px); margin-inline:calc(var(--ed-bleed) * -1); }
 .fig-sotano .fig-photo{ overflow:hidden; }
-.fig-sotano .fig-photo > img{ filter:brightness(1.25); }
+.fig-sotano .fig-photo > img{ filter:brightness(1.12); }
 .fig-light{ position:absolute; inset:0; -webkit-mask-image:linear-gradient(transparent,transparent); mask-image:linear-gradient(transparent,transparent); }
 .fig-sotano .fig-photo::after{ content:''; position:absolute; inset:0; background:linear-gradient(180deg,#0c0a0d 0,transparent 8%),linear-gradient(0deg,#070605 0,transparent 12%); pointer-events:none; }
 .fig-sotano > .fig-copy{ grid-area:1/1; z-index:1; align-self:end; padding-top:40px; }
@@ -86,6 +86,17 @@
 .fig .fig-dates button:is(:hover,[aria-pressed="true"]){ color:#ffd9a3; text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:6px; }
 .ed-ficha .fig-ondas > .fig-source{ grid-column:1/-1; }
 
+@container atlas-profile (min-width:901px){
+  .ed-ficha .fig.fig-sotano{ position:relative; min-height:calc(100svh - 62px); } .ed-ficha .fig.fig-sotano > .fig-stage{ position:absolute; inset:0 0 auto; z-index:0; grid-area:auto; height:clamp(600px,calc(100svh - 62px),900px); margin:0 !important; }
+  .ed-ficha .fig.fig-sotano .fig-copy h3 + p{ margin:0 0 14px; } .ed-ficha .fig.fig-sotano .fig-copy .fig-said{ margin-bottom:12px !important; }
+  .fig-sotano.fig-tres > .fig-stage > :is(.fig-photo,.fig-spots){ position:absolute; inset:0 0 0 auto; width:67%; } .ed-ficha .fig.fig-sotano > :not(.fig-stage,.fig-copy),.ed-ficha .fig.fig-sotano > .fig-copy > *{ position:relative; z-index:1; }
+  .ed-ficha .fig.fig-sotano .fig-copy .fig-said{ grid-area:2/1/3/3; margin:8px 0 18px; } .ed-ficha .fig.fig-sotano .fig-copy h3 + p{ grid-area:3/1/4/3; } .ed-ficha .fig.fig-sotano > .fig-lamps{ grid-area:4/1/5/3; grid-template-columns:1fr 1fr; gap:0 20px; } .fig-sotano > .fig-lamps h4{ grid-column:1/-1; }
+  .ed-ficha .fig.fig-sotano > .fig-reader{ grid-area:5/1/6/3; grid-template-columns:1fr 1fr; gap:12px 26px; margin-top:16px; } .fig-sotano > .fig-reader > :first-child{ grid-column:1/-1; }
+  .ed-ficha .fig.fig-sotano h3{ grid-area:1/1/2/3 !important; } .fig-sotano .fig-photo::before{ content:''; position:absolute; inset:0 auto 0 0; z-index:1; width:22%; background:linear-gradient(90deg,#070605,#0000); }
+  .ed-ficha .fig.fig-sotano > .fig-source{ grid-area:6/1/7/3; } .ed-ficha .fig.fig-sotano .fig-reader p{ font-size:.86rem; line-height:1.38; } .ed-ficha .fig.fig-sotano .fig-reader{ row-gap:9px; }
+  @media (max-height:800px){ .ed-ficha .fig.fig-sotano .fig-copy h3 + p,.ed-ficha .fig.fig-sotano .fig-reader p{ font-size:.79rem; line-height:1.32; } .ed-ficha .fig.fig-sotano .fig-reader{ margin-top:6px; row-gap:4px; } .ed-ficha .fig.fig-sotano .fig-copy .fig-said{ font-size:1rem; } .fig.fig-sotano .fig-lamps button{ min-height:34px; font-size:.92rem; } .fig.fig-rio > .fig-stage{ height:calc(100svh - 435px); min-height:300px; } }
+  .fig-rio > .fig-stage{ height:clamp(430px,calc(100svh - 400px),700px); } .ed-ficha .fig-rio h3{ font-size:clamp(1.7rem,2.5cqw,2.3rem); } .ed-ficha .fig-rio .fig-copy p{ font-size:.92rem; line-height:1.45; } .ed-ficha .fig-rio .fig-copy .fig-said{ font-size:1.14rem; line-height:1.26; } .fig-traits{ margin-top:8px; } .ed-ficha .fig-rio > .fig-reader p{ font-size:.92rem; line-height:1.45; }
+}
 @container atlas-profile (max-width:900px){
   .fig:is(.fig-sotano,.fig-circulos,.fig-rio,.fig-ondas){ display:flex; flex-direction:column; padding-block:44px; }
   .fig:is(.fig-sotano,.fig-circulos,.fig-rio,.fig-ondas) > *{ order:4; }

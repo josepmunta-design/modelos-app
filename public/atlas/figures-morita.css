@@ -1,0 +1,33 @@
+/* Escenas de la terapia Morita (figures-morita.js). Lo común está en figures.css y figures-tablero.css. */
+.fig:is(.fig-poste,.fig-olas,.fig-etapas) > .fig-board{ margin-right:calc(var(--ed-bleed) * -.75); grid-template-columns:minmax(150px,205px) minmax(260px,340px) minmax(0,1fr); }
+
+.fig-meadow{ --ratio:1.006; --tall:calc(var(--high) * 1.04); } .fig-meadow .fig-prop{ filter:saturate(.66) brightness(.84); }
+
+.fig-pond{ --ratio:1.512; container-type:inline-size; cursor:pointer; }
+.ed-ficha .fig .fig-pond .fig-out{ position:absolute; left:50%; top:50%; width:70%; margin:0; color:#fffaf0; font:600 7cqw/1 'Caveat',cursive; text-align:center; opacity:0; transform:translate(-50%,-50%); pointer-events:none; } .fig-pond[data-plain="true"] .fig-out{ opacity:1 !important; }
+.ed-ficha .fig .fig-pond .fig-tip{ position:absolute; left:3%; bottom:-22px; margin:0; color:rgba(248,243,235,.86); font-size:.82rem; line-height:1; }
+
+.fig.fig-fantasma .fig-stage > .fig-sheet{ right:0; top:0; width:calc(var(--full) * 1.5); height:100%; aspect-ratio:auto; transform:none; mix-blend-mode:lighten; touch-action:pan-y; }
+.fig-loom{ position:absolute; inset:0; transform-origin:47% 92%; transition:transform 2.2s cubic-bezier(.3,0,.3,1); }
+.fig-night[data-scene="0"] .fig-loom,.fig-night[data-scene="1"] .fig-loom{ animation:fig-breathe 6s ease-in-out infinite; } .fig-night[data-scene="2"] .fig-loom{ transform:scale(1.62); animation:fig-shake .5s linear infinite; }
+@keyframes fig-breathe{ 50%{ transform:scale(1.03) skewX(.5deg); } } @keyframes fig-shake{ 25%{ translate:.25cqw -.15cqw; } 50%{ translate:-.2cqw .15cqw; } 75%{ translate:.15cqw .2cqw; } }
+.fig-night [data-dark]{ filter:grayscale(.75) brightness(.4) contrast(.9) blur(.55cqw); transition:opacity 1.4s; } .fig-night[data-scene="4"] [data-dark]{ opacity:0; }
+.fig-night [data-lamp]{ opacity:0; filter:sepia(.35) brightness(1.02) saturate(1.1); -webkit-mask:radial-gradient(ellipse 19% 28% at var(--lx,47%) var(--ly,60%),#000 25%,#0000); mask:radial-gradient(ellipse 19% 28% at var(--lx,47%) var(--ly,60%),#000 25%,#0000); transition:opacity .6s; }
+.fig-night [data-day]{ opacity:0; transition:opacity 2.4s; } .fig-night[data-scene="3"] [data-lamp]{ opacity:1; cursor:none; } .fig-night[data-scene="4"] [data-day]{ opacity:1; }
+.fig-glow{ position:absolute; left:var(--lx,47%); top:var(--ly,60%); width:60%; aspect-ratio:1; border-radius:50%; translate:-50% -50%; pointer-events:none; background:radial-gradient(closest-side,rgba(255,186,92,.2),#0000); opacity:0; mix-blend-mode:screen; transition:opacity .6s; } .fig-night[data-scene="3"] .fig-glow{ opacity:1; }
+.ed-ficha .fig .fig-night > .fig-hand{ position:absolute; left:80%; top:20%; color:#eef0f6; font-size:5cqw; text-align:center; opacity:0; transform:translate(-50%,-50%) rotate(-3deg); text-shadow:0 0 .5em #000; transition:opacity .8s; } .ed-ficha .fig .fig-night[data-scene="1"] > .fig-hand{ opacity:.95; }
+
+.fig-house{ --ratio:1.965; --tall:calc(var(--high) - 72px); --dim:.36; container-type:inline-size; }
+.fig-house > .fig-land{ transition:filter 1s; } .fig-house[data-day="2"] > .fig-land{ filter:brightness(.42) saturate(.7); } .fig-house:is([data-day="1"],[data-day="4"]) > .fig-land{ filter:brightness(.86); }
+.ed-ficha .fig .fig-house .fig-hand{ position:absolute; color:#fffaf0; font-size:3.7cqw; text-align:center; white-space:nowrap; opacity:0; text-shadow:0 0 .5em #000,0 0 .25em #000,0 0 .1em #000; transform:translate(-50%,-50%) rotate(-2deg); transition:opacity .6s; } .ed-ficha .fig .fig-house .fig-hand[data-on="true"]{ opacity:1; }
+.fig-etapas .fig-states{ margin-top:22px; transition:opacity .4s; } .fig-etapas .fig-states[data-off="true"]{ opacity:.45; } .fig-etapas .fig-states[data-off="true"]:is(:hover,:focus-within){ opacity:1; }
+.fig-rules{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px; } .ed-ficha .fig .fig-rules ul{ margin:0; padding:0; list-style:none; } .ed-ficha .fig .fig-rules li{ position:relative; margin:0; padding:3px 0 3px 19px; color:#f4eee4; font-size:.86rem; line-height:1.22; } .fig-rules li::before{ position:absolute; left:0; content:'✓'; color:color-mix(in srgb,var(--ed-accent) 60%,#fff); font-weight:700; } .fig-rules .is-no li{ color:rgba(248,243,235,.72); } .fig-rules .is-no li::before{ content:'✕'; color:#e08a7c; }
+.fig-day h5{ display:none; }
+
+@container atlas-profile (max-width:900px){
+  .fig:is(.fig-poste,.fig-olas,.fig-fantasma,.fig-etapas) > .fig-board{ margin-right:0; }
+  .fig:is(.fig-poste,.fig-olas,.fig-fantasma,.fig-etapas) .fig-show{ margin-bottom:14px; }
+  .fig.fig-olas .fig-show{ margin-bottom:34px; }
+   .ed-ficha .fig .fig-house .fig-hand{ font-size:5cqw; } .fig-etapas .fig-states{ flex-wrap:nowrap; gap:5px; } .fig .fig-etapas .fig-states button,.fig-etapas .fig-states button{ padding:0 4px !important; }
+}
+@media (prefers-reduced-motion:reduce){ .fig-loom{ animation:none !important; transition:none; } .fig:is(.fig-fantasma,.fig-etapas) :is(img,.fig-hand,.fig-glow,.fig-land){ transition:none; } }

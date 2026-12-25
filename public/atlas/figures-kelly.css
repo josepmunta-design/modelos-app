@@ -135,9 +135,10 @@
 .fig .fig-actions .is-build:hover{ background:#ffe4b8; color:#0c0a0d; } .fig .fig-actions .is-force:hover{ background:#ea5a40; color:#fff; } .fig .fig-actions .is-again:hover{ background:#fff; color:#0c0a0d; }
 
 /* ---- Ejemplos en los caminos ---- */
-.fig-encrucijada .fig-melt{ --m:15%; --t:36%; }
+.fig.fig-encrucijada > .fig-board{ margin-right:calc(var(--ed-bleed) * -1); } .fig-encrucijada .fig-land{ -webkit-mask:linear-gradient(90deg,#0000,#000b 9%,#000 16%),linear-gradient(#000 82%,#0000); -webkit-mask-composite:source-in; mask-composite:intersect; }
 .fig:is(.fig-fichas) > .fig-board{ margin-right:calc(var(--ed-bleed) * -.7); } .fig.fig-fichas .fig-show > .fig-stage{ height:auto; aspect-ratio:1.28; max-height:var(--high); }
-.fig-calle .fig-melt{ --m:10%; } .fig-calle .fig-melt:has([src*="arbol"]){ --m:22%; }
+.fig-calle .is-print{ box-shadow:0 0 0 clamp(8px,1cqw,15px) #efece4,0 0 0 calc(clamp(8px,1cqw,15px) + 1px) #c9c4b8,0 26px 44px rgba(0,0,0,.7); } .fig-calle .is-print[data-bare]{ box-shadow:none; mix-blend-mode:lighten; }
+.fig-calle .fig-plate{ overflow:visible; transform:rotate(-.9deg); } .fig-calle .is-print{ overflow:hidden; } .fig-calle .fig-states{ margin-top:26px; }
 .ed-ficha .fig .fig-road{ position:absolute; z-index:1; margin:0; transform:translateX(-50%); color:#fff; font:500 .92rem/1.12 'Hanken Grotesk',sans-serif; text-align:center; text-wrap:balance; text-shadow:0 0 6px #000,0 0 14px #000,0 0 3px #000; }
 .fig-road[hidden]{ display:none; }
 .fig-road::after{ content:''; position:absolute; top:calc(100% + 3px); left:calc(50% + var(--off)); width:1px; height:calc(var(--drop) - 4px); background:rgba(255,255,255,.6); }
@@ -169,7 +170,7 @@
   .fig-ink text{ font-size:40px; } .fig-ink text.soft{ font-size:35px; } .fig-ink text.big{ font-size:49px; }
   .ed-ficha .fig .fig-plate .tag{ font-size:.95rem; } .ed-ficha .fig .fig-plate .tag.paper{ font-size:.8rem; }
   .fig-cells{ grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); }
-  .fig.fig-encrucijada .fig-show > .fig-stage{ height:calc(56.25cqw + 66px); aspect-ratio:auto; } .fig-encrucijada .fig-melt{ top:66px; --t:26%; }
+  .fig.fig-encrucijada .fig-show > .fig-stage{ height:calc(56.25cqw + 66px); aspect-ratio:auto; } .fig-encrucijada .fig-land{ top:66px; }
   .ed-ficha .fig .fig-road{ font-size:.8rem; }
   .fig-vuelta .fig-exit{ display:none; } .fig-patrones .fig-states{ margin-top:26px; } .ed-ficha .fig-vuelta .fig-lap{ left:var(--ed-bleed); }
   .fig:is(.fig-boceto,.fig-casa) > .fig-board{ margin-right:0; }

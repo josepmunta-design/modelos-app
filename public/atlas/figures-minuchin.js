@@ -36,12 +36,13 @@ function sillas(ctx, cfg){
   const root = ctx.scene('sillas', `<div class="fig-copy">
       <div data-pane="home">${heading(family)}${say(ctx, 'figures.chairs', 'Para Minuchin, el sitio de cada uno en la sala puede hablar de cercanía y de distancia, y mover una silla ya es intervenir. Arrástralas.')}</div>
       <div data-pane="plans" hidden>${heading(plans)}<div class="fig-forms">${plans.datos.map((group) => `<div><h4>${esc(title(group))}</h4>${group.items.map((item) => `<button type="button" data-plan="${index++}" aria-pressed="false">${esc(title(item))}</button>`).join('')}</div>`).join('')}</div></div></div>
-    <div class="fig-stage"><div class="fig-photo">${picture(ctx, cfg.image)}</div><canvas aria-hidden="true"></canvas>
+    <div class="fig-stage"><img class="fig-rug" src="/assets/escenas/${ctx.modelId}/${cfg.image}.webp" alt="" width="1482" height="911" loading="lazy" draggable="false"><canvas aria-hidden="true"></canvas>
       ${Object.keys(IMAGES).map((key) => `<button type="button" class="fig-chair" data-chair="${key}"><img src="/assets/escenas/${ctx.modelId}/silla-${IMAGES[key]}.webp" alt="" width="340" height="340" draggable="false"><span>${esc(names[key])}</span></button>`).join('')}
       <div class="fig-turn" role="group" hidden><button type="button" data-turn="a" aria-pressed="true">${esc(title(moves.datos.columnas[0]))}</button><button type="button" data-turn="b" aria-pressed="false">${esc(title(moves.datos.columnas[3]))}</button></div>${credit(ctx)}</div>
     <div class="fig-modes" role="group"><button type="button" data-mode="home" aria-pressed="true">${esc(family.titulo.split(':')[0])}</button><button type="button" data-mode="plans" aria-pressed="false">${esc(plans.titulo.split(/ y | and /)[0])}</button></div>
     <ul class="fig-key">${[['dots', 'figures.boundaryDiffuse', 'Límite difuso'], ['dash', 'figures.boundaryClear', 'Límite claro'], ['line', 'figures.boundaryRigid', 'Límite rígido'], ['tie', 'figures.affiliation', 'Afiliación'], ['over', 'figures.overinvolvement', 'Implicación excesiva'], ['conflict', 'figures.conflict', 'Conflicto']].map(([key, name, fallback]) => `<li><svg viewBox="0 0 46 12" aria-hidden="true">${{ dots:'<path d="M2 6H44" stroke-dasharray=".1 5"/>', dash:'<path d="M2 6H44" stroke-dasharray="8 6"/>', line:'<path d="M2 6H44"/>', tie:'<path d="M2 4H44M2 8H44"/>', over:'<path d="M2 2H44M2 6H44M2 10H44"/>', conflict:'<path class="is-red" d="M2 6h9l3-5 5 10 5-10 5 10 3-5h12"/>' }[key]}</svg>${esc(ctx.t(name, fallback))}</li>`).join('')}</ul>
     <div class="fig-reader" aria-live="polite"></div>`, [family, plans, moves]);
+  root.classList.add('fig-tres');
   const stage = root.querySelector('.fig-stage'), reader = root.querySelector('.fig-reader'), turn = root.querySelector('.fig-turn'), copy = root.querySelector('.fig-copy');
   const chairs = new Map([...root.querySelectorAll('.fig-chair')].map((button) => [button.dataset.chair, button]));
   const buttons = [...root.querySelectorAll('[data-plan]')], modes = [...root.querySelectorAll('[data-mode]')], turns = [...turn.querySelectorAll('button')];
@@ -91,8 +92,8 @@ function sillas(ctx, cfg){
     pen.shadowBlur = 0;
   }, (w, h) => {
     // La sala mide 100 × 62; en ancho deja sitio al texto de la izquierda.
-    const narrow = root.clientWidth <= 900, left = narrow ? 0 : w * .36, unit = Math.min((w - left - (narrow ? 0 : 30)) / 100, h / 66);
-    box = [left + (w - left - unit * 100) / 2, (h - unit * 62) * (narrow ? .22 : .5), unit];
+    const narrow = root.clientWidth <= 900, unit = Math.min((w - (narrow ? 0 : 60)) / 104, h / 64.5);
+    box = [(w - unit * 100) / 2, unit * 1.2, unit]; Object.assign(root.querySelector('.fig-rug').style, { left:`${box[0] - unit * 2}px`, top:'0', width:`${unit * 104}px`, height:`${unit * 64}px` });
     chairs.forEach((button, key) => { button.style.width = button.style.height = `${SIZE[key] * unit * 1.12}px`; });
   });
 
@@ -188,6 +189,7 @@ function movil(ctx, cfg){
   const root = ctx.scene('movil', `<div class="fig-stage"><div class="fig-photo">${picture(ctx, cfg.image).replace('height="941"', 'height="1672"')}</div><canvas aria-hidden="true"></canvas>${credit(ctx)}</div>
     <div class="fig-copy">${heading(module)}<ol class="fig-steps">${steps.map((step, i) => `<li><button type="button" data-step="${i}" aria-pressed="false"><i>${i + 1}</i>${esc(title(step))}</button></li>`).join('')}</ol><div class="fig-reader" aria-live="polite"></div><div class="fig-actions"></div>
       ${say(ctx, 'figures.balance', 'En las familias psicosomáticas que estudió, Minuchin vio que la preocupación por el hijo enfermo desviaba el conflicto y sostenía un equilibrio precario. El móvil es una imagen de esa idea.')}</div>`, [module]);
+  root.classList.add('fig-tres');
   const stage = root.querySelector('.fig-stage'), reader = root.querySelector('.fig-reader'), actions = root.querySelector('.fig-actions'), buttons = [...root.querySelectorAll('[data-step]')];
   // Por paso: vaivén de la barra, cuánto se ha colgado el hijo entre ambos, su peso, el calor del conflicto y lo fijado que está todo.
   const STATES = [{ sway:1, hang:0, load:0, heat:1, set:0 }, { sway:.6, hang:1, load:.15, heat:.6, set:0 }, { sway:.24, hang:1, load:1, heat:.25, set:0 }, { sway:.03, hang:1, load:1, heat:0, set:.25 }, { sway:0, hang:1, load:1, heat:0, set:1 }];

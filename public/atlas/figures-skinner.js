@@ -1,14 +1,13 @@
 // Escenas de Skinner (condicionamiento operante).
 // - Caja: la cámara experimental (The Behavior of Organisms, 1938, p. 49) y los tres términos de la
-//   contingencia (Science and Human Behavior, 1953, p. 108). Sin animales: quien pulsa la palanca es quien lee.
+//   contingencia (Science and Human Behavior, 1953, p. 108). Aquí quien pulsa la palanca es quien lee.
+// - Paloma: el moldeamiento por aproximaciones sucesivas (1953, pp. 91-93). Quien lee abre el comedero.
 // - Carta: el viajero que se marea y cada vez se da la vuelta antes (1953, p. 178).
 // - Registro: el registro acumulativo (1938, pp. 59-60). Los tiempos del primer registro son los reales
 //   (1938, pp. 67-68); las demás curvas las dibuja el atlas según lo que Skinner describe de cada caso.
 import { calm, cite, clamp, credit, esc, heading, live, mix, ours, quote, random, say, smooth, text, title } from './figures.js';
-import { L, READER, layout3, listOf, mark, prop, stepList } from './figures-tablero.js';
+import { L, READER, SIDE, hand, layout3, listOf, mark, photo, prop, stepList, story, told } from './figures-tablero.js';
 
-const told = (pair, ref, before) => `<p class="fig-said">${esc(L(pair))}${ref ? quote(ref, before) : ''}</p>`;
-const SIDE = `<div class="fig-side">${READER}<div class="fig-actions"></div></div>`;
 const INK = '38,32,44', RED = '178,44,30', BLUE = '28,58,110';
 
 /* ---- Caja: lo que se ve de una conducta ---- */
@@ -53,6 +52,52 @@ function caja(ctx, cfg){
   root.addEventListener('click', (event) => { const hit = event.target.closest('[data-do]')?.dataset.do; if (!hit) return; if (hit === 'press') press(); else { if (hit === 'light') light = !light; else hungry = !hungry; show(); } });
   buttons.forEach((button, n) => button.addEventListener('click', () => read(order[n])));
   marks = [false, false]; read(0);
+}
+
+/* ---- Paloma: se refuerza lo que ya se parece un poco a lo que se busca ---- */
+// Lo que hace la paloma en cada nivel: sitio (% de la caja), postura en la tira de fotos y hacia dónde mira.
+const DOVE = [
+  { x:[24, 52], pose:[0, 1], turn:'any' }, { x:[25, 34], pose:[0], turn:1 }, { x:[36, 44], pose:[1], turn:1 }, { x:[50, 56], pose:[1, 0], turn:1 }, { x:[61, 62], pose:[2], turn:1 }, { x:[69, 69], pose:[3], turn:1 },
+];
+const CENTER = [.08, .27, .46, .64, .82, .97], EDGE = [.18, .37, .55, .73, .9]; // de «otra cosa» a «toca la mancha»
+const SHAPED = [
+  [['Esperar a que pique la mancha por su cuenta puede llevar muchas horas, días o semanas.', 'Waiting for it to peck the spot on its own may take many hours, days or weeks.'], 'S53 92'],
+  [['«El condicionamiento operante moldea la conducta como un escultor moldea un trozo de barro».', '“Operant conditioning shapes behavior as a sculptor shapes a lump of clay.”'], 'S53 91'],
+  [['Así aprende un niño a incorporarse, a ponerse de pie, a andar y a coger objetos.', 'This is how a child learns to raise himself, to stand, to walk and to grasp objects.'], 'S53 93'],
+  [['Al principio, la respuesta final tiene una probabilidad muy baja. A veces es cero.', 'At first the final response has a very low probability. Sometimes it is zero.'], 'S53 92'],
+  [['Más adelante, por el mismo camino, el niño aprende a hablar, a cantar, a bailar y a jugar.', 'Later on, by the same process, the child learns to talk, to sing, to dance and to play games.'], 'S53 93'],
+];
+function paloma(ctx, cfg){
+  const module = ctx.get(cfg.module), next = random(17), names = [['otra cosa', 'something else'], ['se vuelve', 'turns'], ['da un paso', 'steps'], ['se acerca', 'closer'], ['cabeza', 'head'], ['pico', 'beak']];
+  let mu = .1, need = 1, level = 0, hits = 0, meals = 0, waiting = 0, eating = 0, timer = 0, seen = false;
+  const scene = story(ctx, 'paloma', module, {
+    intro:told(['Abre el comedero justo cuando la paloma haga algo que se parezca a lo que buscas: que pique la mancha blanca.', 'Open the feeder just when the pigeon does something that resembles what you are after: pecking the white spot.'], 'S53 91-92'), tales:SHAPED,
+    stage:`<div class="fig-stage"><div class="fig-sheet fig-dove">${prop(ctx, 'caja-paloma-alfa', [1396, 942])}<i class="fig-spot"></i><i class="fig-bird" style="background-image:url(/assets/escenas/${ctx.modelId}/pieza-palomas.webp)"></i>${hand(['', ''], 'aria-live="polite"', 'is-note')}${credit(ctx)}</div>
+      <div class="fig-share"><p>${esc(L(['Lo que hace la paloma', 'What the pigeon does']))}</p>${names.map((name) => `<span><i></i>${esc(L(name))}</span>`).join('')}</div><div class="fig-states"><button type="button" class="is-press" data-do="feed">${esc(L(['Abrir el comedero', 'Open the feeder']))}</button><button type="button" data-do="wait">${esc(L(['Esperar a que salga sola', 'Wait for it to happen']))}</button></div></div>`,
+    show(to){ need = to + 1; hits = 0; waiting = 0; mu = mix(CENTER[to], CENTER[to + 1], to === 4 ? .75 : .45); note(['', '']); act(need); },
+    act(what){ if (what === 'feed') feed(); else { waiting = 1; mu = .06; act(0); note(['pasan las horas…', 'hours go by…']); } },
+  });
+  const bird = scene.$('.fig-bird'), sheet = scene.$('.fig-dove'), bars = scene.all('.fig-share i'), label = scene.$('.is-note');
+  const note = (pair) => { label.textContent = L(pair); };
+  function act(forced){
+    const u = clamp(mu + (next() + next() + next() - 1.5) * .3), now = forced ?? EDGE.filter((edge) => u >= edge).length, { x, pose, turn } = DOVE[now];
+    level = now; bird.style.left = `${mix(x[0], x[1], next())}%`; bird.style.setProperty('--pose', pose[Math.floor(next() * pose.length)]); bird.style.setProperty('--turn', turn === 'any' ? next() < .65 ? -1 : 1 : turn); sheet.dataset.peck = now === 5; sheet.dataset.food = false;
+    const reach = (v) => 1 / (1 + Math.exp(-(v - mu) / .075)); bars.forEach((bar, i) => { bar.style.height = `${Math.max(2, 100 * ((i < 5 ? reach(EDGE[i]) : 1) - (i ? reach(EDGE[i - 1]) : 0)))}%`; bar.parentNode.dataset.goal = i === need; });
+  }
+  function feed(){
+    if (eating) return; const good = level >= need; meals++; waiting = 0; eating = 2; mu = good ? Math.max(mu, mix(CENTER[level], CENTER[Math.min(5, level + 1)], .25)) : mix(mu, CENTER[level], .4); hits += good;
+    note(good ? ['¡comida!', 'food!'] : level ? ['eso ya no basta', 'that is no longer enough'] : ['has reforzado otra cosa', 'you reinforced something else']);
+    bird.style.left = '66%'; bird.style.setProperty('--pose', 4); bird.style.setProperty('--turn', 1); sheet.dataset.food = true; sheet.dataset.peck = false;
+    if (calm.matches) setTimeout(tick, 1300);
+  }
+  function tick(){
+    if (eating && --eating) return;
+    if (!eating && hits >= 2){ hits = 0; if (scene.now < 4){ const kept = mu; scene.go(scene.now + 1); mu = Math.max(mu, kept); note(['lo hace más: pide un poco más', 'it does it more: ask for a little more']); } else note([`lo has moldeado con ${meals} comidas`, `you shaped it with ${meals} meals`]); return; }
+    if (waiting){ waiting++; const h = waiting * 7; note(h < 48 ? [`${h} horas: nada`, `${h} hours: nothing`] : [`${Math.floor(h / 24)} días: nada`, `${Math.floor(h / 24)} days: nothing`]); }
+    act();
+  }
+  new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; clearInterval(timer); if (seen && !calm.matches) timer = setInterval(tick, 1150); }, { threshold:.2 }).observe(sheet);
+  scene.go(0);
 }
 
 /* ---- Carta: cada vez se da la vuelta antes ---- */
@@ -191,9 +236,10 @@ function registro(ctx, cfg){
   buttons.forEach((button, i) => button.addEventListener('click', () => { now = i; mark(buttons, button); show(); })); mark(buttons, buttons[0]); show();
 }
 
-export const KINDS = { caja, carta, registro };
+export const KINDS = { caja, paloma, carta, registro };
 export const GLYPHS = {
   caja:'<path d="M5 6H35V34H5ZM10 11H30V28H10ZM5 34 10 28M35 34 30 28M5 6 10 11M35 6 30 11M19 19H26"/><circle cx="17" cy="19" r="2"/><circle cx="20" cy="14.500" r="1.500"/>',
+  paloma:'<path d="M4 27 14 18Q19 12 24 14Q24 7 29 7Q32 7 32 10L35 11 32 13Q33 22 26 26Q20 28 14 26ZM21 27V34M21 34H26M24 27V34"/><circle cx="29" cy="10" r=".6"/>',
   carta:'<path d="M4 8 15 5 26 9 36 6V32L26 35 15 31 4 34ZM15 5V31M26 9V35M8 26Q13 18 19 21T31 14"/>',
   registro:'<path d="M4 10H36V30H4ZM8 10V30M32 10V30M11 27H15V24H18V20H20V17H23V14H28"/>',
 };

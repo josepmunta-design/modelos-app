@@ -1,6 +1,6 @@
 /* Lo que comparten las fichas con lista, texto e imagen a la vez (figures-tablero.js). */
 @font-face{ font-family:'Caveat'; font-weight:500 700; font-display:swap; src:url(/assets/fonts/caveat.woff2) format('woff2'); }
-:is(.fig-stage,.fig-melt,.fig-sheet) > canvas{ position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+:is(.fig-stage,.fig-land,.fig-sheet) > canvas{ position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
 .fig-photo{ position:absolute; inset:0; }
 .fig .fig-stage > .fig-credit{ position:absolute; right:14px; bottom:8px; z-index:1; font-size:.72rem; text-shadow:0 0 6px #000,0 0 3px #000; }
 .ed-ficha .fig:has(> .fig-board) h3{ font-size:clamp(1.7rem,2.5cqw,2.3rem); }
@@ -29,6 +29,7 @@
 .fig > .fig-board{ margin-right:calc(var(--ed-bleed) * -1); }
 .fig .fig-show{ width:auto; justify-self:stretch; }
 .fig .fig-show > .fig-stage{ height:var(--high); overflow:hidden; }
+.fig .fig-show > .fig-stage.is-free{ height:auto; overflow:visible; } .fig .fig-sheet > .fig-credit{ position:absolute; right:3%; bottom:-20px; font-size:.72rem; }
 .fig .fig-list .fig-steps{ display:grid; gap:6px; }
 .fig .fig-list .fig-steps button{ display:flex; min-height:40px; font:400 1.2rem/1.12 var(--arch-serif); }
 .fig-side .fig-actions{ margin-top:20px; }
@@ -37,12 +38,35 @@
 .fig .fig-states button:hover{ background:rgba(244,238,228,.24); }
 .fig .fig-states button[aria-pressed="true"]{ background:#f7f1e8; color:#0c0a0d; }
 
-/* ---- Imágenes sin borde de foto: objeto recortado (.fig-prop) o bordes que se funden (.fig-melt) ---- */
-.fig .fig-prop{ position:absolute; inset:0; width:100%; height:100%; object-fit:fill; }
+/* ---- Imágenes sin marco ----
+   Nada de rectángulos fundidos por los cuatro lados. O el objeto va recortado (.fig-prop), o es un paisaje sin cielo que
+   acaba en su propio horizonte y en el borde de la pantalla (.is-ground: solo se funde por la izquierda y por abajo),
+   o es una foto de papel con su borde blanco (.is-print). */
+@property --sw{ syntax:'<percentage>'; inherits:true; initial-value:20%; } @property --sh{ syntax:'<percentage>'; inherits:true; initial-value:20%; } @property --sx{ syntax:'<percentage>'; inherits:true; initial-value:50%; } @property --sy{ syntax:'<percentage>'; inherits:true; initial-value:50%; }
+.fig-land{ position:absolute; inset:0; }
+.fig-sheet.is-ground{ margin-right:0; } .is-ground > .fig-land{ -webkit-mask:linear-gradient(90deg,#0000,#0003 7%,#000b 18%,#000 28%),linear-gradient(#000 78%,#000b 88%,#0000); -webkit-mask-composite:source-in; mask-composite:intersect; }
+.fig-sheet{ transition:--sw 1.2s,--sh 1.2s,--sx 1.2s,--sy 1.2s; }
+.fig-sheet [data-far]{ filter:brightness(var(--dim,.3)) saturate(.7); transition:filter 1s; }
+.fig-sheet [data-near]{ -webkit-mask:radial-gradient(ellipse var(--sw) var(--sh) at var(--sx) var(--sy),#000 50%,#0000); mask:radial-gradient(ellipse var(--sw) var(--sh) at var(--sx) var(--sy),#000 50%,#0000); transition:opacity 1s; }
+.fig .fig-prop{ position:absolute; inset:0; width:100%; height:100%; object-fit:fill; } .fig .fig-prop.is-photo{ object-fit:cover; }
 .fig-sheet{ position:relative; width:min(100%,calc(var(--tall,var(--high)) * var(--ratio))); aspect-ratio:var(--ratio); margin:auto; } /* --ratio: la proporción del objeto */
-.fig-melt{ position:absolute; inset:0; --m:11%; --t:var(--m); -webkit-mask:linear-gradient(90deg,#0000,#0002 calc(var(--m) * .25),#000b calc(var(--m) * .7),#000 var(--m),#000 calc(100% - var(--m)),#000b calc(100% - var(--m) * .7),#0002 calc(100% - var(--m) * .25),#0000),linear-gradient(#0000,#0002 calc(var(--t) * .25),#000b calc(var(--t) * .7),#000 var(--t),#000 calc(100% - var(--m)),#000b calc(100% - var(--m) * .7),#0002 calc(100% - var(--m) * .25),#0000); -webkit-mask-composite:source-in; mask-composite:intersect; }
 .ed-ficha .fig .fig-hand{ margin:0; font:600 1.5rem/1 'Caveat',cursive; }
 
+/* ---- Escena a pantalla completa ----
+   Una foto real llena la lámina y el texto va en su zona de sombra, a la izquierda. La foto trae ya su negro:
+   aquí solo se refuerza el lado del texto y se iguala con el fondo arriba y abajo. */
+.fig.is-wide{ --full:clamp(620px,calc(100svh - 62px),940px); isolation:isolate; padding-block:26px 40px; }
+.fig.is-wide > .fig-top{ display:block; max-width:min(44cqw,600px); }
+.fig.is-wide > .fig-top .fig-said{ margin-top:12px; }
+.fig.is-wide > .fig-board{ grid-template-columns:minmax(140px,175px) minmax(250px,320px); gap:0 28px; min-height:calc(var(--full) - 150px); margin-right:0; }
+.fig.is-wide .fig-show{ position:absolute; left:0; right:0; top:0; z-index:-1; height:var(--full); overflow:hidden; background:#0c0a0d; }
+.fig.is-wide .fig-show > .fig-stage{ position:absolute; inset:0; height:auto; }
+.fig.is-wide .fig-show > .fig-stage::after{ content:''; position:absolute; inset:0; pointer-events:none; background:linear-gradient(180deg,#0c0a0d 0,#0c0a0d00 14%,#0c0a0d00 84%,#0c0a0d),linear-gradient(90deg,#0c0a0d 0,#0c0a0d 6%,rgba(12,10,13,.86) 16%,rgba(12,10,13,.74) 36%,rgba(12,10,13,0) 54%); }
+.fig.is-wide .fig-stage > .fig-sheet{ position:absolute; right:calc(var(--px,0) * -1%); top:calc(var(--py,.5) * 100%); width:max(100%,calc(var(--full) * 1.777)); aspect-ratio:1672/941; margin:0; transform:translateY(calc(var(--py,.5) * -100%)); container-type:inline-size; }
+.fig.is-wide .fig-stage > .fig-credit{ z-index:2; }
+.ed-ficha .fig.is-wide :is(.fig-reader p,h3 + p){ color:rgba(250,245,237,.93); }
+
+@media (prefers-reduced-motion:reduce){ .fig-sheet,.fig-sheet [data-far],.fig-sheet [data-near]{ transition:none; } }
 @container atlas-profile (min-width:901px){ @media (max-height:800px){ .fig-board{ --high:clamp(400px,calc(100svh - 62px - 140px),800px); } .ed-ficha .fig .fig-board .fig-reader p{ font-size:.86rem; line-height:1.4; } .ed-ficha .fig .fig-board .fig-reader .fig-said{ margin-top:10px; font-size:1.02rem; } .ed-ficha .fig .fig-board .fig-reader h5{ margin-top:9px; } .fig .fig-list button{ min-height:26px; font-size:.88rem; } .fig-list{ gap:6px; } } }
 @container atlas-profile (max-width:900px){
   .fig:has(> .fig-board){ padding-block:40px; }
@@ -61,4 +85,6 @@
   .fig .fig-list .fig-steps{ display:flex; gap:0 20px; }
   .fig-side{ order:2; } .fig-side .fig-reader{ min-height:0; }
   .fig .fig-stage > .fig-credit{ bottom:6px; }
+  .fig.is-wide{ --full:min(94cqw,640px); padding-block:40px; } .fig.is-wide > .fig-top{ max-width:none; } .fig.is-wide > .fig-board{ min-height:0; }
+  .fig.is-wide .fig-show{ position:relative; z-index:auto; } .fig.is-wide .fig-show > .fig-stage::after{ background:linear-gradient(180deg,#0c0a0d 0,#0c0a0d00 12%,#0c0a0d00 88%,#0c0a0d); }
 }

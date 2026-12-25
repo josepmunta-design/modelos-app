@@ -1,0 +1,53 @@
+/* Escenas de la terapia Gestalt (figures-gestalt.js). Lo común está en figures.css y figures-tablero.css. */
+.fig:is(.fig-trigal,.fig-queso,.fig-cantante,.fig-pompas) > .fig-board{ margin-right:calc(var(--ed-bleed) * -.75); grid-template-columns:minmax(150px,205px) minmax(260px,340px) minmax(0,1fr); }
+
+/* ---- Trigal ---- */
+.fig.fig-trigal > .fig-board{ margin-right:calc(var(--ed-bleed) * -1); }
+.fig-field{ --ratio:1.778; --tall:calc(var(--high) * 1.06); container-type:inline-size; }
+.fig-field [data-frame]{ clip-path:inset(8.900% 4% 41.300% 48%); opacity:0; transition:opacity .8s; } .fig-field[data-eye="2"][data-done="false"] [data-frame]{ opacity:1; } .fig-field[data-eye="2"] [data-near]{ opacity:0; }
+.fig-field [data-far]{ filter:grayscale(.8) brightness(.4) blur(3px); }
+.fig-field [data-near]{ filter:brightness(1.16) contrast(1.05); }
+.fig-field svg{ position:absolute; inset:0; width:100%; height:100%; fill:none; stroke:#fffaf0; stroke-linecap:round; stroke-linejoin:round; transition:opacity .8s; }
+.fig-field path{ stroke-width:.3; opacity:.92; stroke-dasharray:1; animation:fig-stroke 1.6s .4s backwards ease-out; } .fig-field path + path{ stroke-width:.14; opacity:.5; transform:translate(.35px,.3px); }
+@keyframes fig-stroke{ from{ stroke-dashoffset:1; } }
+.ed-ficha .fig .fig-field > .fig-hand{ position:absolute; color:#fffaf0; font-size:4.2cqw; white-space:nowrap; text-shadow:0 0 .5em #000,0 0 .2em #000; transform:translate(-50%,-50%) rotate(-2deg); transition:opacity .8s; }
+.fig-field[data-done="true"] :is([data-near],svg),.fig-field[data-done="true"] > .fig-hand{ opacity:0 !important; } .fig-field[data-done="true"] [data-far]{ filter:grayscale(.7) brightness(.58) blur(1.5px); }
+.ed-ficha .fig .fig-triple{ display:grid; gap:5px; margin:14px 0 0; } .fig-triple[hidden]{ display:none !important; } .fig-triple > div{ display:grid; grid-template-columns:5em 1fr; gap:8px; align-items:baseline; } .fig-triple dt{ color:color-mix(in srgb,var(--ed-accent) 45%,#f4eee4); font-size:.86rem; } .fig-triple dd{ margin:0; color:#f7f1e8; font:400 1.12rem/1.2 var(--arch-serif); }
+.fig .fig-actions button:disabled{ opacity:.45; }
+
+/* ---- Queso ---- */
+.fig-desk{ --ratio:2.1; --tall:calc(var(--high) - 128px); --dim:.42; }
+.fig-desk > .fig-land{ -webkit-mask:linear-gradient(#000 66%,#0000 97%); mask:linear-gradient(#000 66%,#0000 97%); } .fig .fig-desk .fig-prop{ object-position:50% 0; }
+.fig-desk > [data-eaten]{ opacity:0; transition:opacity 1.4s; } .fig-desk[data-eaten="true"] > [data-eaten]{ opacity:1; } .fig-desk[data-cut="true"]{ --dim:.22; }
+.fig-wave{ position:relative; width:min(100%,calc((var(--high) - 128px) * 2.1)); height:108px; margin:6px auto 0; }
+.fig-wave svg{ position:absolute; inset:0 0 24px; width:100%; height:calc(100% - 24px); fill:none; overflow:visible; } .fig-wave path{ vector-effect:non-scaling-stroke; stroke-width:1.5; stroke:rgba(244,238,228,.34); stroke-dasharray:3 6; stroke-linecap:round; } .fig-wave .is-done{ stroke:color-mix(in srgb,var(--ed-accent) 70%,#fff); stroke-width:3; stroke-dasharray:none; }
+.fig-now,.fig-cut{ position:absolute; translate:-50% -50%; transition:left .7s,top .7s; } .fig-wave{ --box:calc(100% - 24px); }
+.fig-now{ width:14px; height:14px; border-radius:50%; background:#fff; box-shadow:0 0 0 5px color-mix(in srgb,var(--ed-accent) 45%,#0000); }
+.fig-cut{ color:#fff; font:700 1.5rem/1 sans-serif; opacity:0; text-shadow:0 0 8px #000; transition:none; } .fig-wave[data-cut="true"] .fig-cut{ opacity:1; } .fig-wave[data-cut="true"] .fig-now{ opacity:0; }
+.fig-wave span{ position:absolute; bottom:0; color:rgba(248,243,235,.7); font-size:.84rem; line-height:1; white-space:nowrap; transform:translateX(-50%); } .fig-wave span[data-on="true"]{ color:#fff; font-weight:700; }
+
+/* ---- Cantante ---- */
+.fig-stagebox{ --ratio:1.5; container-type:inline-size; -webkit-mask:linear-gradient(90deg,#0000,#000 7%,#000 93%,#0000); mask:linear-gradient(90deg,#0000,#000 7%,#000 93%,#0000); background:radial-gradient(ellipse 60% 50% at 50% 62%,rgba(120,110,130,.17),#0000 75%); }
+.fig-line{ position:absolute; left:9%; right:9%; top:1.5%; text-align:center; } .ed-ficha .fig .fig-line p{ margin:0; color:#fffaf0; font:400 4.3cqw/1.06 var(--arch-serif); text-wrap:balance; }
+.ed-ficha .fig .fig-key{ position:absolute; left:50%; bottom:0; display:flex; gap:7px; align-items:center; margin:0; color:rgba(248,243,235,.86); font-size:.86rem; line-height:1; transform:translateX(-50%); } .fig-key i{ width:10px; height:10px; border-radius:50%; background:color-mix(in srgb,var(--ed-accent) 75%,#fff); } .fig-key i + i,.fig-key i:nth-of-type(2){ margin-left:14px; background:#b0beCC; }
+.fig .fig-stagebox > .fig-credit{ bottom:0; right:9%; }
+
+/* ---- Diálogo ---- */
+/* la luz va a la silla que habla */
+.fig-room{ --dim:.34; --sw:15%; --sh:38%; } .fig-room[data-who="0"]{ --sx:47%; --sy:62%; } .fig-room[data-who="1"]{ --sx:87%; --sy:62%; --sw:18%; } .fig-room[data-who="2"]{ --dim:.66; } .fig-room[data-who="3"]{ --dim:1; } .fig-room:is([data-who="2"],[data-who="3"]) [data-near]{ opacity:0; }
+.fig-voice{ position:absolute; top:21%; width:26%; } .fig-voice[data-who="0"]{ left:45%; } .fig-voice[data-who="1"]{ left:67%; } .fig-voice[data-who="2"]{ left:53%; width:32%; text-align:center; } .fig-voice:empty{ display:none; }
+.ed-ficha .fig .fig-voice p{ margin:0; color:#fffaf0; font:400 1.95cqw/1.12 var(--arch-serif); text-shadow:0 0 .5em #000,0 0 .2em #000; animation:fig-voice .5s; } .ed-ficha .fig .fig-voice .fig-ref{ color:#eee6da; text-shadow:0 0 5px #000,0 0 3px #000; } @keyframes fig-voice{ from{ opacity:0; transform:translateY(6px); } }
+
+/* ---- Pompas ---- */
+.fig-air{ --ratio:1.7; --tall:calc(var(--high) - 70px); container-type:inline-size; background:radial-gradient(ellipse 55% 60% at 50% 48%,rgba(90,96,120,.2),#0000 78%); }
+.ed-ficha .fig .fig-air .fig-hand{ position:absolute; top:52%; left:50%; color:#fffaf0; font-size:5cqw; transform:translate(-50%,-50%); }
+.fig-slide{ display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:16px; align-items:center; width:min(100%,680px); margin:16px auto 0; color:#f4eee4; font-size:.92rem; } .fig .fig-slide input{ width:100%; height:44px; margin:0; background:none; -webkit-appearance:none; appearance:none; cursor:grab; }
+.fig-slide input::-webkit-slider-runnable-track{ height:3px; background:rgba(244,238,228,.4); } .fig-slide input::-moz-range-track{ height:3px; background:rgba(244,238,228,.4); } .fig-slide input::-webkit-slider-thumb{ width:26px; height:26px; margin-top:-12px; border-radius:50%; background:#fff; box-shadow:0 0 0 5px color-mix(in srgb,var(--ed-accent) 45%,#0000); -webkit-appearance:none; } .fig-slide input::-moz-range-thumb{ width:26px; height:26px; border:0; border-radius:50%; background:#fff; }
+
+@container atlas-profile (max-width:900px){
+  .fig:is(.fig-trigal,.fig-queso,.fig-cantante,.fig-dialogo,.fig-pompas) > .fig-board{ margin-right:0; }
+  .fig:is(.fig-trigal,.fig-queso,.fig-cantante,.fig-dialogo,.fig-pompas) .fig-show{ margin-bottom:14px; }
+  .fig-wave{ height:92px; margin-top:12px; } .fig-wave span{ font-size:.68rem; } .fig-wave span:not([data-on="true"]){ opacity:0; }
+  .fig-slide{ padding-inline:var(--ed-bleed); box-sizing:border-box; gap:10px; font-size:.82rem; } .fig-stagebox{ --ratio:1.12; } .fig .fig-stagebox > .fig-credit{ bottom:-20px; } .fig-stagebox{ -webkit-mask:none; mask:none; } .ed-ficha .fig .fig-line p{ font-size:5.6cqw; } .fig-voice{ top:14%; } .fig-voice[data-who="0"]{ left:40%; width:34%; } .fig-voice[data-who="1"]{ left:58%; width:36%; } .ed-ficha .fig .fig-voice p{ font-size:2.9cqw; }
+}
+@media (prefers-reduced-motion:reduce){ .fig:is(.fig-trigal,.fig-queso,.fig-dialogo) :is(.fig-field,.fig-desk,.fig-dusk,.fig-now,img,svg,path,.fig-voice,.fig-voice p,.fig-hand){ transition:none; animation:none; } }
