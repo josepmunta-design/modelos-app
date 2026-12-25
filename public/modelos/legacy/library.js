@@ -5526,7 +5526,7 @@ async function ensureModelFull(m){
       'fenomenologia-existencialismo':'Fenomenología / existencialismo',
       'constructivismo':'Constructivismo', 'sistemica-cibernetica':'Sistémica / cibernética',
       'adultos':'Adultos', 'conducta-antisocial':'Conducta antisocial', 'insomnio':'Insomnio',
-      'construccionismo-social':'Construccionismo social', 'toc':'TOC'
+      'construccionismo-social':'Construccionismo social', 'toc':'TOC', 'psicodelicos':'Psicodélicos'
     };
     const TAG_FILTER_STATE = new Map(TAG_FACETS.map((facet) => [facet.id, new Set()]));
     let TAGS_BY_MODEL = new Map();
@@ -6883,9 +6883,7 @@ function filteredModelsBySchool(grupo){
 }
 
 function modelMatchesSearch(model, query){
-  const needle = normSchoolName(query);
-  if (!needle) return true;
-  const haystack = normSchoolName([
+  return window.TMPS_SEARCH.matches([
     model?.label,
     model?.autores,
     model?.autor,
@@ -6893,8 +6891,28 @@ function modelMatchesSearch(model, query){
     model?.year,
     model?.nombreAlternativo,
     model?.nombresLiteratura
-  ].filter(Boolean).join(' '));
-  return haystack.includes(needle);
+  ].filter(Boolean).join(' '), TAGS_BY_MODEL.get(String(model?.id || '').trim()), query);
+}
+
+// Las etiquetas solo se piden cuando la búsqueda nombra un problema o un tema.
+// Devuelve una promesa si hay que esperarlas; sin ellas se busca por nombre.
+let searchTagsFailed = false;
+function pendingSearchTags(query){
+  if (searchTagsFailed || TAGS_BY_MODEL.size || !hasPremiumGroupingAccess()) return null;
+  if (!window.TMPS_SEARCH.topics(query).length) return null;
+  return loadTagsIndex().catch((error) => {
+    searchTagsFailed = true;
+    console.warn('No se pudieron cargar los tags para buscar:', error);
+  });
+}
+
+function searchTopicsLabel(query){
+  if (!TAGS_BY_MODEL.size) return '';
+  const topics = window.TMPS_SEARCH.topics(query);
+  // «Parejas» y «Pareja» son dos facetas del mismo tema: basta con nombrar una.
+  const twins = { 'formato:pareja':'poblacion:parejas', 'formato:familiar':'poblacion:familias' };
+  const labels = uniq(topics.filter((topic) => !topics.includes(twins[topic])).map((topic) => tagValueLabel(topic.split(':')[1])));
+  return labels.length ? `· ${uiPlural('list.searchTopics', labels.length, 'tema', 'temas')}: ${labels.join(' · ')}` : '';
 }
 
 function setModelSearchOpen(open, { clear = false } = {}){
@@ -7324,10 +7342,13 @@ function setupTagFilters(){
 
 function baseListByGroupingMode(mode = groupingMode){
   if (mode === 'all'){
+    // Fronteras solo aparece al buscar, y siempre detrás de los demás modelos.
+    const isFrontier = (model) => collectionDefinitionForSchool(model?.grupo)?.id === 'frontiers';
     return MODELS
       .filter(isTherapyModel)
-      .filter((model) => !!normSchoolName(modelSearchQuery) || collectionDefinitionForSchool(model?.grupo)?.id !== 'frontiers')
+      .filter((model) => !!normSchoolName(modelSearchQuery) || !isFrontier(model))
       .sort((a,b) =>
+        (isFrontier(a) - isFrontier(b)) ||
         (+a.year||0) - (+b.year||0) ||
         String(a.label || '').localeCompare(String(b.label || ''), MODELOS_LOCALE)
       );
@@ -8087,6 +8108,15 @@ function renderModelsList(){
   if (skipHiddenList()) return;
 
   const searchActive = !!normSchoolName(modelSearchQuery);
+  const searchTags = searchActive ? pendingSearchTags(modelSearchQuery) : null;
+  if (searchTags){
+    const query = modelSearchQuery;
+    searchTags.then(() => {
+      if (modelSearchQuery !== query) return;
+      document.dispatchEvent(new Event('atlas:filters-change'));
+      renderModelsList();
+    });
+  }
   const baseList = baseListByGroupingMode();
   const list = getAtlasFilteredModels();
 
@@ -8107,6 +8137,7 @@ function renderModelsList(){
       <span class="count-n">${list.length}</span>
       <span class="count-txt">${escapeHtml(uiPlural('list.resultFor', list.length, 'resultado para', 'resultados para'))}</span>
       <span class="count-school">&ldquo;${escapeHtml(modelSearchQuery)}&rdquo;</span>
+      <span class="count-txt">${escapeHtml(searchTopicsLabel(modelSearchQuery))}</span>
     `;
   }else if (groupingMode === 'tags'){
     setLeftListMeta(uiText('list.models', 'Modelos'), uiText('list.crossFilter', 'filtrado transversal'));
@@ -8181,7 +8212,7 @@ function renderModelsList(){
 
   if(!list.length){
     if (searchActive){
-      modelsListEl.innerHTML = `<div class="subtitle" style="margin:10px 0 0 0">${escapeHtml(uiText(
+      modelsListEl.innerHTML = `<div class="subtitle" style="margin:10px 0 0 0">${escapeHtml(searchTags ? uiText('tags.loading', 'Cargando clasificación por tags…') : uiText(
         'empty.search',
         `No se han encontrado modelos para "${modelSearchQuery}".`,
         { query:modelSearchQuery }
@@ -15134,6 +15165,7 @@ const atlasLibrary = {
     })
     .sort((a, b) => (+a.year || 0) - (+b.year || 0) || String(a.label || '').localeCompare(String(b.label || ''), MODELOS_LOCALE)),
   search: query => getAllModelsPool().filter(model => isModelVisibleInApp(model) && modelMatchesSearch(model, query)),
+  pendingSearchTags,
   pathOf: buildModelPath,
   stillOf: model => stillThumbUrl(getVidaIndexedImageUrls(model)[0]) || '',
   stillsReady: () => ensureVidaImageIndexPromise(),
