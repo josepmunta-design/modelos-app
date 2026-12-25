@@ -13,20 +13,22 @@ function dinero(ctx, cfg){
   const pair = (id, key, options) => `<div><h4>${esc(title(node.get(id)))}</h4>${options.map(([value, name, fallback], i) => `<button type="button" data-${key}="${value}" aria-pressed="${!i}">${esc(ctx.t(name, fallback))}</button>`).join('')}</div>`;
   const root = ctx.scene('dinero', `<div class="fig-copy">${heading(map).replace(/(?:\p{L}-){2,}\p{L}/u, '<span class="fig-abc">$&</span>')}${say(ctx, 'figures.ellisMoney', 'Ellis lo enseñaba con dinero: imagina que quieres llevar siempre once dólares encima. Cambia lo que tienes y lo que crees, y mira qué pasa.')}
       <div class="fig-pairs">${pair(A, 'have', [['10', 'figures.ellisTen', 'Llevo 10'], ['15', 'figures.ellisFifteen', 'Llevo 15']])}${pair(B, 'creed', [['prefer', 'figures.ellisPrefer', 'Preferiría llevar 11'], ['must', 'figures.ellisMust', 'Tengo que llevar 11']])}</div></div>
-    <div class="fig-stage"><div class="fig-photo">${picture(ctx, cfg.image, '100% 50%')}</div><canvas aria-hidden="true"></canvas><p class="fig-mood" aria-live="polite"></p>${credit(ctx)}</div>
+    <div class="fig-stage"><img class="fig-tray" src="/assets/escenas/${ctx.modelId}/${cfg.image}.webp" alt="" width="1444" height="847" loading="lazy" draggable="false"><canvas aria-hidden="true"></canvas><p class="fig-mood" aria-live="polite"></p>${credit(ctx)}</div>
     <div class="fig-path" role="group">${map.datos.map((item) => `<button type="button" data-node="${item.id}" aria-pressed="false">${esc(title(item))}</button>`).join('')}</div>
     <div class="fig-reader" aria-live="polite"></div>`, [map]);
+  root.classList.add('fig-tres');
   const stage = root.querySelector('.fig-stage'), reader = root.querySelector('.fig-reader'), mood = root.querySelector('.fig-mood');
   const have = [...root.querySelectorAll('[data-have]')], creeds = [...root.querySelectorAll('[data-creed]')], nodes = [...root.querySelectorAll('[data-node]')];
   const next = random(12), coins = Array.from({ length:15 }, (_, i) => ({ on:i < 10 ? 1 : 0, turn:next() * 6.28, dx:(next() - .5) * .1, dy:(next() - .5) * .1, face:Math.floor(next() * 4), phase:next() * 6.28 }));
-  let count = 10, must = 0, goal = 0, box = [0, 0, 1], change = 0, stamp = 0;
+  let count = 10, must = 0, goal = 0, box = [0, 0, 1], tray = [0, 0, 1], change = 0, stamp = 0; const holder = root.querySelector('.fig-tray');
   const refresh = live(stage, stage.querySelector('canvas'), (pen, w, h, time) => {
     const [left, top, d] = box; stamp = time; must += (goal - must) * (calm.matches ? 1 : .05);
     const place = (i) => { const coin = coins[i]; return [left + (i % 5 + .5 + coin.dx) * d * 1.12, top + (Math.floor(i / 5) + .5 + coin.dy) * d * 1.12]; };
     const [hx, hy] = place(10), since = time - change;
     // Con la exigencia, la luz se cierra sobre lo que falta, o sobre lo que podría faltar.
     if (must > .02){
-      const cx = count > 10 ? place(12)[0] : hx, dark = pen.createRadialGradient(cx, hy, d * .5, cx, hy, d * 4.6); dark.addColorStop(0, `rgba(60,6,2,${must * .1})`); dark.addColorStop(.35, `rgba(28,3,1,${must * .55})`); dark.addColorStop(1, `rgba(6,1,0,${must * .82})`); pen.fillStyle = dark; pen.fillRect(0, 0, w, h);
+      const [tx, ty, tw] = tray; pen.save(); pen.beginPath(); pen.roundRect(tx + tw * .003, ty + tw * .003, tw * .994, tw * .58, tw * .03); pen.clip();
+      const cx = count > 10 ? place(12)[0] : hx, dark = pen.createRadialGradient(cx, hy, d * .5, cx, hy, d * 4.6); dark.addColorStop(0, `rgba(60,6,2,${must * .1})`); dark.addColorStop(.35, `rgba(28,3,1,${must * .55})`); dark.addColorStop(1, `rgba(6,1,0,${must * .82})`); pen.fillStyle = dark; pen.fillRect(0, 0, w, h); pen.restore();
     }
     const doubt = count > 10 && must > .5 && (calm.matches || since > 1.6) ? (calm.matches ? .75 : smooth(clamp(Math.sin((since - 1.6) * 1.7 - 1.2) * 1.4 + .4))) : 0;
     coins.forEach((coin, i) => {
@@ -42,8 +44,8 @@ function dinero(ctx, cfg){
       pen.save(); pen.globalAlpha = clamp(seen); pen.translate(x, y); pen.shadowColor = 'rgba(0,0,0,.85)'; pen.shadowBlur = d * .1; pen.shadowOffsetX = -d * .05; pen.shadowOffsetY = d * .06; pen.rotate(coin.turn); pen.drawImage(images[coin.face], -size / 2, -size / 2, size, size); pen.restore();
     });
   }, (w, h) => {
-    const wide = root.clientWidth > 900, from = wide ? w * .385 : 0, d = Math.min((w - from - (wide ? 60 : 30)) / 5.6, (h * (wide ? .8 : .94)) / 3.36);
-    box = [from + (w - from - (wide ? 30 : 0) - d * 5.6) / 2, wide ? h * .055 : (h - d * 3.36) / 2, d]; mood.style.left = wide ? `${box[0]}px` : '';
+    const wide = root.clientWidth > 900, T = Math.min(w - (wide ? 70 : 20), (h - (wide ? 62 : 8)) * 1.705), x = (w - T) / (wide ? 3 : 2), d = Math.min(T * .85 / 5.6, T / 1.705 * .76 / 3.36);
+    tray = [x, 0, T]; Object.assign(holder.style, { left:`${x}px`, width:`${T}px` }); box = [x + (T - d * 5.6) / 2, (T / 1.705 - d * 3.36) / 2, d]; mood.style.left = wide ? `${x + 8}px` : ''; mood.style.top = wide ? `${T / 1.705 + 14}px` : '';
   });
   const face = getComputedStyle(root.querySelector('button')).fontFamily, images = [1, 2, 3, 4].map((n) => asset(ctx, `moneda-${n}`, () => refresh(true)));
 
@@ -73,6 +75,7 @@ function ventana(ctx, cfg){
       <div class="fig-forms">${module.datos.map((group) => `<div><h4>${esc(title(group))}</h4>${group.items.map((item) => `<button type="button" data-item="${index++}" aria-pressed="false">${esc(title(item))}</button>`).join('')}</div>`).join('')}</div></div>
     <div class="fig-stage"><div class="fig-photo">${picture(ctx, cfg.image, '100% 40%')}</div><div class="fig-pane"><div class="fig-fog">${picture(ctx, cfg.image, '100% 40%')}</div><p class="fig-demand"></p></div><div class="fig-heat"></div><button type="button" class="fig-push">${esc(ctx.t('figures.ellisDemand', 'Exigirlo'))}</button><p class="fig-outside" aria-live="polite"></p>${credit(ctx)}</div>
     <div class="fig-reader" aria-live="polite"></div>`, [module]);
+  root.classList.add('fig-tres');
   const stage = root.querySelector('.fig-stage'), pane = root.querySelector('.fig-pane'), fog = root.querySelector('.fig-fog'), demand = root.querySelector('.fig-demand'), heat = root.querySelector('.fig-heat'), pushButton = root.querySelector('.fig-push'), outside = root.querySelector('.fig-outside'), reader = root.querySelector('.fig-reader'), buttons = [...root.querySelectorAll('[data-item]')];
   let level = 0, held = false, until = 0, frame = 0, last = 0, told = false;
   const paint = () => {
@@ -110,6 +113,7 @@ function cesta(ctx, cfg){
     <div class="fig-stage"><div class="fig-photo">${picture(ctx, cfg.rotten, '100% 100%')}<div class="fig-fresh">${picture(ctx, cfg.image, '100% 100%')}</div>${credit(ctx)}</div>
       <div class="fig-tags">${filas.map((row, i) => `<button type="button" class="fig-tag" data-tag="${i}" aria-pressed="false" style="--tilt:${SPOTS[i][2]}deg"><span class="fig-turning">${side(row.celdas[0], 'front')}${side(row.celdas[1], 'back')}</span></button>`).join('')}</div></div>
     <div class="fig-reader" aria-live="polite"></div>`, [module]);
+  root.classList.add('fig-tres');
   const photo = root.querySelector('.fig-photo'), fresh = root.querySelector('.fig-fresh'), reader = root.querySelector('.fig-reader'), tags = [...root.querySelectorAll('.fig-tag')];
   const radius = filas.map(() => 0); let frame = 0, at = cover(1, 1);
   const turned = (i) => tags[i].getAttribute('aria-pressed') === 'true';
@@ -140,6 +144,7 @@ function giro(ctx, cfg){
     <div class="fig-stage"><div class="fig-field"><canvas aria-hidden="true"></canvas><button type="button" class="fig-grip" aria-label="${esc(module.titulo)}"></button><p class="fig-arc">${esc(ctx.t('figures.ellisSameStrength', 'la misma fuerza'))}</p></div>
       <div class="fig-poles" aria-live="polite">${[1, 0].map((c) => `<div data-pole="${c}"><h4>${esc(title(columnas[c]))}</h4><p></p></div>`).join('')}</div></div>
     <div class="fig-reader" aria-live="polite"></div>`, [module]);
+  root.classList.add('fig-tres');
   const stage = root.querySelector('.fig-field'), grip = root.querySelector('.fig-grip'), arc = root.querySelector('.fig-arc'), reader = root.querySelector('.fig-reader'), buttons = [...root.querySelectorAll('[data-row]')];
   const poles = Object.fromEntries([...root.querySelectorAll('[data-pole]')].map((pole) => [pole.dataset.pole, pole])), next = random(31), HALF = Math.PI / 2;
   const LEAN = [.84, .93, .73, .88, .64], hands = filas.map((_, i) => ({ turn:HALF * LEAN[i], goal:HALF * LEAN[i], size:[.94, .86, .76, .7, .9][i], far:[.94, .86, .76, .7, .9][i], heat:0,
@@ -174,7 +179,7 @@ function giro(ctx, cfg){
     const [ax, ay] = [ox + Math.cos(HALF * .5) * R * (now.size + .035), oy - Math.sin(HALF * .5) * R * (now.size + .035)]; arc.style.transform = `translate(${ax}px,${ay}px) rotate(45deg) translate(-50%,-50%)`; arc.style.opacity = clamp(Math.abs(now.turn / HALF - .5) * 9 - .8, 0, .9).toFixed(2);
     poles[1].style.opacity = mix(.4, 1, bad).toFixed(2); poles[0].style.opacity = mix(1, .4, bad).toFixed(2);
   }, (w, h) => {
-    const wide = root.clientWidth > 900, left = wide ? w * .4 : 24; if (wide) h = Math.min(h, innerHeight - 70); box = wide ? [left, h * .82, Math.min(h * .7, (w - left) * .8)] : [left, h - 34, Math.min(h - 80, (w - left) / 1.2)];
+    const wide = root.clientWidth > 900, left = wide ? w * .1 : 24; box = wide ? [left, h * .86, Math.min(h * .76, (w - left) * .8)] : [left, h - 34, Math.min(h - 80, (w - left) / 1.2)];
     if (wide){ Object.assign(poles[1].style, { left:`${left + box[2] * .44}px`, top:`${box[1] - box[2] * 1.12}px` }); Object.assign(poles[0].style, { left:`${left + box[2] * 1.06}px`, top:`${box[1] + 16}px` }); } else for (const pole of Object.values(poles)) pole.style.left = pole.style.top = '';
   });
   function set(turn, far){ const hand = hands[on]; hand.goal = clamp(turn, .04, HALF - .04); hand.far = clamp(far, .3, 1); refresh(); }
@@ -196,6 +201,7 @@ function espejo(ctx, cfg){
   const root = ctx.scene('espejo', `<div class="fig-stage"><canvas aria-hidden="true"></canvas>${credit(ctx)}</div>
     <div class="fig-copy">${heading(module)}<ol class="fig-steps">${steps.map((step, i) => `<li><button type="button" data-step="${i}" aria-pressed="false"><i>${i + 1}</i>${esc(title(step))}</button></li>`).join('')}</ol><div class="fig-reader" aria-live="polite"></div><div class="fig-actions"></div>
       ${say(ctx, 'figures.ellisMirror', 'Ellis hablaba de síntomas secundarios: ansiedad por la ansiedad, depresión por la depresión. El espejo es una imagen de esa idea.')}</div>`, [module]);
+  root.classList.add('fig-tres');
   const stage = root.querySelector('.fig-stage'), reader = root.querySelector('.fig-reader'), actions = root.querySelector('.fig-actions'), buttons = [...root.querySelectorAll('[data-step]')];
   // Por paso: cuántos reflejos se ven, cuánto enrojecen, a qué velocidad se cae hacia dentro y cuánto arde la llama.
   const STATES = [{ depth:.35, heat:0, fall:0, burn:.75 }, { depth:1, heat:.25, fall:0, burn:.6 }, { depth:2.6, heat:.6, fall:0, burn:.8 }, { depth:9, heat:.9, fall:.3, burn:1.15 }, { depth:9, heat:1.2, fall:.09, burn:1.35 }, { depth:.35, heat:0, fall:0, burn:1.15 }];
@@ -205,7 +211,7 @@ function espejo(ctx, cfg){
     const delta = clamp(time - before, 0, .05); before = time; for (const key of Object.keys(state)) state[key] += (STATES[step][key] - state[key]) * (calm.matches ? 1 : key === 'depth' ? .035 : .05);
     // La caída es infinita: al llegar a un reflejo, ese pasa a ser la habitación.
     if (calm.matches) zoom = 0; else if (STATES[step].fall) zoom = (zoom + delta * state.fall) % 1; else if (zoom) zoom = zoom > .5 ? Math.min(1, zoom + delta * .9) % 1 : Math.max(0, zoom - delta * .9);
-    const W0 = Math.max(w * 1.32, h * .86 * RATIO), H0 = W0 / RATIO, x0 = w * (root.clientWidth > 900 ? .455 : .5) - W0 / 2, y0 = (h - H0) / 2;
+    const W0 = Math.max(w * 1.32, h * .86 * RATIO), H0 = W0 / RATIO, x0 = w * .5 - W0 / 2, y0 = (h - H0) / 2;
     const inside = ([x, y, W]) => { const gx = x + GLASS[0] * W, gy = y + GLASS[1] * W / RATIO, gw = SHRINK * W, gh = (GLASS[3] - GLASS[1]) * W / RATIO; return { glass:[gx, gy, gw, gh], next:[gx, gy - (gw / RATIO - gh) * .72, gw] }; };
     const first = [x0, y0, W0], one = inside(first).next, fx = (one[0] - x0 * one[2] / W0) / (1 - one[2] / W0), fy = (one[1] - y0 * one[2] / W0) / (1 - one[2] / W0), grow = SHRINK ** -zoom; // punto fijo hacia el que se cae
     let place = [fx + (x0 - fx) * grow, fy + (y0 - fy) * grow, W0 * grow];

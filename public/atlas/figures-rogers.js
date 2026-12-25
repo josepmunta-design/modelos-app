@@ -11,8 +11,8 @@ const cover = (w, h, px = .5, py = .5) => { const W = Math.max(w, h * RATIO), H 
 
 /* ---- Sótano: el brote ya empuja; lo que cambia es la luz que recibe ---- */
 const LAMPS = ['contacto-psicologico', 'congruencia-terapeuta', 'aceptacion-positiva-incondicional', 'empatia-precisa'];
-const START = { 'condiciones-valor':[.4, .5], incongruencia:[.52, .34] };
-const CLIMB = { 'percepcion-clima-facilitador':[.335, .49], 'menor-defensividad':[.385, .4], 'simbolizacion-experiencia':[.445, .31], 'congruencia-self':[.545, .225], 'tendencia-actualizante':[.635, .165], 'apertura-confianza-organismica':[.69, .07] };
+const START = { 'condiciones-valor':[.33, .5], incongruencia:[.42, .35] };
+const CLIMB = { 'percepcion-clima-facilitador':[.325, .55], 'menor-defensividad':[.345, .455], 'simbolizacion-experiencia':[.385, .35], 'congruencia-self':[.47, .255], 'tendencia-actualizante':[.55, .165], 'apertura-confianza-organismica':[.64, .06] };
 function sotano(ctx, cfg){
   const map = ctx.get(cfg.module), node = new Map(map.datos.map((item) => [item.id, item])), [before, relation, after] = map.zonas, climb = Object.keys(CLIMB);
   const spot = (id, kind) => `<button type="button" class="fig-spot" data-kind="${kind}" data-node="${id}" aria-pressed="false">${esc(title(node.get(id)))}</button>`;
@@ -21,6 +21,7 @@ function sotano(ctx, cfg){
       <div class="fig-spots">${Object.keys(START).map((id) => spot(id, 'start')).join('')}${climb.map((id) => spot(id, 'climb')).join('')}</div></div>
     <div class="fig-lamps" role="group" aria-label="${esc(relation.titulo)}"><h4>${esc(relation.titulo)}</h4>${LAMPS.map((id) => `<button type="button" role="switch" aria-checked="false" data-lamp="${id}"><i></i>${esc(title(node.get(id)))}</button>`).join('')}</div>
     <div class="fig-reader" aria-live="polite"></div>`, [map]);
+  root.classList.add('fig-tres');
   const photo = root.querySelector('.fig-photo'), light = root.querySelector('.fig-light'), reader = root.querySelector('.fig-reader');
   const lamps = [...root.querySelectorAll('[data-lamp]')], spots = new Map([...root.querySelectorAll('.fig-spot')].map((button) => [button.dataset.node, button]));
   const next = random(5), motes = Array.from({ length:130 }, () => ({ along:next(), across:next() * 2 - 1, speed:.012 + next() * .03, size:.5 + next() * 1.3, phase:next() * 6.28 }));

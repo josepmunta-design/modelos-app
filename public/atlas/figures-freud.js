@@ -271,11 +271,12 @@ function marcha(ctx, cfg){
 /* ---- Surco: repetir ahonda el círculo; elaborar abre la salida ---- */
 function surco(ctx, cfg){
   const module = ctx.get(cfg.module), steps = module.datos, exit = steps.length - 1;
-  const C = [.4875, .497], R = .353, OUT = -140.5, TRAIL = [[.212, .272], [.176, .245], [.138, .207], [.107, .132], [.063, .069], [.006, .025], [-.05, -.01]];
+  const C = [.4875, .496], R = .347, OUT = -140.5, TRAIL = [[.212, .272], [.176, .245], [.138, .207], [.107, .132], [.063, .069], [.006, .025], [-.05, -.01]];
   const angle = (i) => OUT + 60 * (i + 1), spot = (deg) => [C[0] + Math.cos(deg * Math.PI / 180) * R, C[1] + Math.sin(deg * Math.PI / 180) * R];
   const root = ctx.scene('surco', `<div class="fig-stage"><div class="fig-field">${picture(ctx, cfg.image).replace('height="941"', 'height="1672"')}<svg viewBox="0 0 1000 1000" aria-hidden="true"><circle class="is-worn" cx="${C[0] * 1000}" cy="${C[1] * 1000}" r="${R * 1000}"></circle><path class="is-way"></path><path class="is-out" pathLength="1" d="M212 272${TRAIL.slice(1, -1).map(([x, y], i) => `Q${x * 1000} ${y * 1000} ${(x + TRAIL[i + 2][0]) * 500} ${(y + TRAIL[i + 2][1]) * 500}`).join('')}"></path><circle class="is-halo" r="34"></circle><circle class="is-walker" r="9"></circle></svg>
       ${steps.map((step, i) => { const [x, y] = spot(angle(i)), side = Math.cos(angle(i) * Math.PI / 180); return `<button type="button" class="fig-mark" data-step="${i}" data-side="${side < -.3 ? 'left' : side > .3 ? 'right' : y < .5 ? 'top' : 'bottom'}" style="left:${x * 100}%;top:${y * 100}%" aria-pressed="false"><i>${i + 1}</i><span>${esc(title(step))}</span></button>`; }).join('')}</div>${credit(ctx)}</div>
     <div class="fig-copy">${heading(module)}<div class="fig-reader" aria-live="polite"></div><div class="fig-actions"></div></div>`, [module]);
+  root.classList.add('fig-tres');
   const field = root.querySelector('.fig-field'), reader = root.querySelector('.fig-reader'), actions = root.querySelector('.fig-actions'), marks = [...root.querySelectorAll('.fig-mark')];
   const walker = root.querySelector('.is-walker'), halo = root.querySelector('.is-halo'), way = root.querySelector('.is-way');
   let at = 0, lap = 1, walked = angle(0), frame = 0;

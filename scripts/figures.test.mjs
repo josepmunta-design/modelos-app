@@ -53,7 +53,7 @@ test('cada escena dice de qué obra y de qué página sale', async () => {
     assert.ok(REFS[model], `${model}: sin citas`);
     for (const { kind, image, node, ...rest } of scenes){
       assert.ok(imageNote(model, kind), `${model}: ${kind} no dice de dónde sale su imagen`);
-      for (const id of Object.values(rest).flat().filter((value) => /^[a-zA-Z]+-.+-/.test(value) || value === rest.module)) if (!whole.has(id)) assert.ok(REFS[model].items[id]?.length, `${model}: ${id} sin citas`);
+      for (const id of Object.values(rest).flat().filter((value) => /^[a-zA-Z]+-.+-/.test(value) || value === rest.module)) if (!whole.has(id) && !fs.existsSync(file(`public/assets/escenas/${model}/${id}.webp`))) assert.ok(REFS[model].items[id]?.length, `${model}: ${id} sin citas`);
     }
     for (const ref of [...Object.values(REFS[model].said || {}), ...Object.values(REFS[model].items).flat()]) assert.ok(citation(ref), `${model}: ${ref}`);
     if (packs[model]) for (const [, key] of read(`public/atlas/figures-${packs[model]}.js`).matchAll(/say\(ctx, '(figures\.\w+)'/g)) assert.ok(saidRef(model, key), `${model}: ${key} sin cita`);
@@ -71,11 +71,12 @@ test('Kelly: cada corolario y cada propiedad tiene su dibujo o su foto, con pág
   const dims = read('public/atlas/figures-kelly.css').match(/^\.fig-(dim|halo)\{/gm); assert.equal(dims, null);
 });
 
-test('Kelly y Skinner: cada objeto recortado existe en sus dos tamaños y ninguna imagen sobra', () => {
-  for (const [model, name] of [['k1kelly55', 'kelly'], ['condicionamiento-operante-skinner-1938', 'skinner']]){
+test('Fichas de tablero: cada objeto recortado existe en sus dos tamaños y ninguna imagen sobra', () => {
+  for (const [model, name] of [['k1kelly55', 'kelly'], ['condicionamiento-operante-skinner-1938', 'skinner'], ['terapia-narrativa-white-epston', 'narrativa'], ['terapia-gestalt-perls-1951', 'gestalt'], ['o1morita', 'morita'], ['terapia-cognitiva-beck-depresion-1967', 'beck']]){
     const code = fs.readdirSync(file('public/atlas/')).filter((one) => one.startsWith(`figures-${name}`)).map((one) => read(`public/atlas/${one}`)).join('\n') + JSON.stringify(FIGURES[model]);
-    const files = fs.readdirSync(file(`public/assets/escenas/${model}/`)), used = [...new Set([...code.matchAll(/\b([a-z]+(?:-[a-z]+)*-alfa)\b/g)].map((match) => match[1]))];
+    const files = fs.readdirSync(file(`public/assets/escenas/${model}/`)).filter((one) => !/^(caso|contexto|practica)-/.test(one)), used = [...new Set([...code.matchAll(/\b([a-z]+(?:-[a-z]+)*-alfa)\b/g)].map((match) => match[1]))];
     for (const one of used.filter((one) => !one.startsWith('-'))) for (const end of ['', '-m']) assert.ok(files.includes(`${one}${end}.webp`), `${model}: falta ${one}${end}`);
-    for (const one of files){ const base = one.replace(/(-m)?\.webp$/, ''); assert.ok(code.includes(base) || code.includes(base.replace(/-alfa$/, '')), `${model}: ${one} no se usa`); }
+    if (!['kelly', 'skinner'].includes(name)) for (const one of files) if (!/-m\.webp$/.test(one)) assert.ok(files.includes(one.replace('.webp', '-m.webp')), `${model}: ${one} no tiene tamaño de móvil`);
+    for (const one of files){ const base = one.replace(/(-m)?\.webp$/, ''); assert.ok(code.includes(base) || code.includes(base.replace(/-alfa$/, '')) || code.includes(`art:'${base.replace(/^pieza-/, '')}'`), `${model}: ${one} no se usa`); }
   }
 });

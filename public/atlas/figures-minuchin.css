@@ -5,8 +5,7 @@
 /* ---- Sillas ---- */
 .fig-sillas{ display:grid; grid-template-columns:32% minmax(0,1fr); grid-template-rows:minmax(clamp(560px,calc(100svh - 210px),800px),auto) auto; column-gap:40px; padding-block:0 60px; }
 .fig-sillas > .fig-stage{ grid-area:1/1/2/-1; margin-inline:calc(var(--ed-bleed) * -1); overflow:hidden; }
-.fig-sillas .fig-photo img{ filter:brightness(1.15); }
-.fig-sillas .fig-photo::after{ content:''; position:absolute; inset:0; background:linear-gradient(180deg,#0c0a0d 0,transparent 12%,transparent 86%,#0c0a0d 100%),linear-gradient(90deg,rgba(12,10,13,.97) 0,rgba(12,10,13,.9) 26%,rgba(12,10,13,.12) 46%,transparent 60%); }
+.fig .fig-rug{ position:absolute; filter:brightness(.62) drop-shadow(0 14px 22px rgba(0,0,0,.6)); }
 .fig-sillas > .fig-copy{ grid-area:1/1; z-index:1; align-self:center; padding-block:26px 0; }
 .ed-ficha .fig-sillas[data-mode="plans"] h3{ font-size:clamp(1.7rem,2.4cqw,2.2rem); }
 .ed-ficha .fig-sillas[data-mode="plans"] .fig-copy p{ margin-top:12px; font-size:.9rem; line-height:1.45; }
@@ -86,12 +85,17 @@
   .fig-cell.is-below{ padding-top:56px; }
 }
 
+@container atlas-profile (min-width:901px){
+  .fig.fig-sillas > .fig-modes{ grid-area:3/1; display:grid; justify-items:start; gap:4px; margin:0; } .ed-ficha .fig.fig-sillas [data-pane] > .fig-forms{ margin-top:104px; gap:10px; }
+  .ed-ficha .fig.fig-sillas .fig-key{ grid-area:5/1/6/3; align-self:end; justify-content:flex-start; gap:4px 18px; margin:0; } .ed-ficha .fig.fig-sillas .fig-key li{ font-size:.82rem; }
+  .fig.fig-sillas > .fig-stage{ overflow:visible; margin-right:calc(var(--ed-bleed) * -.75) !important; } .fig.fig-sillas .fig-stage > .fig-credit{ right:0; bottom:-6px; }
+  .fig-movil.fig-tres .fig-photo{ -webkit-mask:linear-gradient(90deg,#0000,#000 26%),linear-gradient(#000 84%,#0000); mask:linear-gradient(90deg,#0000,#000 26%),linear-gradient(#000 84%,#0000); -webkit-mask-composite:source-in; mask-composite:intersect; }
+}
 @container atlas-profile (max-width:900px){
   .fig:is(.fig-sillas,.fig-puerta,.fig-movil){ display:flex; flex-direction:column; align-items:stretch; padding-top:56px; }
   .fig:is(.fig-sillas,.fig-puerta,.fig-movil) > .fig-copy{ align-self:auto; max-width:none; }
   .fig-sillas > .fig-copy,.fig-sillas [data-pane="plans"]:not([hidden]){ display:contents; }
   .fig-sillas > .fig-stage{ order:1; height:auto; aspect-ratio:1/.84; margin-top:18px; }
-  .fig-sillas .fig-photo::after{ background:linear-gradient(180deg,#0c0a0d 0,transparent 12%,transparent 88%,#0c0a0d 100%); }
   .fig-sillas > .fig-modes{ order:2; }
   .fig-sillas .fig-forms{ order:3; margin-top:12px; }
   .fig-sillas > .fig-reader{ order:4; gap:22px; margin-top:24px; }

@@ -23,11 +23,11 @@ export const FIGURES = {
     { kind:'amos', module:'mapa-arquitectura-conflicto-psiquico-freud' },
     { kind:'cauces', module:'taxonomia-defensas-destinos-pulsion-freud', image:'cauces-dique' },
     { kind:'marcha', module:'matriz-fases-libidinales-freud', image:'fases-marcha' },
-    { kind:'surco', module:'ciclo-repeticion-retorno-reprimido-freud', image:'ciclo-circulo-pisado' },
+    { kind:'surco', module:'ciclo-repeticion-retorno-reprimido-freud', image:'circulo-isla-alfa' },
     { kind:'estratos', module:'lineaTiempo-evolucion-conceptual-freud', image:'evolucion-estratos' },
   ],
   'terapia-familiar-estructural-1965': [
-    { kind:'sillas', module:'genograma-estructural-minuchin', plans:'taxonomia-configuraciones-estructurales-minuchin', moves:'matriz-intervencion-estructural-minuchin', image:'sillas-suelo' },
+    { kind:'sillas', module:'genograma-estructural-minuchin', plans:'taxonomia-configuraciones-estructurales-minuchin', moves:'matriz-intervencion-estructural-minuchin', image:'alfombra-alfa' },
     { kind:'puerta', module:'continuo-limites-estructurales-minuchin', image:'puerta-vano' },
     { kind:'movil', module:'ciclo-sintoma-regulacion-estructural-minuchin', image:'movil-pared' },
     { kind:'horizonte', module:'estructural-formulaciones-evidencia', image:'evidencia-lamparas', order:[0, 1, 2], above:0, below:1 },
@@ -35,16 +35,16 @@ export const FIGURES = {
   // Rogers: las patatas del sótano (A Way of Being), los dos círculos del self y la
   // experiencia (Client-Centered Therapy) y el río (On Becoming a Person).
   'terapia-centrada-en-la-persona-rogers-1951': [
-    { kind:'sotano', module:'mapa-condiciones-cambio-terapia-centrada-persona', image:'sotano-sombra', lit:'sotano-luz' },
+    { kind:'sotano', module:'mapa-condiciones-cambio-terapia-centrada-persona', image:'sotano-sombra-real', lit:'sotano-luz-real' },
     { kind:'circulos', module:'mapa-condiciones-cambio-terapia-centrada-persona', node:'incongruencia', from:'condiciones-valor', stops:['incongruencia', 'simbolizacion-experiencia', 'congruencia-self'] },
-    { kind:'rio', module:'taxonomia-persona-plenamente-funcional-rogers', image:'rio-hielo', flow:'rio-corriente' },
+    { kind:'rio', module:'taxonomia-persona-plenamente-funcional-rogers', image:'rio-hielo-real', flow:'rio-corriente-real' },
     { kind:'ondas', module:'linea-tiempo-evolucion-enfoque-rogers', image:'lago-ondas' },
   ],
   // Ellis: su demostración de los once dólares y las comparaciones de los manuales de REBT.
   'rebt-terapia-racional-emotiva-ellis': [
-    { kind:'dinero', module:'arquitectura-abcde-rebt', image:'dinero-mesa' },
-    { kind:'ventana', module:'demandas-y-derivados-rebt', image:'ventana-verano' },
-    { kind:'cesta', module:'matriz-creencias-racionales-rebt', image:'cesta-fruta', rotten:'cesta-podrida' },
+    { kind:'dinero', module:'arquitectura-abcde-rebt', image:'tablero-monedas-alfa' },
+    { kind:'ventana', module:'demandas-y-derivados-rebt', image:'ventana-real' },
+    { kind:'cesta', module:'matriz-creencias-racionales-rebt', image:'cesta-fruta-real', rotten:'cesta-podrida-real' },
     { kind:'giro', module:'continuo-emociones-negativas-rebt' },
     { kind:'espejo', module:'ciclo-perturbacion-secundaria-rebt', image:'espejo-lampara' },
   ],
@@ -56,20 +56,60 @@ export const FIGURES = {
     { kind:'casa', module:'pcp-matriz-arquitectura-constructos', axes:'pcp-ejes-organizacion-constructos' },
     { kind:'vuelta', module:'pcp-ciclo-experiencia-desarrollo-posterior', hostility:'pcp-matriz-transiciones-constructivas', row:4 },
     { kind:'trama', module:'pcp-matriz-transiciones-constructivas' },
-    { kind:'encrucijada', module:'pcp-ciclo-cpc', image:'encrucijada-real' },
+    { kind:'encrucijada', module:'pcp-ciclo-cpc', image:'encrucijada-croma-alfa' },
     { kind:'boceto', module:'pcp-ciclo-creatividad' },
   ],
-  // Skinner: su caja, el viajero que se marea y el registro acumulativo.
+  // Beck: el diván, el ruido en la noche, el papel pintado, el sello, la llamada… con casos suyos. Se alternan las
+  // escenas a pantalla completa (diván, ruido, papel, dormitorio, despacho) con los objetos recortados.
+  'terapia-cognitiva-beck-depresion-1967': [
+    { kind:'divan', module:'descubrimiento-pensamientos-automaticos-beck', image:'consulta' },
+    { kind:'espejo', module:'triada-cognitiva-beck' },
+    { kind:'ruido', module:'situacion-pensamiento-emocion-beck' },
+    { kind:'errores', module:'errores-sistematicos-pensamiento-beck' },
+    { kind:'papel', module:'empapelar-cocina-beck' },
+    { kind:'libro', module:'tareas-graduadas-beck' },
+    { kind:'horario', module:'horario-actividades-beck', image:'dormitorio' },
+    { kind:'sello', module:'regla-ser-buena-beck' },
+    { kind:'telefono', module:'explicaciones-alternativas-beck', image:'despacho' },
+    { kind:'contrato', module:'contrato-personal-beck' },
+    { kind:'curva', module:'curso-tratamiento-beck' },
+  ],
+  // Skinner: su caja, la paloma moldeada paso a paso, el viajero que se marea y el registro acumulativo.
   'condicionamiento-operante-skinner-1938': [
     { kind:'caja', module:'mapa-arquitectura-condicionamiento-operante' },
+    { kind:'paloma', module:'moldeamiento-aproximaciones-skinner' },
     { kind:'carta', module:'ciclo-evitacion-refuerzo-negativo' },
     { kind:'registro', module:'taxonomia-consecuencias-operantes' },
   ],
+  // White y Epston: los hechos de Liam en un corcho, el dibujo de Nick en la nevera, el paisaje de Peter,
+  // el fichero de preguntas y la mesa con los documentos.
+  'terapia-narrativa-white-epston': [
+    { kind:'hilo', module:'historia-dominante-y-alternativa-narrativa' },
+    { kind:'nevera', module:'externalizar-el-problema-narrativa' },
+    { kind:'mirador', module:'andamiaje-conversacion-narrativa', image:'mirador-croma-alfa' },
+    { kind:'fichero', module:'mapas-de-preguntas-narrativa' },
+    { kind:'documentos', module:'historia-con-publico-narrativa', image:'mesa-noche' },
+  ],
+  // Perls, Zinker y los Polster: el campo de trigo, el queso, el cantante del coro, las dos sillas y el límite.
+  'terapia-gestalt-perls-1951': [
+    { kind:'trigal', module:'figura-fondo-necesidad-gestalt', image:'trigal-croma-alfa', sky:'trigal' },
+    { kind:'queso', module:'ciclo-contacto-interrupciones-gestalt', image:'mesa-entera-alfa', eaten:'mesa-entera-restos-alfa' },
+    { kind:'cantante', module:'interrupciones-contacto-gestalt' },
+    { kind:'dialogo', module:'dialogo-perro-arriba-abajo-gestalt', image:'sala-sillas' },
+    { kind:'pompas', module:'frontera-contacto-pompas-gestalt' },
+  ],
+  // Morita: el burro atado al poste, la ola que quita otra ola, la hierba que parecía un fantasma y la casa del tratamiento.
+  'o1morita': [
+    { kind:'poste', module:'interaccion-psiquica-burro-morita', image:'prado-isla-alfa' },
+    { kind:'olas', module:'contradiccion-ideas-olas-morita', image:'estanque-piedras-alfa' },
+    { kind:'fantasma', module:'mirar-el-miedo-pampa-morita', image:'pampas-negro-alfa' },
+    { kind:'etapas', module:'cuatro-etapas-tratamiento-morita', image:'casa-entera-alfa' },
+  ],
 };
 // Escenas propias de un modelo: figures-<nombre>.js y .css, que solo baja su ficha.
-const PACKS = { 'psicoanalisis-clasico-freud':'freud', 'terapia-familiar-estructural-1965':'minuchin', 'terapia-centrada-en-la-persona-rogers-1951':'rogers', 'rebt-terapia-racional-emotiva-ellis':'ellis', 'k1kelly55':'kelly', 'condicionamiento-operante-skinner-1938':'skinner' };
+const PACKS = { 'psicoanalisis-clasico-freud':'freud', 'terapia-familiar-estructural-1965':'minuchin', 'terapia-centrada-en-la-persona-rogers-1951':'rogers', 'rebt-terapia-racional-emotiva-ellis':'ellis', 'k1kelly55':'kelly', 'terapia-cognitiva-beck-depresion-1967':'beck', 'condicionamiento-operante-skinner-1938':'skinner', 'terapia-narrativa-white-epston':'narrativa', 'terapia-gestalt-perls-1951':'gestalt', 'o1morita':'morita' };
 // Las que además comparten la lista, el texto y la imagen a la vez (figures-tablero.css).
-const BOARDS = new Set(['kelly', 'skinner']);
+const BOARDS = new Set(['kelly', 'beck', 'skinner', 'narrativa', 'gestalt', 'morita']);
 
 export const calm = matchMedia('(prefers-reduced-motion: reduce)');
 export const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -412,6 +452,8 @@ const GLYPHS = {
   cuerda:'<path d="M5 14H35M10 34Q10 17 20 17H35M22 34Q22 20 30 20H35"/>',
 };
 
+// Los estilos de la ficha anterior siguen en la página al pasar a otra: se apagan los que esta no usa.
+function onlyStyles(used){ document.querySelectorAll('link[href^="/atlas/figures-"]').forEach((link) => { link.media = used.includes(link.getAttribute('href')) ? 'all' : 'not all'; }); }
 function loadStyles(href){
   if (document.querySelector(`link[href="${href}"]`)) return Promise.resolve();
   return new Promise((resolve, reject) => {
@@ -425,9 +467,11 @@ export async function mountFigures(section, modelId, modules, t){
   if (!script || !section?.isConnected || section.dataset.figures) return; // otra ficha, o ya montada
   section.dataset.figures = modelId;
   const name = PACKS[modelId];
-  const [pack] = await Promise.all([name ? import(`/atlas/figures-${name}.js`) : null, loadStyles('/atlas/figures.css'), BOARDS.has(name) && loadStyles('/atlas/figures-tablero.css'), name && loadStyles(`/atlas/figures-${name}.css`)]);
+  const own = [BOARDS.has(name) && 'tablero', name].filter(Boolean).map((each) => `/atlas/figures-${each}.css`);
+  const [pack] = await Promise.all([name ? import(`/atlas/figures-${name}.js`) : null, loadStyles('/atlas/figures.css'), ...own.map(loadStyles)]);
   const kinds = { ...KINDS, ...pack?.KINDS }, glyphs = { ...GLYPHS, ...pack?.GLYPHS };
   if (!section.isConnected) return; // ya se ha abierto otra ficha
+  onlyStyles(own);
   const byId = new Map(modules.map((module) => [module.id, module]));
   stamp(modelId, modules);
   const wrap = document.createElement('div');

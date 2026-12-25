@@ -104,7 +104,7 @@ const CROSSINGS = [
 function encrucijada(ctx, cfg){
   const module = ctx.get(cfg.module), steps = module.datos, last = steps.length - 1, ENDS = [.024, .167, .336, .499, .663, .831, .992], FEET = [.472, .476, .48, .484, .488, .492, .496], TOP = .358, FOOT = .97;
   const root = ctx.scene('encrucijada', layout3(`<div>${heading(module)}</div>${say(ctx, 'figures.kellyHorse', 'Nadie puede «montar a caballo y salir en todas direcciones», recordaba Kelly. Para actuar hay que reducir el asunto a una sola cuestión y tomar partido.')}`, `<div class="fig-list">${stepList(steps)}</div>`, SIDE,
-    `<div class="fig-stage"><div class="fig-melt"><div class="fig-photo">${picture(ctx, cfg.image, '50% 100%')}</div><canvas aria-hidden="true"></canvas></div>${ENDS.map(() => '<p class="fig-road"></p>').join('')}${[0, 1].map((i) => `<button type="button" class="fig-way" data-way="${i}" hidden></button>`).join('')}${credit(ctx)}</div>
+    `<div class="fig-stage"><div class="fig-land"><div class="fig-photo">${picture(ctx, cfg.image, '50% 100%')}</div><canvas aria-hidden="true"></canvas></div>${ENDS.map(() => '<p class="fig-road"></p>').join('')}${[0, 1].map((i) => `<button type="button" class="fig-way" data-way="${i}" hidden></button>`).join('')}${credit(ctx)}</div>
       <div class="fig-states" role="group" aria-label="${esc(ctx.t('figures.kellyCase', 'Ejemplos de Kelly'))}">${CROSSINGS.map((one, i) => `<button type="button" data-case="${i}" aria-pressed="false">${esc(L(one.name))}</button>`).join('')}</div>`), [module]);
   const stage = root.querySelector('.fig-stage'), reader = root.querySelector('.fig-reader'), actions = root.querySelector('.fig-actions'), buttons = [...root.querySelectorAll('[data-step]')], ways = [...root.querySelectorAll('.fig-way')], roads = [...root.querySelectorAll('.fig-road')], cases = [...root.querySelectorAll('[data-case]')];
   const glow = ENDS.map(() => 0); let now = CROSSINGS[0], step = 0, pick = 0, since = 0, stamp = 0, at = cover(1, 1), fan = 0, dark = 0, lit = null;
@@ -117,7 +117,7 @@ function encrucijada(ctx, cfg){
       for (const [k, alpha] of [[3, .07], [2.6, .08], [2.2, .1], [1.9, .13], [1.6, .18], [1.35, .3], [1.1, .7]]){ pen.fillStyle = `rgba(0,0,0,${clamp(alpha * glow[i])})`; pen.beginPath(); pen.moveTo(foot - W * .022 * k, end0); pen.lineTo(X - far * k, Y); pen.lineTo(X + far * k, Y); pen.lineTo(foot + W * .022 * k, end0); pen.fill(); }
     });
     pen.globalCompositeOperation = 'source-in'; pen.drawImage(lit, px, py, W, W * 941 / 1672);
-    dark += ([.42, .7, .76, .62][step] - dark) * (calm.matches ? 1 : .07); pen.globalCompositeOperation = 'destination-over'; pen.fillStyle = `rgba(4,7,16,${dark})`; pen.fillRect(0, 0, w, h); pen.globalCompositeOperation = 'source-over';
+    dark += ([.42, .7, .76, .62][step] - dark) * (calm.matches ? 1 : .07); pen.globalCompositeOperation = 'destination-over'; pen.fillStyle = `rgba(4,7,16,${dark})`; pen.fillRect(0, 0, w, h); pen.globalCompositeOperation = 'destination-in'; pen.drawImage(lit, px, py, W, W * 941 / 1672); pen.globalCompositeOperation = 'source-over'; // solo sobre la tierra: el cielo va recortado
     fan += ((step === last ? 1 : 0) - fan) * (calm.matches ? 1 : .04);
     if (fan > .02){ // donde acaba el camino elegido se abre otra encrucijada; si no hubo elección, se abre donde estaba
       const [x, y] = stuck ? at(.484, .9) : at(ENDS[pair[pick]], TOP), big = stuck ? 2.4 : 1; pen.lineCap = 'round'; pen.strokeStyle = `rgba(255,255,255,${fan * .95})`; pen.lineWidth = Math.max(1.6, W * .0022);
