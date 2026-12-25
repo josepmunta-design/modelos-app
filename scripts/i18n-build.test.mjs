@@ -48,7 +48,7 @@ test('la página inglesa genera metadatos, hreflang y el artículo indexable loc
   const html = renderModelPage(MODEL, [MODEL], TEMPLATE, 'en', new Set([MODEL.id]));
 
   assert.match(html, /<html lang="en" data-translation-status="reviewed">/);
-  assert.match(html, /Example model \| Psychotherapy model/);
+  assert.match(html, /Example model: Techniques, Theory and Authors/);
   assert.match(html, /rel="canonical" href="https:\/\/apps\.tumentorpsicologia\.com\/en\/models\/example-model"/);
   assert.match(html, /hreflang="es"/);
   assert.match(html, /hreflang="en"/);

@@ -8,6 +8,8 @@ const raster = /\.(?:jpe?g|png|webp)$/i;
 const MAX_WIDTH = 1600;
 const THUMB_WIDTH = 160;
 const STILL_WIDTHS = { s: 640, m: 1000 };
+// Tarjeta al compartir una ficha. JPEG porque no todas las redes aceptan WebP.
+export const SHARE_SIZE = { width: 1200, height: 630 };
 const json = /\.json$/i;
 const graphFields = [
   'graficaProcesos', 'grafica_procesos', 'procesosGrafica', 'procesos_grafica',
@@ -55,6 +57,20 @@ export async function optimizeImage(sharp, bytes, extension) {
     const output = await sharp(bytes).rotate().resize({ width: MAX_WIDTH, withoutEnlargement: true }).webp({ quality: 80 }).toBuffer();
     return output.length < bytes.length ? { bytes: output, extension: '.webp' } : { bytes, extension };
   } catch { return { bytes, extension }; }
+}
+
+export const shareUrl = url => url.replace(/\.\w+$/, '-og.jpg');
+
+// El aviso va dentro de la imagen: al compartirla viaja sin el texto de la ficha.
+// Es un PNG ya dibujado porque el servidor del build puede no tener tipografías.
+const NOTICE = new URL('./assets/recreada-con-ia.png', import.meta.url);
+export async function shareImage(sharp, bytes) {
+  try {
+    const { data, info } = await sharp(await fs.readFile(NOTICE)).toBuffer({ resolveWithObject: true });
+    return await sharp(bytes).resize({ ...SHARE_SIZE, fit: 'cover', position: 'north' })
+      .composite([{ input: data, left: SHARE_SIZE.width - info.width - 20, top: SHARE_SIZE.height - info.height - 20 }])
+      .jpeg({ quality: 80, mozjpeg: true }).toBuffer();
+  } catch (error) { console.warn(`[imagenes] sin tarjeta para compartir: ${error.message}`); return null; }
 }
 
 const isOff = value => value === false || value === 0 || /^(?:off|false|no|0)$/i.test(String(value ?? '').trim());
@@ -183,6 +199,8 @@ export async function buildAtlasData({
           const still = await sharp(bytes).resize({ width, withoutEnlargement: true }).webp({ quality: 72 }).toBuffer().catch(() => bytes);
           await fs.writeFile(target, still);
         }));
+        const share = await shareImage(sharp, bytes);
+        if (share) await fs.writeFile(path.join(path.resolve(publicDir), shareUrl(manifest.files[file])), share);
       }
     }
   }));

@@ -1,0 +1,36 @@
+name: Avisar a Bing (IndexNow)
+
+# Vercel informa a GitHub de cada despliegue. Cuando producción queda lista se
+# avisa solo de las páginas cuyo contenido ha cambiado desde el último aviso.
+on:
+  deployment_status:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: indexnow
+
+jobs:
+  indexnow:
+    if: github.event_name == 'workflow_dispatch' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Recuperar el último aviso
+        uses: actions/cache/restore@v4
+        with:
+          path: huellas.json
+          key: indexnow-${{ github.run_id }}
+          restore-keys: indexnow-
+      - run: node scripts/indexnow.mjs huellas.json
+      - name: Guardar este aviso
+        uses: actions/cache/save@v4
+        with:
+          path: huellas.json
+          key: indexnow-${{ github.run_id }}-${{ github.run_attempt }}

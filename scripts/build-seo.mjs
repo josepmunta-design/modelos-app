@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -96,6 +97,16 @@ export function buildSitemap({ baseUrl = BASE_URL, modelIdsByLocale, escuelaIds 
   ].join('\n');
 }
 
+// Huella de lo que lee un buscador: título, descripción, imagen y texto. No
+// cambia por retocar estilos o scripts. En las fichas cuenta solo el artículo,
+// porque el resto de la página es común a todas.
+export function contentFingerprint(html) {
+  const head = [/<title\b[^>]*>[\s\S]*?<\/title>/i, /<meta\b[^>]*id=["']seoDescription["'][^>]*>/i, /<meta\b[^>]*property=["']og:image["'][^>]*>/i].map(pattern => html.match(pattern)?.[0] || '').join('\n');
+  const body = html.match(/<article class="seo-article"[^>]*data-generated-model[\s\S]*?<\/article>/)?.[0] || html.slice(html.search(/<body\b/i));
+  const text = body.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  return createHash('sha256').update(`${head}\n${text}`).digest('hex').slice(0, 16);
+}
+
 async function buildSeoFiles() {
   const modelIdsByLocale = await readModelIdsByLocale();
   // El corpus no ofrece fechas de modificación editorial de estas páginas.
@@ -104,6 +115,7 @@ async function buildSeoFiles() {
 
   // Fail closed: jamás publicar un sitemap con una salida ausente, noindex
   // o cuyo canonical apunta a otra página.
+  const fingerprints = {};
   for (const match of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) {
     const url = new URL(match[1]);
     const relative = decodeURIComponent(url.pathname).replace(/^\/+/, '');
@@ -114,6 +126,7 @@ async function buildSeoFiles() {
     const canonical = html.match(/<link\b(?=[^>]*rel=["']canonical["'])[^>]*href=["']([^"']+)/i)?.[1];
     if (canonical !== url.href) throw new Error(`Canonical incorrecto: ${url} -> ${canonical}`);
     if (url.pathname.startsWith('/en/models/') && !html.includes('data-translation-status="reviewed"')) throw new Error(`EN sin revisión: ${url}`);
+    fingerprints[url.pathname] = contentFingerprint(html);
   }
 
   // OJO: este archivo se regenera en cada build y pisa cualquier edicion
@@ -135,6 +148,8 @@ async function buildSeoFiles() {
   ].join('\n');
 
   await Promise.all([
+    // Lo lee scripts/indexnow.mjs tras cada despliegue.
+    fs.writeFile(path.join(PUBLIC_DIR, 'seo-huellas.json'), JSON.stringify(fingerprints), 'utf8'),
     fs.writeFile(path.join(PUBLIC_DIR, 'sitemap.xml'), sitemap, 'utf8'),
     fs.writeFile(path.join(PUBLIC_DIR, 'robots.txt'), robots, 'utf8')
   ]);

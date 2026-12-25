@@ -218,9 +218,11 @@ function setModelSeo(model){
     || (MODELOS_LOCALE === 'en'
       ? `${label}: foundations, change processes, techniques, influences, and clinical references.`
       : `${label}: fundamentos, procesos de cambio, técnicas, influencias y referencias clínicas.`);
-  const description = truncateSeoText(sourceDescription, 158);
+  const generatedHead = GENERATED_PAGE_HEAD.url === `https://apps.tumentorpsicologia.com${buildModelPath(id)}` ? GENERATED_PAGE_HEAD : null;
+  const description = generatedHead?.description || truncateSeoText(sourceDescription, 158);
   const url = `https://apps.tumentorpsicologia.com${buildModelPath(id)}`;
-  const title = `${label} | ${SEO_LOCALE.modelSuffix}`;
+  // El build elige el título con el que se busca el modelo: no se pisa al cargar.
+  const title = generatedHead?.title || `${label} | ${SEO_LOCALE.modelSuffix}`;
 
   document.title = title;
   const canonical = document.getElementById('seoCanonical');

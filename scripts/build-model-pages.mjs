@@ -4,6 +4,8 @@ import { pathToFileURL } from 'node:url';
 import { loadEscuelasContenido, modelosDeEscuela, rangoDeAnios, schoolStructuredData } from './build-escuela-pages.mjs';
 import { schoolFor, normalizeGroup, isMainListModel, renderDirectory, renderSchoolPicker, replaceBlock, replaceDirectory, replaceModelContent, buildSchoolsIndex } from './seo-navigation.mjs';
 import { inlineCriticalStyles, plainStyles } from './critical-css.mjs';
+import { modelDescription, modelTitle } from './seo-titles.mjs';
+import { SHARE_SIZE, shareUrl } from './build-atlas-data.mjs';
 import { loadShowcaseData, renderBillboard, renderRows, renderStill, schoolStill } from './build-showcase.mjs';
 
 const ROOT = process.cwd();
@@ -38,7 +40,6 @@ const LOCALES = {
     code: 'es',
     path: 'modelos',
     libraryName: 'Modelos',
-    pageSuffix: 'Atlas de la psicoterapia',
     home: 'Inicio',
     theory: 'Teoría del cambio',
     ideas: 'Ideas fundamentales',
@@ -53,7 +54,6 @@ const LOCALES = {
     code: 'en',
     path: 'en/models',
     libraryName: 'Models',
-    pageSuffix: 'Psychotherapy model',
     home: 'Home',
     theory: 'Theory of change',
     ideas: 'Core ideas',
@@ -71,14 +71,6 @@ function compactText(value) {
     .replace(/<[^>]*>/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
-}
-
-function truncateText(value, maxLength = 158) {
-  const text = compactText(value);
-  if (text.length <= maxLength) return text;
-  const clipped = text.slice(0, Math.max(0, maxLength - 1));
-  const lastSpace = clipped.lastIndexOf(' ');
-  return `${clipped.slice(0, lastSpace > 90 ? lastSpace : clipped.length).trim()}…`;
 }
 
 function escapeHtml(value) {
@@ -206,8 +198,11 @@ function applyReviewedOverlay(source, overlay) {
     console.warn(`[en incompleto, omitido] ${source.id}`);
     return null;
   }
+  const translated = mergeModelOverlay(source, overlay);
+  // El resumen breve es opcional: sin traducir, la ficha inglesa va sin él.
+  if (!overlay.resumenClaro) delete translated.resumenClaro;
   return {
-    ...mergeModelOverlay(source, overlay),
+    ...translated,
     __locale: 'en',
     __canonicalGroup: source.grupo,
     __translation: overlay._translation
@@ -757,12 +752,22 @@ function renderSeoArticle(model, related, locale) {
     </article>`;
 }
 
-export function renderModelPage(model, allModels, interactiveTemplate, localeCode = 'es', englishModelIds = new Set(), canonicalModels = []) {
+// Cada página se comparte con su propia imagen. Las que no tienen conservan la
+// de la biblioteca, que es la de la plantilla.
+export function replaceShareImage(html, image) {
+  const url = `${BASE_URL}${shareUrl(image)}`;
+  html = replaceMetaByProperty(html, 'og:image', url);
+  html = replaceMetaByProperty(html, 'og:image:width', String(SHARE_SIZE.width));
+  html = replaceMetaByProperty(html, 'og:image:height', String(SHARE_SIZE.height));
+  return html.replace(/<meta\b(?=[^>]*\bname=["']twitter:image["'])[^>]*>/i, () => `<meta name="twitter:image" content="${escapeHtml(url)}">`);
+}
+
+export function renderModelPage(model, allModels, interactiveTemplate, localeCode = 'es', englishModelIds = new Set(), canonicalModels = [], image = '') {
   const locale = LOCALES[localeCode];
   if (!locale) throw new Error(`Locale no soportado: ${localeCode}`);
   const url = modelUrl(model.id, locale);
-  const description = truncateText(model.resumenClaro || model.descripcion, 158);
-  const title = `${model.label} | ${locale.pageSuffix}`;
+  const description = modelDescription(model.resumenClaro || model.descripcion);
+  const title = modelTitle(model, localeCode, canonicalModels.find(item => item.id === model.id)?.label);
   const related = relatedModelsFor(model, allModels, localeCode);
   if (localeCode === 'en' && related.length < 4) {
     const translatedIds = new Set(allModels.map(item => item.id));
@@ -816,6 +821,7 @@ export function renderModelPage(model, allModels, interactiveTemplate, localeCod
   html = replaceAttributeById(html, 'meta', 'seoTwitterTitle', 'content', title);
   html = replaceAttributeById(html, 'meta', 'seoTwitterDescription', 'content', description);
   html = replaceAttributeById(html, 'meta', 'seoOgImageAlt', 'content', `${locale.imageAlt}: ${model.label}`);
+  if (image) html = replaceShareImage(html, image);
   html = replaceMetaByProperty(html, 'og:type', 'website');
   html = replaceMetaByProperty(html, 'og:locale', localeCode === 'en' ? 'en_GB' : 'es_ES');
   html = html.replace(
@@ -879,6 +885,7 @@ export function renderSchoolPage(escuela, modelos, allModels, interactiveTemplat
   html = removeElementById(html, 'link', 'seoAlternateEn');
   for (const id of ['seoDescription', 'seoOgDescription', 'seoTwitterDescription']) html = replaceAttributeById(html, 'meta', id, 'content', escuela.descripcionMeta);
   for (const id of ['seoOgTitle', 'seoTwitterTitle']) html = replaceAttributeById(html, 'meta', id, 'content', title);
+  if (still) html = replaceShareImage(html, still.image);
   html = replaceAttributeById(html, 'meta', 'seoOgUrl', 'content', url);
   html = html.replace(
     /<script\b[^>]*\bid=["']seoStructuredData["'][^>]*>[\s\S]*?<\/script>/i,
@@ -1027,14 +1034,14 @@ function uniqueModels(models, localeCode) {
     .sort((a, b) => a.label.localeCompare(b.label, localeCode));
 }
 
-async function writeLocalePages(models, outputDir, interactiveTemplate, localeCode, englishModelIds, canonicalModels = []) {
+async function writeLocalePages(models, outputDir, interactiveTemplate, localeCode, englishModelIds, canonicalModels = [], imageOf = () => '') {
   await fs.mkdir(outputDir, { recursive: true });
   for (const model of models) {
     const modelDir = assertGeneratedPath(model.id, outputDir);
     await fs.mkdir(modelDir, { recursive: true });
     await fs.writeFile(
       path.join(modelDir, 'index.html'),
-      renderModelPage(model, models, interactiveTemplate, localeCode, englishModelIds, canonicalModels),
+      renderModelPage(model, models, interactiveTemplate, localeCode, englishModelIds, canonicalModels, imageOf(model.id)),
       'utf8'
     );
   }
@@ -1079,8 +1086,8 @@ export async function build() {
 
   const withPicker = (models, options) => replaceBlock(interactiveTemplate, 'LIBRARY SCHOOLS', renderSchoolPicker(models, options));
   const showcase = await loadShowcaseData(PUBLIC_DIR);
-  await writeLocalePages(modelsByLocale.es, MODELS_DIR, withPicker(modelsByLocale.es), 'es', englishModelIds);
-  await writeLocalePages(modelsByLocale.en, EN_MODELS_DIR, withPicker(modelsByLocale.en, { locale: 'en', labels: groupLabelsFor(modelsByLocale.en) }), 'en', englishModelIds, modelsByLocale.es);
+  await writeLocalePages(modelsByLocale.es, MODELS_DIR, withPicker(modelsByLocale.es), 'es', englishModelIds, [], showcase.image);
+  await writeLocalePages(modelsByLocale.en, EN_MODELS_DIR, withPicker(modelsByLocale.en, { locale: 'en', labels: groupLabelsFor(modelsByLocale.en) }), 'en', englishModelIds, modelsByLocale.es, showcase.image);
   const englishLibrary = renderEnglishLibraryPage(interactiveTemplate, modelsByLocale.en, showcase);
   await fs.writeFile(path.join(EN_MODELS_DIR, 'index.html'), await inlineCriticalStyles(englishLibrary, SOURCE_PUBLIC_DIR), 'utf8');
   await fs.writeFile(path.join(GENERATED_ASSETS_DIR, 'library-home-en.html'), libraryHomeFragment(englishLibrary), 'utf8');
