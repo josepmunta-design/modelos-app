@@ -543,13 +543,16 @@ async function readJsonFile(filePath) {
   return JSON.parse(await fs.readFile(filePath, 'utf8'));
 }
 
-// Fichas que el índice de escuelas saca de la lista (las anota build-atlas-data).
+// Fichas que el índice de escuelas marca como ocultas (las anota build-atlas-data):
+// no tienen página, ni entrada en el sitemap, ni enlaces desde otras fichas.
 async function loadHiddenIds() {
   try {
     const source = await fs.readFile(path.join(PUBLIC_DIR, 'atlas', 'generated-data', 'manifest.js'), 'utf8');
     return new Set(JSON.parse(source.replace(/^[^=]*=/, '').replace(/;\s*$/, '')).hidden || []);
   } catch { return new Set(); }
 }
+
+export const withoutHidden = (models, hidden) => models.filter(model => !hidden.has(model.id));
 
 async function loadModels() {
   if (MODEL_PAGES_DATA_ROOT) {
@@ -871,8 +874,7 @@ function schoolEyebrow(modelos) {
 export function renderSchoolPage(escuela, modelos, allModels, interactiveTemplate, still = null) {
   const url = `${BASE_URL}/modelos/escuelas/${escuela.id}/`;
   const title = `${escuela.titulo} | Atlas de la psicoterapia`;
-  const ocultas = allModels.filter(model => model.__hidden && schoolFor(model)?.id === escuela.id);
-  let html = replaceDirectory(interactiveTemplate, renderDirectory([...modelos, ...ocultas]))
+  let html = replaceDirectory(interactiveTemplate, renderDirectory(modelos))
     .replace(LIST_BODY, '<body class="atlas-list-home">')
     .replace('id="libraryHome" data-school=""', `id="libraryHome" data-school="${escuela.id}"`);
   html = replaceBlock(html, 'LIBRARY STILL', renderStill(still));
@@ -903,7 +905,7 @@ function renderShowcase(html, models, data, locale = 'es', labels = {}) {
 }
 
 export function renderSpanishLibraryPage(template, models = [], data = null) {
-  let html = replaceDirectory(template, renderDirectory(models.filter(model => !model.__hidden)));
+  let html = replaceDirectory(template, renderDirectory(models));
   html = replaceBlock(html, 'LIBRARY HEAD', renderLibraryHead(libraryHeadCopy(models.filter(isMainListModel).length)));
   html = renderShowcase(html, models, data);
   return replaceBlock(html, 'LIBRARY SCHOOLS', renderSchoolPicker(models));
@@ -1064,13 +1066,12 @@ export function buildPublicComparisonCatalog(models) {
 export async function build() {
   await fs.mkdir(MODELS_DIR, { recursive: true });
   const loaded = await loadModels();
+  const hidden = await loadHiddenIds();
   const modelsByLocale = {
-    es: uniqueModels(loaded.es, 'es'),
-    en: uniqueModels(loaded.en, 'en')
+    es: withoutHidden(uniqueModels(loaded.es, 'es'), hidden),
+    en: withoutHidden(uniqueModels(loaded.en, 'en'), hidden)
   };
 
-  const hidden = await loadHiddenIds();
-  for (const model of [...modelsByLocale.es, ...modelsByLocale.en]) if (hidden.has(model.id)) model.__hidden = true;
 
   if (!modelsByLocale.es.length) throw new Error('No hay modelos válidos para generar.');
 

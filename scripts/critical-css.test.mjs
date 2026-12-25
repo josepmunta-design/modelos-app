@@ -31,7 +31,7 @@ test('las hojas completas conservan el orden y el proceso es reversible', async 
 });
 
 test('cada fila de la portada sabe con qué filtro se abre su ficha', () => {
-  const model = (id, grupo) => ({ id, label: id, grupo, year: 1960, autores: 'A', __hidden: false });
+  const model = (id, grupo) => ({ id, label: id, grupo, year: 1960, autores: 'A' });
   const data = { image: id => `/f/${id}.webp`, tags: id => id === 'apego' ? { foco: ['trauma'] } : {} };
   const html = renderRows([model('rebt', 'Cognitivo'), model('apego', 'Psicoanálisis')], data);
   assert.match(html, /data-list-school="cognitivo"[^]*?data-model-id="rebt"/);

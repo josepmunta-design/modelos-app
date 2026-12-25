@@ -18,7 +18,7 @@ const byYear = locale => (a, b) => (Number(a.year) || 0) - (Number(b.year) || 0)
 // llega a ellos por su propia página. Mismo criterio que baseListByGroupingMode
 // en library.js; si cambia uno, cambia el otro.
 const SEPARATE_SCHOOLS = new Set(['fronteras', 'epistemologia']);
-export const isMainListModel = model => !model.__hidden && !SEPARATE_SCHOOLS.has(schoolFor(model)?.id);
+export const isMainListModel = model => !SEPARATE_SCHOOLS.has(schoolFor(model)?.id);
 
 export function schoolCounts(models) {
   // Las que no entran en «Todos» van al final.
@@ -52,10 +52,7 @@ export function renderDirectory(models, locale = 'es') {
   const separate = escuelas.filter(school => SEPARATE_SCHOOLS.has(school.id)).map(school => section(en ? modelosDeEscuela(school, models)[0]?.grupo || school.grupo : school.grupo, models.filter(m => schoolFor(m)?.id === school.id)));
   const main = models.filter(isMainListModel);
   // Una página que solo contiene un grupo aparte lo muestra como lista normal.
-  // Fuera de la lista de la app, pero publicadas: se enlazan aparte (en español,
-  // solo desde su escuela) para que ninguna quede suelta.
-  const hidden = models.filter(m => m.__hidden);
-  return section(en ? 'Models' : 'Modelos', main) + separate.join('') + section(en ? 'More profiles' : 'Otras fichas', hidden);
+  return section(en ? 'Models' : 'Modelos', main) + separate.join('');
 }
 
 export function replaceDirectory(html, directory = '') {

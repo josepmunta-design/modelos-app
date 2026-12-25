@@ -13,7 +13,6 @@ const MODELS = [
   { id: portada.destacados[1], label: 'Dos', grupo: 'Humanista', year: 1951, importance: 3, autores: 'D' },
   { id: 'tres', label: 'Tres', grupo: 'Cognitivo', year: 1958, importance: 4, autores: 'E' },
   { id: 'aparte', label: 'Aparte', grupo: 'Fronteras', year: 1960, autores: 'F' },
-  { id: 'oculto', label: 'Oculto', grupo: 'Cognitivo', year: 1961, __hidden: true },
 ];
 const DATA = { image: id => `/atlas/generated-data/files/${id}.webp`, tags: id => id === 'tres' ? { foco: ['trauma'] } : {} };
 const ids = html => [...html.matchAll(/class="show-card"[^>]*data-model-id="([^"]+)"/g)].map(match => match[1]);
