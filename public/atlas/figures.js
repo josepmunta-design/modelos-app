@@ -98,6 +98,20 @@ export const FIGURES = {
     { kind:'dialogo', module:'dialogo-perro-arriba-abajo-gestalt', image:'sala-sillas' },
     { kind:'pompas', module:'frontera-contacto-pompas-gestalt' },
   ],
+  // Wolpe: la jaula y los cuartos, los músculos opuestos, la lista, los peldaños del examen, la fachada y la sesión.
+  'desensibilizacion-sistematica-wolpe-1958': [
+    { kind:'gatos', module:'neurosis-experimental-wolpe', image:'jaula' },
+    { kind:'antagonistas', module:'principio-inhibicion-reciproca-wolpe', image:'lamina-pierna' },
+    { kind:'respuestas', module:'respuestas-inhibidoras-ansiedad-wolpe' },
+    { kind:'relajacion', module:'entrenamiento-relajacion-wolpe', image:'vesalio' },
+    { kind:'lista', module:'construccion-jerarquias-temas-wolpe' },
+    { kind:'peldanos', module:'jerarquia-ansiedad-suds-wolpe', image:'escalera' },
+    { kind:'fachada', module:'paradigma-desensibilizacion-wolpe', image:'fachada-once' },
+    { kind:'sesion', module:'procedimiento-sesion-desensibilizacion-wolpe', image:'consulta' },
+    { kind:'campo', module:'graduacion-espacial-imaginacion-wolpe', image:'hoja' },
+    { kind:'aula', module:'desensibilizacion-en-vivo-wolpe', image:'aula' },
+    { kind:'curvas', module:'cuantificacion-cambio-wolpe', image:'papel-grafico' },
+  ],
   // Morita: el burro atado al poste, la ola que quita otra ola, la hierba que parecía un fantasma y la casa del tratamiento.
   'o1morita': [
     { kind:'poste', module:'interaccion-psiquica-burro-morita', image:'prado-isla-alfa' },
@@ -107,9 +121,9 @@ export const FIGURES = {
   ],
 };
 // Escenas propias de un modelo: figures-<nombre>.js y .css, que solo baja su ficha.
-const PACKS = { 'psicoanalisis-clasico-freud':'freud', 'terapia-familiar-estructural-1965':'minuchin', 'terapia-centrada-en-la-persona-rogers-1951':'rogers', 'rebt-terapia-racional-emotiva-ellis':'ellis', 'k1kelly55':'kelly', 'terapia-cognitiva-beck-depresion-1967':'beck', 'condicionamiento-operante-skinner-1938':'skinner', 'terapia-narrativa-white-epston':'narrativa', 'terapia-gestalt-perls-1951':'gestalt', 'o1morita':'morita' };
+const PACKS = { 'psicoanalisis-clasico-freud':'freud', 'terapia-familiar-estructural-1965':'minuchin', 'terapia-centrada-en-la-persona-rogers-1951':'rogers', 'rebt-terapia-racional-emotiva-ellis':'ellis', 'k1kelly55':'kelly', 'terapia-cognitiva-beck-depresion-1967':'beck', 'condicionamiento-operante-skinner-1938':'skinner', 'terapia-narrativa-white-epston':'narrativa', 'terapia-gestalt-perls-1951':'gestalt', 'o1morita':'morita', 'desensibilizacion-sistematica-wolpe-1958':'wolpe' };
 // Las que además comparten la lista, el texto y la imagen a la vez (figures-tablero.css).
-const BOARDS = new Set(['kelly', 'beck', 'skinner', 'narrativa', 'gestalt', 'morita']);
+const BOARDS = new Set(['kelly', 'beck', 'skinner', 'narrativa', 'gestalt', 'morita', 'wolpe']);
 
 export const calm = matchMedia('(prefers-reduced-motion: reduce)');
 export const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
