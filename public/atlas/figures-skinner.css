@@ -1,0 +1,52 @@
+/* Escenas de Skinner (figures-skinner.js). Lo común está en figures.css y figures-tablero.css. */
+.fig:is(.fig-caja,.fig-carta,.fig-registro) > .fig-board{ margin-right:calc(var(--ed-bleed) * -.7); grid-template-columns:minmax(150px,205px) minmax(280px,360px) minmax(0,1fr); }
+.fig:is(.fig-caja,.fig-carta,.fig-registro) .fig-show > .fig-stage{ height:auto; overflow:visible; }
+.fig .fig-sheet > .fig-credit{ position:absolute; right:3%; bottom:-20px; font-size:.72rem; }
+.ed-ficha .fig .fig-sheet .fig-hand{ position:absolute; color:#26202c; font-size:clamp(1rem,2.1cqw,1.7rem); }
+
+/* ---- Caja ---- */
+.fig-cage{ --ratio:1.1316; --tall:calc(var(--high) - 204px); }
+.fig-caja .fig-sheet > .fig-credit{ bottom:1%; right:1%; text-shadow:0 0 6px #000,0 0 3px #000; }
+.fig-cage [data-part]{ opacity:0; transition:opacity .12s; }
+.fig-cage [data-part="lamp"]{ transition:opacity .35s; }
+.fig-cage[data-light="true"] [data-part="lamp"],.fig-cage[data-press="true"] [data-part="lever"],.fig-cage[data-food="true"] [data-part="tray"]{ opacity:1; }
+.fig-cage [data-part="lever"]{ -webkit-mask:radial-gradient(12% 8% at 54% 56%,#000 72%,#0000); mask:radial-gradient(12% 8% at 54% 56%,#000 72%,#0000); }
+.fig-cage [data-part="tray"]{ -webkit-mask:radial-gradient(11% 7% at 50% 70.5%,#000 76%,#0000); mask:radial-gradient(11% 7% at 50% 70.5%,#000 76%,#0000); }
+.fig-ring{ position:absolute; left:50%; top:70%; width:22%; height:16%; border:2px solid color-mix(in srgb,var(--ed-accent) 60%,#fff); border-radius:50%; transform:translate(-50%,-50%); transition:all .5s; pointer-events:none; }
+.fig-caja[data-on="lamp"] .fig-ring{ left:50.5%; top:28.5%; width:15%; height:16.500%; } .fig-caja[data-on="lever"] .fig-ring{ left:54.500%; top:56%; width:25%; height:18%; }
+.fig-caja:is([data-on="tape"],[data-on="odds"]) .fig-ring{ opacity:0; }
+.fig .fig-touch{ position:absolute; transform:translate(-50%,-50%); border-radius:50%; } .fig .fig-touch.is-lamp{ left:50.5%; top:28.5%; width:14%; height:15%; } .fig .fig-touch.is-lever{ left:54.5%; top:56%; width:24%; height:17%; }
+.fig-tape{ position:relative; width:min(100%,calc((var(--high) - 204px) * 1.1316)); height:98px; margin:12px auto 0; background:url(/assets/escenas/condicionamiento-operante-skinner-1938/registro-real-alfa-m.webp) 50% 48%/122% auto; outline:0 solid transparent; transition:outline-width .3s; }
+.fig-tape > canvas{ position:absolute; inset:0; width:100%; height:100%; }
+.ed-ficha .fig .fig-tape .fig-hand{ position:absolute; right:12px; top:8px; color:rgb(178,44,30); font-size:1.4rem; }
+.fig-caja[data-on="tape"] .fig-tape,.fig-caja[data-on="odds"] .fig-odds b{ outline:2px solid color-mix(in srgb,var(--ed-accent) 60%,#fff); outline-offset:4px; }
+.fig-odds{ display:flex; gap:14px; align-items:center; width:min(100%,calc((var(--high) - 204px) * 1.1316)); margin:12px auto 0; color:#f4eee4; font-size:.88rem; line-height:1.2; }
+.fig-odds b{ flex:1; height:12px; background:rgba(244,238,228,.16); } .fig-odds i{ display:block; height:100%; background:color-mix(in srgb,var(--ed-accent) 70%,#fff); transition:width .5s; }
+.fig .fig-states .is-main,.fig .fig-states .is-press{ background:color-mix(in srgb,var(--ed-accent) 45%,#fff); color:#0c0a0d; } .fig .fig-states :is(.is-main,.is-press):hover{ background:#fff; } .fig .fig-states :is(.is-main,.is-press):active{ transform:translateY(2px); }
+
+/* ---- Carta ---- */
+.fig-carta .fig-sheet{ --ratio:1.3542; }
+.ed-ficha .fig-carta .fig-sheet [data-place]{ transform:translate(-50%,-130%); padding:0 4px; white-space:nowrap; }
+.ed-ficha .fig-carta .fig-sheet [data-side="left"]{ transform:translate(-14%,60%); } .ed-ficha .fig-carta .fig-sheet [data-side="bottom"]{ transform:translate(-50%,30%); }
+.ed-ficha .fig-carta .fig-sheet [data-now="true"]{ color:rgb(168,38,26); font-weight:700; }
+.ed-ficha .fig-carta .fig-sheet .is-feel{ left:29%; top:70.500%; color:rgb(168,38,26); }
+.ed-ficha .fig-carta .fig-sheet .is-lost{ left:72%; top:62%; opacity:0; transform:rotate(-7deg); transition:opacity .6s .5s; text-shadow:0 0 6px #d3d1c8,0 0 6px #d3d1c8,0 0 10px #d3d1c8; } .fig-carta[data-shut="true"] .fig-sheet .is-lost{ opacity:1 !important; }
+.ed-ficha .fig .fig-board .fig-reader .fig-trip{ margin-top:14px; color:color-mix(in srgb,var(--ed-accent) 45%,#f4eee4); font:400 1.05rem/1 var(--arch-serif); } .ed-ficha .fig .fig-board .fig-reader .fig-trip + .fig-said{ margin-top:4px; }
+
+/* ---- Registro ---- */
+.fig-registro .fig-sheet{ --ratio:1.6117; --tall:calc(var(--high) - 60px); }
+.fig-paper{ position:absolute; left:9%; right:9.300%; top:14.500%; bottom:15%; overflow:hidden; }
+.fig-paper > canvas{ position:absolute; inset:0; width:100%; height:100%; }
+.fig-notes .fig-hand{ line-height:1; animation:fig-note .6s 1s backwards; } @keyframes fig-note{ from{ opacity:0; } }
+.ed-ficha .fig .fig-paper .is-reply{ top:16%; left:4%; font-size:clamp(1.3rem,2.7cqw,2.2rem); } .ed-ficha .fig .fig-paper .is-reply[data-kind]:not([data-kind=""]){ color:rgb(168,38,26); }
+.ed-ficha .fig .fig-paper .is-time{ right:2%; bottom:1%; opacity:.7; font-size:clamp(.9rem,1.6cqw,1.25rem); }
+.fig-registro .fig-states{ margin-top:26px; }
+
+@container atlas-profile (max-width:900px){
+  .fig:is(.fig-caja,.fig-carta,.fig-registro) > .fig-board{ margin-right:0; }
+  .fig:is(.fig-caja,.fig-carta,.fig-registro) .fig-show > .fig-stage{ height:auto; padding-inline:4px; }
+  .fig:is(.fig-carta,.fig-registro) .fig-show{ margin-bottom:12px; }
+  .fig-cage{ width:88%; } .fig-tape{ width:100%; height:78px; } .fig-odds{ width:auto; padding-inline:var(--ed-bleed); }
+  .ed-ficha .fig .fig-sheet .fig-hand{ font-size:1.02rem; } .ed-ficha .fig .fig-paper .is-time{ font-size:.9rem; }
+}
+@media (prefers-reduced-motion:reduce){ .fig-notes .fig-hand{ animation:none; } .fig-cage [data-part],.fig-ring,.fig-odds i{ transition:none; } }

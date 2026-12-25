@@ -2,7 +2,7 @@
 // del propio Ellis (The Practice of REBT, 2007, pp. 40-41); la nieve en verano (cap. 10), la
 // cesta de fruta (cap. 11) y las dos dimensiones de la emoción (cap. 2, figs. 2.3 y 2.4) son de
 // DiGiuseppe et al., A Practitioner's Guide to REBT (2014). El vaho y el espejo son nuestros.
-import { calm, clamp, cover, credit, esc, heading, live, mix, picture, press, random, say, smooth, text, title } from './figures.js';
+import { calm, cite, clamp, cover, credit, esc, heading, live, mix, picture, press, random, say, smooth, text, title } from './figures.js';
 
 const asset = (ctx, name, done) => { const image = new Image(); image.onload = done; image.src = `/assets/escenas/${ctx.modelId}/${name}.webp`; return image; };
 const RED = [255, 92, 66], GOLD = [255, 214, 150], tint = (a, b, t) => a.map((v, i) => Math.round(mix(v, b[i], t)));
@@ -50,7 +50,7 @@ function dinero(ctx, cfg){
   function read(id){
     nodes.forEach((button) => button.setAttribute('aria-pressed', button.dataset.node === id));
     const ties = map.relaciones.filter((tie) => tie.origen === id || (tie.destino === id && ![A, B].includes(id)));
-    reader.innerHTML = `<div><h4>${esc(title(node.get(id)))}</h4><p>${esc(text(node.get(id)))}</p></div>${ties.map((tie) => `<div><p class="fig-column">${esc(title(node.get(tie.origen)))} → ${esc(title(node.get(tie.destino)))}</p><h5>${esc(tie.etiqueta)}</h5><p>${esc(tie.descripcion)}</p></div>`).join('')}`;
+    reader.innerHTML = `<div><h4>${esc(title(node.get(id)))}</h4><p>${esc(text(node.get(id)))}${cite(node.get(id))}</p></div>${ties.map((tie) => `<div><p class="fig-column">${esc(title(node.get(tie.origen)))} → ${esc(title(node.get(tie.destino)))}</p><h5>${esc(tie.etiqueta)}</h5><p>${esc(tie.descripcion)}</p></div>`).join('')}`;
   }
   function show(first){
     const creed = goal ? 'must' : 'prefer', path = goal ? [A, B, C] : [A, B, D, E, HEALTHY]; root.dataset.creed = creed; change = stamp;
@@ -97,7 +97,7 @@ function ventana(ctx, cfg){
   }).observe(stage);
   function read(i){
     const item = items[i]; press(buttons, buttons[i]); demand.textContent = item.ejemploClinico; told = false; outside.textContent = ''; root.dataset.told = false;
-    reader.innerHTML = `<div><h4>${esc(title(item))}</h4><p>${esc(text(item))}</p></div><div><h5>${esc(ctx.t('figures.linkedTo', 'Enlaza con'))}</h5><p>${item.relaciones.map(esc).join(' · ')}</p></div>`;
+    reader.innerHTML = `<div><h4>${esc(title(item))}</h4><p>${esc(text(item))}${cite(item)}</p></div><div><h5>${esc(ctx.t('figures.linkedTo', 'Enlaza con'))}</h5><p>${item.relaciones.map(esc).join(' · ')}</p></div>`;
   }
   buttons.forEach((button, i) => button.addEventListener('click', () => read(i))); read(0);
 }
@@ -125,8 +125,8 @@ function cesta(ctx, cfg){
     if (!frame) paint();
   }).observe(photo);
   function read(i){
-    const on = turned(i), cells = filas[i].celdas, block = (c) => `<div${c === (on ? 1 : 0) ? ' class="is-now"' : ''}><p class="fig-column">${esc(title(columnas[c]))}</p><h5>${esc(title(cells[c]))}</h5><p>${esc(text(cells[c]))}</p></div>`;
-    reader.innerHTML = `<h4>${esc(title(filas[i]))}</h4>${[0, 1, 2].map(block).join('')}`;
+    const on = turned(i), cells = filas[i].celdas, block = (c) => `<div${c === (on ? 1 : 0) ? ' class="is-now"' : ''}><p class="fig-column">${esc(title(columnas[c]))}</p><h5>${esc(title(cells[c]))}</h5><p>${esc(text(cells[c]))}${cite(cells[c])}</p></div>`;
+    reader.innerHTML = `<h4>${esc(title(filas[i]))}${cite(filas[i])}</h4>${[0, 1, 2].map(block).join('')}`;
   }
   tags.forEach((tag, i) => tag.addEventListener('click', () => { tag.setAttribute('aria-pressed', !turned(i)); read(i); if (!frame) frame = requestAnimationFrame(paint); }));
   tags.forEach((tag, i) => { const label = () => tag.setAttribute('aria-label', `${title(filas[i])}: ${title(filas[i].celdas[turned(i) ? 1 : 0])}`); label(); tag.addEventListener('click', label); });
@@ -180,7 +180,7 @@ function giro(ctx, cfg){
   function set(turn, far){ const hand = hands[on]; hand.goal = clamp(turn, .04, HALF - .04); hand.far = clamp(far, .3, 1); refresh(); }
   function read(i){
     on = i; press(buttons, buttons[i]); const cells = filas[i].celdas; poles[0].lastElementChild.textContent = text(cells[0]); poles[1].lastElementChild.textContent = text(cells[1]);
-    reader.innerHTML = `<h4>${esc(title(columnas[2]))}</h4><p>${esc(text(cells[2]))}</p>`; refresh();
+    reader.innerHTML = `<h4>${esc(title(columnas[2]))}</h4><p>${esc(text(cells[2]))}${cite(filas[i])}</p>`; refresh();
   }
   const pull = (event) => { const frame = stage.getBoundingClientRect(), x = event.clientX - frame.left - box[0], y = box[1] - (event.clientY - frame.top); set(Math.atan2(Math.max(0, y), Math.max(1, x)), Math.hypot(x, y) / box[2]); };
   grip.addEventListener('pointerdown', (event) => { held = true; grip.setPointerCapture(event.pointerId); });
@@ -225,7 +225,7 @@ function espejo(ctx, cfg){
   const act = (to, name, main) => `<button type="button" data-to="${to}"${main ? ' class="is-main"' : ''}>${esc(name)}</button>`;
   function go(to){
     step = to; press(buttons, buttons[to]);
-    reader.innerHTML = `${to === last ? '' : `<p class="fig-lap">${esc(ctx.t('figures.lap', 'Vuelta {number}', { number:lap }))}</p>`}<h4>${esc(title(steps[to]))}</h4><p>${esc(text(steps[to]))}</p>`;
+    reader.innerHTML = `${to === last ? '' : `<p class="fig-lap">${esc(ctx.t('figures.lap', 'Vuelta {number}', { number:lap }))}</p>`}<h4>${esc(title(steps[to]))}</h4><p>${esc(text(steps[to]))}${cite(steps[to])}</p>`;
     // En el penúltimo paso se elige: otra vuelta o la salida. La aceptación no reinicia el ciclo.
     actions.innerHTML = to === last ? act(0, ctx.t('figures.restart', 'Volver a empezar')) : to === last - 1 ? act(1, ctx.t('figures.repeatLap', 'Repetir otra vuelta')) + act(last, title(steps[last]), true) : act(to + 1, ctx.t('figures.nextStep', 'Paso siguiente'), true);
     refresh();
