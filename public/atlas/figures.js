@@ -119,6 +119,26 @@ export const FIGURES = {
     { kind:'fantasma', module:'mirar-el-miedo-pampa-morita', image:'pampas-negro-alfa' },
     { kind:'etapas', module:'cuatro-etapas-tratamiento-morita', image:'casa-entera-alfa' },
   ],
+  'psicologia-individual-adler': [
+    { kind:'leon', module:'sentimiento-inferioridad-adler', image:'leonera', group:['Teoría', 'Theory'] },
+    { kind:'infancia', module:'situaciones-riesgo-infancia-adler' },
+    { kind:'establo', module:'complejo-inferioridad-superioridad-adler', image:'establo-cerrado' },
+    { kind:'pizarron', module:'meta-superioridad-sintoma-adler', image:'aula' },
+    { kind:'pino', module:'estilo-vida-adler', image:'pino-valle' },
+    { kind:'calendario', module:'logica-privada-sentido-comun-adler', image:'calendario-croma-alfa' },
+    { kind:'tareas', module:'tres-tareas-vida-adler', image:'tres-tareas' },
+    { kind:'marcas', module:'posicion-familia-adler', image:'marco-puerta' },
+    { kind:'puente', module:'interes-social-adler', image:'valle-obra' },
+    { kind:'recuerdos', module:'primeros-recuerdos-adler', group:['Evaluación', 'Assessment'] },
+    { kind:'ventanal', module:'recuerdo-vocacion-adler', image:'rec-ventana' },
+    { kind:'suenos', module:'interpretacion-suenos-adler', image:'abismo' },
+    { kind:'huellas', module:'distancia-neurotica-adler', image:'nieve' },
+    { kind:'pregunta', module:'pregunta-si-pero-adler', image:'barricada-3' },
+    { kind:'princesa', module:'caso-princesa-adler', image:'corona-croma-alfa' },
+    { kind:'consulta', module:'relacion-fases-terapia-adler', group:['Tratamiento', 'Treatment'] },
+    { kind:'receta', module:'tratamiento-indirecto-melancolia-adler', image:'receta-croma-alfa' },
+    { kind:'estante', module:'evolucion-teoria-adler', image:'libros-croma-alfa', group:['Evolución de la teoría', 'Development of the theory'] },
+  ],
   'terapia-dialectica-conductual-linehan-1993': [
     { kind:'registrador', module:'teoria-biosocial-dbt', image:'registrador-alfa', group:['Teoría', 'Theory'] },
     { kind:'balancin', module:'equilibrio-dialectico-dbt', image:'canon' },
@@ -147,9 +167,9 @@ export const FIGURES = {
   ],
 };
 // Escenas propias de un modelo: figures-<nombre>.js y .css, que solo baja su ficha.
-const PACKS = { 'psicoanalisis-clasico-freud':'freud', 'terapia-familiar-estructural-1965':'minuchin', 'terapia-centrada-en-la-persona-rogers-1951':'rogers', 'rebt-terapia-racional-emotiva-ellis':'ellis', 'k1kelly55':'kelly', 'terapia-cognitiva-beck-depresion-1967':'beck', 'condicionamiento-operante-skinner-1938':'skinner', 'terapia-narrativa-white-epston':'narrativa', 'terapia-gestalt-perls-1951':'gestalt', 'o1morita':'morita', 'desensibilizacion-sistematica-wolpe-1958':'wolpe', 'terapia-dialectica-conductual-linehan-1993':'linehan' };
+const PACKS = { 'psicoanalisis-clasico-freud':'freud', 'terapia-familiar-estructural-1965':'minuchin', 'terapia-centrada-en-la-persona-rogers-1951':'rogers', 'rebt-terapia-racional-emotiva-ellis':'ellis', 'k1kelly55':'kelly', 'terapia-cognitiva-beck-depresion-1967':'beck', 'condicionamiento-operante-skinner-1938':'skinner', 'terapia-narrativa-white-epston':'narrativa', 'terapia-gestalt-perls-1951':'gestalt', 'o1morita':'morita', 'desensibilizacion-sistematica-wolpe-1958':'wolpe', 'terapia-dialectica-conductual-linehan-1993':'linehan', 'psicologia-individual-adler':'adler' };
 // Las que además comparten la lista, el texto y la imagen a la vez (figures-tablero.css).
-const BOARDS = new Set(['kelly', 'beck', 'skinner', 'narrativa', 'gestalt', 'morita', 'wolpe', 'linehan']);
+const BOARDS = new Set(['kelly', 'beck', 'skinner', 'narrativa', 'gestalt', 'morita', 'wolpe', 'linehan', 'adler']);
 
 export const calm = matchMedia('(prefers-reduced-motion: reduce)');
 export const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
