@@ -70,7 +70,7 @@ export async function createView(host, { library, select, setSchools, travelNetw
   const visible = row => !selected.length || selected.includes(schools.idOf(row.model.grupo));
   const frontier = () => selected.includes('fronteras') || (at.plane === 'model' && now.byId.get(at.id)?.model.grupo === FRONTIER);
   const pool = () => offered(now.rows.filter(visible), frontier());
-  const aside = () => frontier() || selected.length ? '' : `<p class="net-facts net-aside">${text('Las prácticas controvertidas de «Fronteras» no se ofrecen aquí. Para verlas, elige esa escuela arriba.', 'The controversial practices under “Frontiers” are not offered here. To see them, choose that school above.')}</p>`;
+  const aside = () => frontier() || selected.length ? '' : `<p class="net-facts net-aside">${text(`Las prácticas controvertidas de «${escapeHtml(schools.nameOf(FRONTIER))}» no se ofrecen aquí. Para verlas, elige esa escuela arriba.`, `The controversial practices under “${escapeHtml(schools.nameOf(FRONTIER))}” are not offered here. To see them, choose that school above.`)}</p>`;
   const small = () => size.width < 700;
   const list = names => names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} ${text(names.at(-1).match(/^i/i) ? 'e' : 'y', 'and')} ${names.at(-1)}`;
   const lower = value => value.charAt(0).toLowerCase() + value.slice(1);
