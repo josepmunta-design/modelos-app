@@ -1,4 +1,4 @@
--- Lista de espera / avisos del Atlas.
+-- Correos de quien pide avisos de novedades del Atlas.
 -- La escribe api/subscribe-list.js con el service role.
 -- Ver LANZAMIENTO.md, seccion 0.2.
 create table if not exists public.lista_espera (

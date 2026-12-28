@@ -1,7 +1,7 @@
 /*
  * Lista de espera del Atlas — estilos compartidos.
  *
- * Se usa en la home (fondo noche), en el muro de acceso y al pie de las fichas.
+ * Se usa en la home (fondo noche) y al pie de las fichas.
  * Toma el color del contexto en lugar de imponerlo: las variables tienen
  * fallback, asi que funciona en tema claro y oscuro sin duplicar reglas.
  *
@@ -152,14 +152,3 @@
 /* Muro de acceso del Atlas: encaja bajo el bloque de precio, separado por una
    linea, para que se lea como una tercera via y no como parte del formulario
    de login. */
-.listaEsperaMuro {
-  margin-top: 18px;
-  padding-top: 18px;
-  border-top: 1px solid var(--le-linea);
-  max-width: 100%;
-  gap: 11px;
-}
-
-.listaEsperaMuro .lista-espera-nota { font-size: 12.5px; }
-.listaEsperaMuro input[type="email"] { padding: 11px 13px; font-size: 13px; }
-.listaEsperaMuro button[type="submit"] { padding: 11px 18px; font-size: 10px; }

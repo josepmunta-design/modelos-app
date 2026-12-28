@@ -1,5 +1,5 @@
 /*
- * Lista de espera del Atlas.
+ * Avisos de novedades del Atlas por correo.
  *
  * Mejora progresiva: se engancha a cualquier <form data-lista-espera="<origen>">
  * que exista en la pagina, lo envia por fetch a /api/subscribe-list y muestra el
@@ -196,6 +196,6 @@
     iniciar();
   }
 
-  // El Atlas inyecta el formulario del muro y de la ficha despues de cargar.
+  // El Atlas inyecta el formulario de la ficha despues de cargar.
   window.listaEspera = { enganchar: enganchar, iniciar: iniciar };
 }());

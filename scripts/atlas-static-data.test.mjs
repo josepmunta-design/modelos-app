@@ -32,7 +32,7 @@ async function fixture(t) {
 
 test('open build serves complete fiches, binary images and compact graph data without API requests', async t => {
   const { source, publicDir, records } = await fixture(t);
-  const manifest = await buildAtlasData({ dataRoot: source, publicDir, open: true });
+  const manifest = await buildAtlasData({ dataRoot: source, publicDir });
   const read = url => fs.readFile(path.join(publicDir, url));
   for (const file of ['Core/modelos/school/a.json', 'Core/modelos-publicos/school/a.json', 'Core/i18n/en/modelos/school/a.json']) {
     assert.deepEqual(JSON.parse(await read(manifest.files[file])), records[file]);
@@ -47,26 +47,23 @@ test('open build serves complete fiches, binary images and compact graph data wi
   assert.equal(listing[0].download_url, manifest.files['Core/imagenes/vida/landing/photo.webp']);
 });
 
-test('private rebuild removes full fiches, private translations, tags and graph profiles', async t => {
+test('a rebuild drops files that are no longer in the source', async t => {
   const { source, publicDir } = await fixture(t);
-  const open = await buildAtlasData({ dataRoot: source, publicDir, open: true });
-  const closed = await buildAtlasData({ dataRoot: source, publicDir, open: false });
-  assert.equal(closed.open, false);
-  assert.equal(closed.profiles, '');
-  for (const file of ['Core/modelos/school/a.json', 'Core/i18n/en/modelos/school/a.json', 'Core/Tags/tags.json']) {
-    assert.equal(closed.files[file], undefined);
-    await assert.rejects(fs.access(path.join(publicDir, open.files[file])));
-  }
-  assert.ok(closed.files['Core/modelos-publicos/school/a.json']);
+  const before = await buildAtlasData({ dataRoot: source, publicDir });
+  await fs.rm(path.join(source, 'data/Core/Tags/tags.json'));
+  const after = await buildAtlasData({ dataRoot: source, publicDir });
+  assert.equal(after.files['Core/Tags/tags.json'], undefined);
+  await assert.rejects(fs.access(path.join(publicDir, before.files['Core/Tags/tags.json'])));
+  assert.ok(after.files['Core/modelos-publicos/school/a.json']);
 });
 
 test('unchanged source produces stable immutable URLs; changed content gets a new URL', async t => {
   const { source, publicDir } = await fixture(t);
-  const first = await buildAtlasData({ dataRoot: source, publicDir, open: true });
-  const second = await buildAtlasData({ dataRoot: source, publicDir, open: true });
+  const first = await buildAtlasData({ dataRoot: source, publicDir });
+  const second = await buildAtlasData({ dataRoot: source, publicDir });
   assert.deepEqual(first, second);
   await fs.writeFile(path.join(source, 'data/Core/modelos/school/a.json'), '{"id":"a","descripcion":"Updated"}');
-  const third = await buildAtlasData({ dataRoot: source, publicDir, open: true });
+  const third = await buildAtlasData({ dataRoot: source, publicDir });
   assert.notEqual(first.files['Core/modelos/school/a.json'], third.files['Core/modelos/school/a.json']);
 });
 
@@ -75,7 +72,7 @@ test('author photos are published lighter and with a thumbnail', async t => {
   const { source, publicDir } = await fixture(t);
   await fs.mkdir(path.join(source, 'data/Core/fotos'), { recursive: true });
   await sharp({ create: { width: 1800, height: 1200, channels: 3, noise: { type: 'gaussian', mean: 128, sigma: 40 } } }).png().toFile(path.join(source, 'data/Core/fotos/Autora.png'));
-  const manifest = await buildAtlasData({ dataRoot: source, publicDir, open: true });
+  const manifest = await buildAtlasData({ dataRoot: source, publicDir });
   assert.equal(manifest.thumbs, true);
   const url = manifest.files['Core/fotos/Autora.png'];
   assert.match(url, /\.webp$/);
@@ -88,7 +85,7 @@ test('life images get a card still and a mobile header next to the original', as
   const { source, publicDir } = await fixture(t);
   await fs.mkdir(path.join(source, 'data/Core/imagenes/vida'), { recursive: true });
   await sharp({ create: { width: 1800, height: 1012, channels: 3, background: '#432' } }).jpeg().toFile(path.join(source, 'data/Core/imagenes/vida/Autora.jpg'));
-  const manifest = await buildAtlasData({ dataRoot: source, publicDir, open: true });
+  const manifest = await buildAtlasData({ dataRoot: source, publicDir });
   const url = manifest.files['Core/imagenes/vida/Autora.jpg'];
   for (const [size, width] of [['s', 640], ['m', 1000]]) {
     assert.equal((await sharp(await fs.readFile(path.join(publicDir, url.replace(/\.\w+$/, `-${size}.webp`)))).metadata()).width, width);
@@ -100,7 +97,7 @@ test('the manifest maps catalogue ids to published ids and lists hidden fiches',
   records['Core/escuelas/school.json'].modelos[0].id = 'a-1940';
   records['Core/escuelas/school.json'].modelos[0].modelos = 'off';
   await fs.writeFile(path.join(source, 'data/Core/escuelas/school.json'), JSON.stringify(records['Core/escuelas/school.json']));
-  const manifest = await buildAtlasData({ dataRoot: source, publicDir, open: true });
+  const manifest = await buildAtlasData({ dataRoot: source, publicDir });
   assert.deepEqual(manifest.ids, { 'a-1940': 'a' });
   assert.deepEqual(manifest.hidden, ['a']);
   const bootstrap = await fs.readFile('public/modelos/legacy/bootstrap.js', 'utf8');
@@ -112,7 +109,7 @@ test('the manifest maps catalogue ids to published ids and lists hidden fiches',
   assert.equal(context.indexModelId('otro'), 'otro');
 });
 
-test('browser routes published data to static URLs and keeps authenticated paths in the API', async () => {
+test('browser routes published data to static URLs and keeps the rest in the API', async () => {
   const source = await fs.readFile('public/modelos/legacy/bootstrap.js', 'utf8');
   const start = source.indexOf('function proxyDataUrl(');
   const end = source.indexOf('function isProxyUrl(', start);
@@ -122,25 +119,16 @@ test('browser routes published data to static URLs and keeps authenticated paths
   assert.equal(vm.runInContext("proxyDataUrl('indices/subprocesos/index.json')", context), '/api/data?path=indices%2Fsubprocesos%2Findex.json');
 });
 
-test('open-mode API fallback uses the CDN without sending a signed-in user’s token', async () => {
+test('the library reads data without an account or a token', async () => {
   const source = await fs.readFile('public/modelos/legacy/bootstrap.js', 'utf8');
   const start = source.indexOf('async function privateProxyFetch(');
   const end = source.indexOf('let __ASSET_VER', start);
-  const authorizations = [];
-  const context = vm.createContext({
-    Headers, PUBLIC_LIBRARY_ACCESS: true, isProxyUrl: () => true,
-    getSupabaseAccessToken: async () => 'test-user-token',
-    fetch: async (_url, options) => {
-      authorizations.push(new Headers(options.headers).get('Authorization'));
-      return { status: authorizations.length === 2 ? 401 : 200 };
-    },
-  });
+  const calls = [];
+  const context = vm.createContext({ fetch: async (url, options) => { calls.push([url, options]); return { status: 200 }; } });
   vm.runInContext(source.slice(start, end), context);
-  const url = '/api/data?path=Core%2Fescuelas%2Findex.json';
-  await context.privateProxyFetch(url);
-  assert.deepEqual(authorizations, [null]);
-  await context.privateProxyFetch(url);
-  assert.deepEqual(authorizations, [null, null, 'Bearer test-user-token']);
+  await context.privateProxyFetch('/api/data?path=Core%2Fescuelas%2Findex.json');
+  assert.equal(calls.length, 1);
+  assert.equal(new Headers(calls[0][1].headers).get('Authorization'), null);
 });
 
 test('network uses graph index without fetching full fiches or marking summaries as complete', async () => {
@@ -206,7 +194,7 @@ test('GitHub builds download only from the resolved commit and never publish cre
     assert.ok(records[key], key);
     return Response.json(records[key]);
   });
-  const manifest = await buildAtlasData({ dataRoot: null, publicDir, open: true, github: { owner: 'owner', repo: 'repo', token: 'test-server-secret', ref: 'main' } });
+  const manifest = await buildAtlasData({ dataRoot: null, publicDir, github: { owner: 'owner', repo: 'repo', token: 'test-server-secret', ref: 'main' } });
   assert.ok(manifest.files['Core/modelos/school/a.json']);
   assert.equal(calls.length, 5);
   assert.ok(!(await fs.readFile(path.join(publicDir, 'atlas/generated-data/manifest.js'), 'utf8')).includes('test-server-secret'));

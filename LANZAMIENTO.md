@@ -1,5 +1,11 @@
 # Plan de lanzamiento del Atlas de la psicoterapia
 
+> **Desde el 28 de diciembre de 2026 el Atlas es gratuito, sin cuentas ni
+> suscripciones, y seguirá siéndolo.** Se retiraron el muro de acceso, los
+> precios, la beta y toda la integración con Stripe. Lo que este documento dice
+> sobre precios, pagos, beta fundadora o suscriptores (en especial las fases 3 y
+> 4) queda solo como historial: no debe ejecutarse.
+
 Documento de trabajo. Fecha de partida: **8 de septiembre de 2026**.
 Objetivo: pasar de "producto construido y sin público" a "producto con demanda
 medida y primeros suscriptores de pago".

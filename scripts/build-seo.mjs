@@ -136,7 +136,7 @@ async function buildSeoFiles() {
   // Atlas. Mientras estuvo prohibido, Googlebot no podia pedirlo al renderizar
   // y evaluaba fichas vacias: 13 paginas indexadas de 410. Gana la regla mas
   // larga, asi que este Allow tiene prioridad sobre el Disallow de abajo.
-  // El resto de /api/ (pagos, sesion, eventos) sigue fuera del rastreo.
+  // El resto de /api/ (correos, eventos) sigue fuera del rastreo.
   const robots = [
     'User-agent: *',
     'Allow: /',

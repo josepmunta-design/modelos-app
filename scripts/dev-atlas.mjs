@@ -19,7 +19,6 @@ const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, `http://127.0.0.1:${port}`);
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); res.end(); return; }
-    if (url.pathname === '/api/billing-status') { res.writeHead(200, { 'Content-Type': mime['.json'] }); res.end('{"active":false}'); return; }
     if (url.pathname === '/') { res.writeHead(302, { Location: '/modelos/' }); res.end(); return; }
     const aliases = { '/mapamundi/': 'map', '/genealogia/': 'genealogy' };
     const legacy = aliases[url.pathname.replace(/\/?(?:index\.html)?$/, '/')];

@@ -1,6 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { hasPrivateDataAccess } from './_billing.js';
 
 // =============================================================
 // api/data.js  —  Vercel Serverless Function
@@ -12,9 +11,8 @@ import { hasPrivateDataAccess } from './_billing.js';
 //   GITHUB_OWNER   → e.g. "josepmunta-design"
 //   GITHUB_REPO    → e.g. "tmps-data"
 //
-// IMPORTANT:
-// - The frontend sends only the user's Supabase access token.
-// - Do NOT expose server-side tokens in modelos.html.
+// The library is open to everyone: no account is needed to read it.
+// Do NOT expose the GitHub token in the browser.
 // =============================================================
 
 function readLocalEnvValue(name) {
@@ -41,24 +39,9 @@ function readLocalEnvValue(name) {
 const GITHUB_OWNER = readLocalEnvValue('GITHUB_OWNER');
 const GITHUB_REPO = readLocalEnvValue('GITHUB_REPO');
 const GITHUB_TOKEN = readLocalEnvValue('GITHUB_TOKEN');
-// Biblioteca abierta por defecto. El control de cuenta y suscripcion permanece
-// disponible para el futuro estableciendo PUBLIC_LIBRARY_ACCESS=0.
-const PUBLIC_LIBRARY_ACCESS = readLocalEnvValue('PUBLIC_LIBRARY_ACCESS') !== '0';
-const SUPABASE_URL = readLocalEnvValue('SUPABASE_URL') || 'https://yritadgaurvplltgubii.supabase.co';
-const SUPABASE_SECRET_KEY = readLocalEnvValue('SUPABASE_SERVICE_ROLE_KEY') || readLocalEnvValue('SUPABASE_SECRET_KEY');
-const SUPABASE_API_KEY = SUPABASE_SECRET_KEY
-  || readLocalEnvValue('SUPABASE_ANON_KEY')
-  || 'sb_publishable_ddx-9W2ZbYubGUlqx7TRig_AqS6rftm';
-const LOCAL_DEV_FULL_ACCESS = readLocalEnvValue('LOCAL_DEV_FULL_ACCESS') === '1'
+const LOCAL_DEV = readLocalEnvValue('LOCAL_DEV_FULL_ACCESS') === '1'
   && process.env.VERCEL_ENV !== 'production'
   && process.env.NODE_ENV !== 'production';
-
-console.log('[data proxy] env check', {
-  LOCAL_DEV_FULL_ACCESS,
-  NODE_ENV: process.env.NODE_ENV || '',
-  VERCEL_ENV: process.env.VERCEL_ENV || '',
-  LOCAL_DEV_FULL_ACCESS_READ: readLocalEnvValue('LOCAL_DEV_FULL_ACCESS') === '1'
-});
 
 // Allowed frontend origins.
 // CORS uses only protocol + domain, not the full path.
@@ -69,7 +52,7 @@ const ALLOWED_ORIGINS = [
 ];
 
 function isLocalDevOrigin(origin) {
-  if (!LOCAL_DEV_FULL_ACCESS) return false;
+  if (!LOCAL_DEV) return false;
 
   try {
     const url = new URL(origin);
@@ -174,9 +157,7 @@ function isPublicModelImagePath(path) {
   );
 }
 
-// Overlays de traduccion. Un overlay solo puede ser tan publico como su fuente
-// espanola: se admiten los de modelos publicos y escuelas, y se dejan fuera los
-// de `Core/modelos/`, que siguen requiriendo sesion y suscripcion.
+// Overlays de traduccion de modelos publicos, escuelas y taxonomias.
 const PUBLIC_I18N_OVERLAY_PATTERNS = [
   /^core\/i18n\/[a-z]{2}\/modelos-publicos\/[a-z0-9_-]+\/[a-z0-9_-]+\.json$/i,
   /^core\/i18n\/[a-z]{2}\/escuelas\/[a-z0-9_-]+\.json$/i,
@@ -201,8 +182,7 @@ function isPublicModelDataPath(path) {
     || lowerPath === 'core/foto.json'
     || lowerPath === 'core/imagenes/vida/index.json'
     || lowerPath === 'core/escuelas/index.json'
-    // Grafo de la genealogía: relaciones entre modelos, visible en abierto
-    // (las fichas completas siguen siendo privadas).
+    // Grafo de la genealogía: relaciones entre modelos.
     || lowerPath === 'core/influencias/modelos_influencias.json'
     || /^core\/escuelas\/[a-z0-9_-]+\.json$/i.test(value)
     || /^core\/modelos-publicos\/[a-z0-9_-]+\/[a-z0-9_-]+\.json$/i.test(value);
@@ -229,26 +209,9 @@ function cleanRequestedPath(rawPath) {
     .replace(/^data\//, '');
 }
 
-async function validateSupabaseUser(token) {
-  if (!SUPABASE_URL || !SUPABASE_API_KEY) {
-    throw new Error('Missing Supabase environment variables');
-  }
-
-  const baseUrl = String(SUPABASE_URL).replace(/\/+$/, '');
-  const authRes = await fetch(`${baseUrl}/auth/v1/user`, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-      apikey: SUPABASE_API_KEY
-    }
-  });
-
-  if (!authRes.ok) return null;
-  return authRes.json();
-}
-
 export default async function handler(req, res) {
   // 1. CORS
-  // Authenticated data and errors must never enter a shared CDN cache.
+  // Errors must never enter a shared CDN cache.
   res.setHeader('Cache-Control', 'private, no-store');
   // ── CORS / Origin restriction ──────────────────────────────
   const origin = req.headers.origin;
@@ -264,7 +227,7 @@ export default async function handler(req, res) {
   }
 
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
   res.setHeader('Vary', 'Origin');
 
   if (req.method === 'OPTIONS') {
@@ -281,54 +244,12 @@ export default async function handler(req, res) {
 
   const filePath = cleanRequestedPath(rawPath);
   const alwaysPublic = isPublicModelDataPath(filePath);
-  const publicRequest = PUBLIC_LIBRARY_ACCESS || alwaysPublic;
-
-  if (LOCAL_DEV_FULL_ACCESS) {
-    console.log('[data proxy] local bypass active', {
-      path: filePath,
-      publicRequest
-    });
-  }
-
-  // ── Environment checks ────────────────────────────────────
-  // 2. Validación Supabase Auth
-  const authHeader = req.headers.authorization || "";
-  const token = authHeader.startsWith("Bearer ")
-    ? authHeader.slice("Bearer ".length)
-    : "";
-
-  if (!LOCAL_DEV_FULL_ACCESS && !publicRequest && !token) {
-    return res.status(401).json({ error: 'No autorizado' });
-  }
 
   // Environment checks
   if (!GITHUB_OWNER || !GITHUB_REPO || !GITHUB_TOKEN) {
     return res.status(500).json({
       error: 'Server configuration error: missing GitHub environment variables'
     });
-  }
-
-  if (!LOCAL_DEV_FULL_ACCESS && !publicRequest && (!SUPABASE_URL || !SUPABASE_API_KEY)) {
-    return res.status(500).json({
-      error: 'Server configuration error: missing Supabase environment variables'
-    });
-  }
-
-  if (!LOCAL_DEV_FULL_ACCESS && !publicRequest) try {
-    const user = await validateSupabaseUser(token);
-
-    if (!user || !user.id) {
-      return res.status(401).json({ error: 'Sesión inválida' });
-    }
-
-    const hasSubscriptionAccess = await hasPrivateDataAccess(user);
-
-    if (!hasSubscriptionAccess) {
-      return res.status(403).json({ error: 'Suscripcion o prueba gratuita activa requerida' });
-    }
-  } catch (err) {
-    console.error('[data proxy] Supabase auth error:', err);
-    return res.status(401).json({ error: 'Sesión inválida' });
   }
 
   // ── Validate requested path ────────────────────────────────
@@ -382,7 +303,7 @@ export default async function handler(req, res) {
     const arrayBuffer = await ghRes.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
 
-    if (publicRequest && !authHeader && !LOCAL_DEV_FULL_ACCESS) {
+    if (!LOCAL_DEV) {
       const isJson = directoryRequest || filePath.toLowerCase().endsWith('.json');
       if (!alwaysPublic) {
         res.setHeader('Cache-Control', 'public, s-maxage=300, max-age=60');

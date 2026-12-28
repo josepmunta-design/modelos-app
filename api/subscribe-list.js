@@ -2,9 +2,9 @@ import {
   normalizeEmail,
   sendMethodNotAllowed,
   supabaseRest
-} from './_billing.js';
+} from './_supabase.js';
 
-const ORIGENES = new Set(['home', 'muro', 'ficha', 'escuelas', 'metamodelos', 'otro']);
+const ORIGENES = new Set(['home', 'ficha', 'escuelas', 'metamodelos', 'otro']);
 const PERFILES = new Set(['clinico', 'docente', 'estudiante', 'otro']);
 const LOCALES = new Set(['es', 'en']);
 

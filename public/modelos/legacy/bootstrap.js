@@ -101,7 +101,7 @@ function syncPersistentUiTranslations(){
     'aria-label',
     document.body.classList.contains('infoFull')
       ? uiText('common.close', 'Cerrar')
-      : uiText('auth.fullscreen', 'Pantalla completa')
+      : uiText('common.fullscreen', 'Pantalla completa')
   );
   document.getElementById('smhNav')?.setAttribute(
     'aria-label',
@@ -261,14 +261,11 @@ function setModelSeo(model){
 
   // ✅ evita TDZ (Cannot access before initialization)
 var GH_SCHOOLS = null;
-// Debe existir antes de que refreshSession() pueda resolver: el callback de
-// Supabase se ejecuta mientras el resto de este script aun se esta evaluando.
 const GH_MODEL_CACHE = new Map();
 const HOST = location.hostname.toLowerCase();
 
 const IS_GHPAGES = HOST.endsWith('github.io');
 const IS_LOCAL_DEV = ['localhost', '127.0.0.1', '::1', ''].includes(HOST);
-const LOCAL_DEV_FULL_ACCESS = IS_LOCAL_DEV;
 const LOCAL_API_BASE = (() => {
   if (!IS_LOCAL_DEV) return location.origin;
   const configured = localStorage.getItem('MODELOS_LOCAL_API_BASE');
@@ -310,40 +307,6 @@ const GH_REPO  = "tmps-data";
 
 const API_BASE = LOCAL_API_BASE;
 const USE_PRIVATE_PROXY = true;
-// El build define el modo abierto/privado sin publicar datos protegidos.
-// Sin build (preview local), se conserva el modo abierto de la biblioteca.
-const PUBLIC_LIBRARY_ACCESS = window.TMPS_ATLAS_STATIC_DATA?.open ?? true;
-window.PUBLIC_LIBRARY_ACCESS = PUBLIC_LIBRARY_ACCESS;
-document.documentElement.classList.toggle('public-library-access', PUBLIC_LIBRARY_ACCESS);
-const SUPABASE_URL = "https://yritadgaurvplltgubii.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_ddx-9W2ZbYubGUlqx7TRig_AqS6rftm";
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-  auth: {
-    persistSession: true,
-    autoRefreshToken: true,
-    detectSessionInUrl: true,
-    storageKey: 'tmp-shared-auth-v1'
-  }
-});
-window.SUPABASE_ACCESS_TOKEN = "";
-window.HAS_SUBSCRIPTION_ACCESS = PUBLIC_LIBRARY_ACCESS;
-window.SUPABASE_AUTH_READY = new Promise((resolve) => {
-  window.__resolveSupabaseAuthReady = resolve;
-});
-
-async function getSupabaseAccessToken(){
-  if (PUBLIC_LIBRARY_ACCESS){
-    window.SUPABASE_ACCESS_TOKEN = "";
-    return "";
-  }
-  const { data } = await supabaseClient.auth.getSession();
-  const token = data?.session?.access_token || "";
-  window.SUPABASE_ACCESS_TOKEN = token;
-  return token;
-}
-
-window.getSupabaseAccessToken = getSupabaseAccessToken;
-
 function proxyDataUrl(path){
   const clean = String(path || '').replace(/^\/+/, '').replace(/^data\//, '');
   const staticUrl = window.TMPS_ATLAS_STATIC_DATA?.files?.[clean];
@@ -383,39 +346,7 @@ function isProxyUrl(url){
 }
 
 async function privateProxyFetch(url, options = {}){
-  const finalUrl = String(url || '').trim();
-  if (!isProxyUrl(finalUrl)){
-    return fetch(finalUrl, options);
-  }
-
-  const fetchOptions = { ...options };
-  const headers = new Headers(options?.headers || {});
-  let anonymousResponse;
-  if (PUBLIC_LIBRARY_ACCESS && !headers.has('Authorization')){
-    anonymousResponse = await fetch(finalUrl, fetchOptions);
-    if (anonymousResponse.status !== 401) return anonymousResponse;
-  }
-  if (!headers.has('Authorization')){
-    const token = await getSupabaseAccessToken();
-    if (token) headers.set('Authorization', `Bearer ${token}`);
-    else if (anonymousResponse) return anonymousResponse;
-  }
-
-  fetchOptions.headers = headers;
-  const response = await fetch(finalUrl, fetchOptions);
-  if (response.status !== 401) return response;
-
-  const { data } = await supabaseClient.auth.refreshSession();
-  const refreshedToken = data?.session?.access_token || "";
-  window.SUPABASE_ACCESS_TOKEN = refreshedToken;
-
-  if (!refreshedToken) return response;
-
-  const retryOptions = { ...options };
-  const retryHeaders = new Headers(options?.headers || {});
-  retryHeaders.set('Authorization', `Bearer ${refreshedToken}`);
-  retryOptions.headers = retryHeaders;
-  return fetch(finalUrl, retryOptions);
+  return fetch(String(url || '').trim(), options);
 }
 
 let __ASSET_VER = ""; // SHA completo para refs estables en jsDelivr

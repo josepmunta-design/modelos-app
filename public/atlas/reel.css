@@ -11,7 +11,6 @@
 .atlas-enabled body.atlas-ficha .atlas-header { --atlas-ink: #f4eee4; --atlas-muted: #cfc7bd; --atlas-accent: #d9aa3f; border-color: transparent; background: none; transition: transform .4s cubic-bezier(.3, .7, .1, 1); }
 .atlas-ficha .atlas-header::before { content: ''; position: absolute; z-index: -1; inset: 0 0 -70%; background: linear-gradient(180deg, rgba(12, 10, 13, .88), rgba(12, 10, 13, .56) 48%, transparent); pointer-events: none; }
 .atlas-ficha.atlas-reading .atlas-header:not(:has(:focus-visible)) { transform: translateY(-175%); }
-.atlas-enabled body.atlas-ficha.atlas-reading .authUserMenu { opacity: 0; pointer-events: none; }
 .atlas-enabled body.atlas-ficha .atlas-profile-actions:not([hidden]) { position: absolute; top: var(--atlas-header-height); right: 0; left: 0; padding: 0 24px; }
 
 /* Mientras llega la aplicación se lee el artículo del HTML, debajo de la cabecera. */

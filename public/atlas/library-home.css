@@ -22,6 +22,9 @@
 .atlas-enabled body.atlas-list-home .app > .panel.left {
   display: grid !important;
   grid-template-columns: var(--list-gutter) minmax(0, 1fr) var(--list-gutter);
+  /* Cada fila mide lo que su contenido: con `auto`, la cabecera de una escuela se
+     quedaba en su altura mínima y «Sobre esta tradición» se pintaba sobre la rejilla. */
+  grid-auto-rows: max-content;
   align-content: start;
   width: 100% !important;
   padding: 0 0 72px !important;
@@ -66,7 +69,6 @@
 .library-more summary::marker { content: ''; }
 .library-more p { margin: 14px 0 0; }
 .library-news { position: relative; z-index: 2; align-self: end; margin-right: var(--list-gutter); font-size: 14px; }
-.library-news-tag { margin-right: 6px; color: var(--atlas-accent); }
 
 /* Una escuela: su imagen a sangre, como la portada de una ficha. */
 .library-still { position: absolute; inset: 0 0 auto; height: min(100%, 680px); margin: 0; overflow: hidden; }
@@ -78,6 +80,15 @@
 .atlas-list-home:not(.atlas-showcase):not(.atlas-list-filtered) .library-head { padding-block: calc(var(--list-bar) + 40px) 44px; max-width: 900px; }
 .atlas-list-home:not(.atlas-showcase):not(.atlas-list-filtered) .library-news { margin-bottom: 52px; }
 .atlas-list-home:not(.atlas-showcase) :is(.show-billboard, .show-rows) { display: none; }
+
+/* Con el texto desplegado la imagen acompaña la lectura hasta que llegan los modelos. */
+@media (min-width: 981px) {
+  .atlas-list-home:not(.atlas-showcase):not(.atlas-list-filtered) .library-home:has(.library-more[open]) > * { grid-row: 1; }
+  .atlas-list-home:not(.atlas-showcase):not(.atlas-list-filtered) .library-home:has(.library-more[open]) .library-still { position: sticky; top: 0; grid-column: 1 / -1; align-self: start; height: 680px; }
+  .atlas-list-home:not(.atlas-showcase):not(.atlas-list-filtered) .library-home:has(.library-more[open]) .library-head { grid-column: 1; }
+  .atlas-list-home:not(.atlas-showcase):not(.atlas-list-filtered) .library-home:has(.library-more[open]) .library-still::after { background: linear-gradient(90deg, var(--atlas-bg) 0%, color-mix(in srgb, var(--atlas-bg) 92%, transparent) 34%, color-mix(in srgb, var(--atlas-bg) 62%, transparent) 50%, transparent 76%), linear-gradient(0deg, var(--atlas-bg) 0%, transparent 42%), linear-gradient(180deg, color-mix(in srgb, var(--atlas-bg) 72%, transparent), transparent 130px); }
+  .atlas-list-home:not(.atlas-showcase):not(.atlas-list-filtered) .library-home:has(.library-more[open]) .library-news { grid-column: 2; }
+}
 
 /* Resultados de búsqueda o etiquetas: manda la rejilla. */
 .atlas-list-filtered .library-home { margin-top: 0; }

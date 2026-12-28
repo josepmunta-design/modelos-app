@@ -172,23 +172,21 @@ test('la ficha HTML se mantiene si falla su carga interactiva y se sustituye si 
   const open = source.indexOf('async function openModel(id, options');
   const tail = source.indexOf("window.addEventListener('popstate'", open);
   const handlers = source.slice(begin, end) + source.slice(open, tail);
-  for (const [name, models, mode, hydrate, expected] of [
-    ['sin catálogo', [], true, null, false],
-    ['sin ficha completa', [{ id:'a', descripcion:'Resumen del índice' }], true, null, false],
-    ['modo público con ficha completa', [{ id:'a', descripcion:'Resumen' }], true, { id:'a', descripcion:'Ficha', __fullLoaded:true }, true],
-    ['modo con acceso limitado sin ficha pública', [{ id:'a', descripcion:'Resumen' }], false, null, false],
-    ['modo con acceso limitado con ficha pública', [{ id:'a', descripcion:'Resumen' }], false, { id:'a', descripcion:'Ficha', ideasPrincipales:[{}] }, true],
+  for (const [name, models, hydrate, expected] of [
+    ['sin catálogo', [], null, false],
+    ['sin ficha completa', [{ id:'a', descripcion:'Resumen del índice' }], null, false],
+    ['con ficha completa', [{ id:'a', descripcion:'Resumen' }], { id:'a', descripcion:'Ficha', __fullLoaded:true }, true],
   ]) {
     const rendered = [];
     const idle = () => {};
     const scope = {
       document:{getElementById: () => ({dataset:{generatedModel:'a'}})},
-      publicModelId:String, window:{HAS_SUBSCRIPTION_ACCESS:mode}, MODELS:models, PUBLIC_LIBRARY_ACCESS:mode,
+      publicModelId:String, window:{}, MODELS:models,
       currentModelId:null, console:{warn:idle,error:err => {throw err;}},
       beginModelInfoPending:idle, updateModelUrl:idle, setModelInfoOpen:idle, setActiveModelInList:idle,
       openMobileModelFullscreen:idle, resetModelPanelToTop:idle, endModelInfoPending:idle,
-      infoFadeIn:idle, setModelSeo:idle, setTimeout:(f)=>f(), markModelAsPublicView:m=>m,
-      ensureModelFull:async m=>hydrate || m, ensureModelPublic:async m=>hydrate || m,
+      infoFadeIn:idle, setModelSeo:idle, setTimeout:(f)=>f(),
+      ensureModelFull:async m=>hydrate || m,
       renderModelInfo:m=>rendered.push(m),
     };
     vm.createContext(scope);

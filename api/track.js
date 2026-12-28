@@ -1,4 +1,4 @@
-import { sendMethodNotAllowed, supabaseRest } from './_billing.js';
+import { sendMethodNotAllowed, supabaseRest } from './_supabase.js';
 
 /*
  * Recogida de eventos del embudo.
@@ -23,12 +23,6 @@ const NOMBRES = new Set([
   'home_vista',
   'vista_elegida',
   'ficha_abierta',
-  'ficha_parcial_vista',
-  'muro_visto',
-  'click_registro',
-  'registro_ok',
-  'click_suscribir',
-  'checkout_iniciado',
   'email_capturado',
   'perfil_declarado'
 ]);

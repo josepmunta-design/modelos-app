@@ -770,7 +770,7 @@ function request(view, source) {
 }
 
 function setInert(state) {
-  for (const selector of ['.app', '#atlasHeader', '.authUserMenu', '.nav-speed', '#landingOverlay']) {
+  for (const selector of ['.app', '#atlasHeader', '.nav-speed', '#landingOverlay']) {
     const node = document.querySelector(selector);
     if (!node) continue;
     node.toggleAttribute('inert', state);
