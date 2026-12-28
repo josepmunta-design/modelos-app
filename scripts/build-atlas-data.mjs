@@ -23,7 +23,7 @@ export function graphProfile(model) {
       (typeof value === 'number' && Number.isFinite(value)) || (typeof value === 'string' && value.trim() !== '' && Number.isFinite(Number(value)))))]));
 }
 
-export function shouldPublish(file, open, published) {
+export function shouldPublish(file, published) {
   if (file.includes('..') || file.includes('\\') || !file.startsWith('Core/')) return false;
   if (/^Core\/(?:escuelas|modelos-publicos)\//.test(file) && json.test(file)) return true;
   if (/^Core\/i18n\/[a-z]{2}\/(?:modelos-publicos|escuelas)\//.test(file) && json.test(file)) return true;
@@ -32,7 +32,6 @@ export function shouldPublish(file, open, published) {
   if (['Core/fotos.json', 'Core/foto.json', 'Core/imagenes/vida/index.json', 'Core/Influencias/modelos_influencias.json'].includes(file)) return true;
   if (/^Core\/imagenes\/(?:vida|localizacion)\//.test(file) && image.test(file)) return true;
   if (/^Core\/imagenes\/metamodelos\/[a-z0-9_-]+\.(?:jpe?g|png|webp)$/i.test(file)) return true;
-  if (!open) return false;
   if (file.startsWith('Core/modelos/')) return published.has(file.replace('Core/modelos/', 'Core/modelos-publicos/'));
   if (/^Core\/i18n\/[a-z]{2}\/modelos\//.test(file) && json.test(file)) {
     return published.has(file.replace(/^Core\/i18n\/[a-z]{2}\/modelos\//, 'Core/modelos-publicos/'));
@@ -124,7 +123,6 @@ async function githubBytes(repoPath, { owner, repo, token, ref }) {
 export async function buildAtlasData({
   dataRoot = process.env.MODEL_PAGES_DATA_ROOT || process.env.ATLAS_DATA_ROOT,
   publicDir = process.env.MODEL_PAGES_OUTPUT_DIR || path.resolve('public'),
-  open = process.env.PUBLIC_LIBRARY_ACCESS !== '0',
   github = { owner: process.env.GITHUB_OWNER, repo: process.env.GITHUB_REPO, token: process.env.GITHUB_TOKEN,
     ref: process.env.GITHUB_REF_NAME || process.env.GITHUB_DATA_REF || 'main' },
 } = {}) {
@@ -152,15 +150,15 @@ export async function buildAtlasData({
     read = file => githubBytes(`data/${file}`, github);
   }
   const published = new Set(files.filter(file => file.startsWith('Core/modelos-publicos/') && json.test(file)));
-  const selected = files.filter(file => shouldPublish(file, open, published)).sort();
+  const selected = files.filter(file => shouldPublish(file, published)).sort();
   if (!selected.includes('Core/escuelas/index.json') || !published.size) throw new Error('Faltan el catálogo de escuelas o las fichas públicas.');
   const output = path.join(path.resolve(publicDir), 'atlas', 'generated-data');
-  // Fixed generated subtree only; clear old open data when building private mode.
+  // Fixed generated subtree only; files removed from the source must not stay published.
   await fs.rm(output, { recursive: true, force: true });
   await fs.mkdir(path.join(output, 'files'), { recursive: true });
   const sharp = selected.some(file => raster.test(file)) ? await loadSharp() : null;
   const cache = new Map(), readOnce = file => { if (!cache.has(file)) cache.set(file, read(file)); return cache.get(file); };
-  const manifest = { open, thumbs: !!sharp, ...await catalogNotes(new Set(selected), readOnce), files: {}, profiles: '' };
+  const manifest = { thumbs: !!sharp, ...await catalogNotes(new Set(selected), readOnce), files: {}, profiles: '' };
   const profiles = {};
   let cursor = 0, total = 0;
   async function write(bytes, extension) {
@@ -204,10 +202,8 @@ export async function buildAtlasData({
       }
     }
   }));
-  if (open) {
-    // Index by source file so duplicate ids cannot overwrite one another.
-    manifest.profiles = await write(Buffer.from(JSON.stringify(profiles)), '.json');
-  }
+  // Index by source file so duplicate ids cannot overwrite one another.
+  manifest.profiles = await write(Buffer.from(JSON.stringify(profiles)), '.json');
   for (const directory of ['Core/imagenes/vida/landing', 'Core/imagenes/localizacion']) {
     const prefix = `${directory}/`;
     const entries = Object.keys(manifest.files).filter(file => file.startsWith(prefix) && !file.slice(prefix.length).includes('/'))
@@ -216,7 +212,7 @@ export async function buildAtlasData({
   }
   manifest.files = Object.fromEntries(Object.entries(manifest.files).sort(([a], [b]) => a.localeCompare(b)));
   await fs.writeFile(path.join(output, 'manifest.js'), `window.TMPS_ATLAS_STATIC_DATA=${JSON.stringify(manifest)};\n`);
-  console.log(`Atlas estático: ${selected.length} archivos, ${(total / 1e6).toFixed(2)} MB; perfiles ${(JSON.stringify(profiles).length / 1000).toFixed(1)} KB; acceso ${open ? 'abierto' : 'privado'}.`);
+  console.log(`Atlas estático: ${selected.length} archivos, ${(total / 1e6).toFixed(2)} MB; perfiles ${(JSON.stringify(profiles).length / 1000).toFixed(1)} KB.`);
   return manifest;
 }
 

@@ -77,7 +77,7 @@ completa las coordenadas que faltan mediante la misma caché de fichas públicas
 con un máximo de cuatro peticiones simultáneas.
 
 Seleccionar un marcador o nodo llama al mismo `openModel`; solo existe un
-`#modelInfo`. No se crean iframes, clientes Supabase ni pantallas de pago en los
+`#modelInfo`. No se crean iframes, clientes Supabase ni pantallas de acceso en los
 módulos. Los controles de acceso existentes de biblioteca y API se mantienen.
 Las dependencias de Leaflet se cargan al entrar en Mapamundi; la animación
 temporal se detiene al salir de la vista.
@@ -192,8 +192,7 @@ empieza plegado para dejar espacio al árbol y se mantiene sincronizado con el z
 
 En Windows: `npm.cmd run dev:atlas` (o `npm run dev:atlas` en otras shells).
 Abre `http://127.0.0.1:3000/modelos/`. El servidor escucha solo en loopback y lee
-`../tmps-data/data`; se puede cambiar con `ATLAS_DATA_ROOT`. No escribe datos ni
-implementa pagos. Es una previsualización local, no el servidor de producción.
+`../tmps-data/data`; se puede cambiar con `ATLAS_DATA_ROOT`. No escribe datos. Es una previsualización local, no el servidor de producción.
 
 - `npm run test:atlas`: estado, rutas, coordenadas, influencias, disposición y caché.
 - `npm run test:i18n` y `npm run test:build-fetch`: regresiones existentes.

@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-// supabaseRest necesita estas dos para no abortar en assertServerBillingConfig.
+// supabaseRest necesita estas dos para no abortar por falta de configuracion.
 process.env.SUPABASE_URL = process.env.SUPABASE_URL || 'https://ejemplo.supabase.co';
 process.env.SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || 'clave-de-prueba';
 
-const { supabaseRest } = await import('../api/_billing.js');
+const { supabaseRest } = await import('../api/_supabase.js');
 
 function conRespuesta(respuesta, alRecibir) {
   const original = globalThis.fetch;
@@ -47,15 +47,15 @@ test('un 204 sin cuerpo sigue devolviendo null', async () => {
 
 test('una respuesta con cuerpo JSON se sigue parseando', async () => {
   const restaurar = conRespuesta(
-    new Response(JSON.stringify([{ status: 'active' }]), {
+    new Response(JSON.stringify([{ perfil: 'clinico' }]), {
       status: 200,
       headers: { 'Content-Type': 'application/json' }
     })
   );
 
   try {
-    const filas = await supabaseRest('user_subscriptions?select=*');
-    assert.deepEqual(filas, [{ status: 'active' }]);
+    const filas = await supabaseRest('lista_espera?select=*');
+    assert.deepEqual(filas, [{ perfil: 'clinico' }]);
   } finally {
     restaurar();
   }

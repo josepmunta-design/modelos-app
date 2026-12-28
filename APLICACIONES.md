@@ -23,7 +23,7 @@ No deben presentarse todavía como recorridos disponibles para el público.
 
 ## Variantes y áreas auxiliares
 
-- `/genealogia2/` contiene una variante o iteración alternativa de Genealogía. La ruta pública es `/genealogia/`; esta lleva `noindex`.
+- `/genealogia2/`, una variante anterior, se retiró el 28-12-2026 y redirige a `/genealogia/`.
 - Las páginas generadas bajo `/modelos/<id>/` son versiones indexables de fichas concretas. El script `scripts/build-model-pages.mjs` las genera durante el build.
 
 ## Una estética común
@@ -47,12 +47,12 @@ Portada ── Biblioteca ───┼── Metamodelos: qué mecanismos compar
 
 Repositorio de datos ── /api/data ── todas las aplicaciones públicas
                  │
-                 └── Supabase y Stripe: cuenta, acceso y suscripción
+                 └── Supabase: visitas anónimas y correos para avisar de novedades
 ```
 
 La fuente de conocimiento vive en el repositorio de datos canónicos. En producción, las aplicaciones solicitan esos JSON a través de la función serverless `api/data.js`. Esa función consulta el repositorio de datos con credenciales de servidor, filtra las rutas permitidas y evita que el token de GitHub llegue al navegador.
 
-Las aplicaciones comparten la sesión de Supabase mediante la clave local `tmp-shared-auth-v1`. Las funciones de `api/` gestionan el estado de suscripción y la integración con Stripe. De este modo, la navegación puede cambiar de herramienta sin convertir cada aplicación en un producto aislado.
+El Atlas es gratuito y no necesita cuenta: las herramientas leen los mismos datos sin iniciar sesión (el Quiz, hoy sin uso, conserva su acceso antiguo). Las funciones de `api/` solo sirven los datos, guardan los correos de quien pide avisos y registran visitas anónimas.
 
 ## Recorrido conceptual de ejemplo
 

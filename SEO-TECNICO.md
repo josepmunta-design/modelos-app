@@ -1,6 +1,6 @@
 Informe de descubrimiento e indexación — 11 de septiembre de 2026
 
-Cambios preparados en `modelos-app`, sin modificar `tmps-data`, IDs, slugs, rutas de producción, autenticación ni pagos. Este informe documenta la validación local previa al despliegue; el resultado en producción se comunica por separado.
+Cambios preparados en `modelos-app`, sin modificar `tmps-data`, IDs, slugs, rutas de producción ni autenticación. Este informe documenta la validación local previa al despliegue; el resultado en producción se comunica por separado.
 
 Problemas encontrados y solución
 
@@ -142,7 +142,8 @@ Sustituye a lo dicho arriba sobre la portada y las escuelas.
   dirección, y tiene enlaces a seis fichas vecinas y a su escuela.
 - **Copias.** `/modelosnou/`, `index-tarjes.html` y dos copias de seguridad
   estaban abiertas a los buscadores sin canonical. Están en `backups/` y sus
-  direcciones redirigen a `/modelos/`. `/genealogia2/` lleva `noindex`.
+  direcciones redirigen a `/modelos/`. `/genealogia2/` redirige a
+  `/genealogia/` desde el 28-12-2026.
 - **Inicio.** `/` redirige de forma permanente a `/modelos/` y sale del sitemap.
 - **Identificadores.** Nueve fichas se enlazaban desde la lista con un id distinto
   del de su página y daban error. Se corrige con `manifest.ids`; lo definitivo

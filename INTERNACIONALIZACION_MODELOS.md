@@ -110,8 +110,7 @@ estables y etiquetas por idioma.
 - [x] Internacionalizar todos los textos dinámicos de la plantilla.
   - [x] Portada, contadores, lista, agrupaciones y estados vacíos.
   - [x] Navegación principal y portadas de escuela, proceso, dimensión, tags y red.
-  - [x] Autenticación, recuperación de contraseña, suscripción y pago.
-  - [x] Paywalls de agrupaciones, previsualización pública y tabla comparativa de epistemologías.
+  - [x] Tabla comparativa de epistemologías.
   - [x] Ficha editorial principal: capítulos, acordeones y textos de contexto.
   - [x] Ficha específica de epistemologías, dossier crítico y visualizaciones auxiliares.
 - [x] Añadir pruebas de navegación con historial y enlaces directos.
@@ -299,14 +298,11 @@ traducción.
 - [x] Generar únicamente páginas inglesas revisadas.
 
 Sobre la casilla de `api/data.js`: estaba marcada, pero el proxy no tenía ninguna
-regla de i18n. Solo funcionaba porque `PUBLIC_LIBRARY_ACCESS` está abierto por
-defecto y `isAllowedPath` acepta cualquier `.json`. Si la biblioteca volviera a
-cerrarse, los overlays de modelos públicos habrían devuelto 401 mientras su
-fuente española seguía siendo pública. Ahora la frontera es explícita: un overlay
-es tan público como su fuente. `Core/i18n/<locale>/modelos-publicos/**`,
-`Core/i18n/<locale>/escuelas/*.json` y `Core/i18n/<locale>/taxonomias.json` son
-públicos; `Core/i18n/<locale>/modelos/**` sigue exigiendo sesión y suscripción,
-igual que `Core/modelos/**`.
+regla de i18n. Solo funcionaba porque `isAllowedPath` acepta cualquier `.json`. Ahora los overlays públicos están
+declarados y comparten la caché de su fuente. `Core/i18n/<locale>/modelos-publicos/**`,
+`Core/i18n/<locale>/escuelas/*.json` y `Core/i18n/<locale>/taxonomias.json` usan
+la caché larga; `Core/i18n/<locale>/modelos/**`, la corta, igual que
+`Core/modelos/**`. Todo se lee sin cuenta: el Atlas es gratuito.
 
 `build-public-models.mjs --i18n-only en` proyecta solo los campos que ya son
 públicos y rechaza `draft` y `machine_translated`. El build de la app produce

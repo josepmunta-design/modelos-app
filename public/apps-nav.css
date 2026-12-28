@@ -176,15 +176,6 @@
   }
 }
 
-/* El acceso se conserva en cada HTML, pero queda fuera de la interfaz pública. */
-.authUserMenu,
-.shared-auth,
-#mmBtnAccount,
-#mmAccountPop,
-#mmAuth {
-  display: none !important;
-}
-
 @media (max-width: 560px) {
   #tmpsAppsNav {
     right: max(10px, env(safe-area-inset-right));

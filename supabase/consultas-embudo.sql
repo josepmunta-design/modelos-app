@@ -34,20 +34,8 @@ select
   ) t
 union all
 select
-  'Chocan con el muro',     count(distinct sesion_id), 4
-  from ventana where nombre = 'muro_visto'
-union all
-select
-  'Dejan el email',         count(distinct sesion_id), 5
+  'Dejan el email',         count(distinct sesion_id), 4
   from ventana where nombre = 'email_capturado'
-union all
-select
-  'Pulsan Suscribirse',     count(distinct sesion_id), 6
-  from ventana where nombre = 'click_suscribir'
-union all
-select
-  'Llegan a Stripe',        count(distinct sesion_id), 7
-  from ventana where nombre = 'checkout_iniciado'
 order by orden;
 
 
@@ -71,23 +59,7 @@ order by sesiones desc;
 
 
 -- ---------------------------------------------------------------------------
--- 3. EN QUE FICHA CHOCA LA GENTE CON EL MURO
---    Si la mayoria choca en la primera, el muro esta demasiado pronto y el
---    SEO no va a despegar nunca. Este dato decide la Fase 1.2.
--- ---------------------------------------------------------------------------
-select
-  (datos->>'fichas_vistas')::int as ficha_numero,
-  count(*)                       as veces
-from public.eventos
-where nombre = 'muro_visto'
-  and datos ? 'fichas_vistas'
-  and creado_en >= now() - interval '30 days'
-group by 1
-order by 1;
-
-
--- ---------------------------------------------------------------------------
--- 4. QUE MODELOS INTERESAN
+-- 3. QUE MODELOS INTERESAN
 --    Sirve para elegir sobre que escribir en redes y que fichas mandar a
 --    indexar primero.
 -- ---------------------------------------------------------------------------
@@ -104,7 +76,7 @@ limit 40;
 
 
 -- ---------------------------------------------------------------------------
--- 5. QUE ESCUELAS INTERESAN
+-- 4. QUE ESCUELAS INTERESAN
 -- ---------------------------------------------------------------------------
 select
   coalesce(datos->>'escuela', '(sin escuela)') as escuela,
@@ -118,7 +90,7 @@ order by aperturas desc;
 
 
 -- ---------------------------------------------------------------------------
--- 6. POR DONDE ENTRA LA GENTE AL ATLAS
+-- 5. POR DONDE ENTRA LA GENTE AL ATLAS
 --    Cual de las cuatro vistas atrae. Si una no se usa nunca, sobra.
 -- ---------------------------------------------------------------------------
 select
@@ -133,15 +105,14 @@ order by veces desc;
 
 
 -- ---------------------------------------------------------------------------
--- 7. ACTIVIDAD POR DIA
+-- 6. ACTIVIDAD POR DIA
 --    Para ver si una publicacion en redes o un boletin ha movido algo.
 -- ---------------------------------------------------------------------------
 select
   date_trunc('day', creado_en)::date as dia,
   count(distinct sesion_id)          as sesiones,
   count(*) filter (where nombre = 'ficha_abierta')    as fichas_abiertas,
-  count(*) filter (where nombre = 'email_capturado')  as emails,
-  count(*) filter (where nombre = 'checkout_iniciado') as checkouts
+  count(*) filter (where nombre = 'email_capturado')  as emails
 from public.eventos
 where creado_en >= now() - interval '60 days'
 group by 1
@@ -149,7 +120,7 @@ order by 1 desc;
 
 
 -- ---------------------------------------------------------------------------
--- 8. DE DONDE LLEGA LA GENTE
+-- 7. DE DONDE LLEGA LA GENTE
 --    El referrer de la primera pagina de cada sesion.
 -- ---------------------------------------------------------------------------
 select
@@ -166,7 +137,7 @@ limit 30;
 
 
 -- ---------------------------------------------------------------------------
--- 9. LISTA DE ESPERA: cuantos, de donde y quienes son
+-- 8. AVISOS POR CORREO: cuantos, de donde y quienes son
 --    El numero que decide si hay interes. Objetivo del plan: 300 a 8 semanas.
 -- ---------------------------------------------------------------------------
 select count(*) as emails_totales from public.lista_espera;
@@ -195,7 +166,7 @@ order by 1 desc;
 
 
 -- ---------------------------------------------------------------------------
--- 10. MANTENIMIENTO
+-- 9. MANTENIMIENTO
 --     La tabla de eventos crece sola. Con poco trafico no importa, pero
 --     conviene revisarla de vez en cuando y borrar lo viejo.
 -- ---------------------------------------------------------------------------

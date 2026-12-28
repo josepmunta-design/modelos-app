@@ -175,7 +175,7 @@ export async function mountAtlas(library) {
   // Desde la portada, la tira muestra la fila de la que sale la ficha: su
   // escuela o su tag. `origin` recuerda que al cerrarla se vuelve a la portada.
   function listContext(id, { school, tags } = {}) {
-    if (tags && library.tagsAvailable()) return { group: 'tags', target: tags };
+    if (tags) return { group: 'tags', target: tags };
     return library.routeForSchool(school || library.groupOf(id));
   }
   async function select(id, context, image) {

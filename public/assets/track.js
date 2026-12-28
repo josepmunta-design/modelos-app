@@ -31,7 +31,7 @@
   var ESPERA_MS = 3000;   // agrupa eventos seguidos en un solo envio
   var LOTE_MAXIMO = 40;   // el endpoint descarta lo que pase de aqui
 
-  // Cola de Vercel Analytics: mantiene las visitas del plan gratuito.
+  // Cola de Vercel Analytics: mantiene el recuento de visitas.
   window.va = window.va || function () {
     (window.vaq = window.vaq || []).push(arguments);
   };
@@ -64,8 +64,8 @@
     return id;
   }
 
-  /* Cuantas fichas lleva vistas esta persona en la sesion. Es el dato que dice
-     en que momento exacto choca con el muro. */
+  /* Cuantas fichas lleva vistas esta persona en la sesion. Dice hasta
+     donde llega el interes de cada visita. */
   function fichasVistas() {
     var n = parseInt(readSession(SESSION_KEY, '0'), 10);
     return Number.isFinite(n) && n >= 0 ? n : 0;

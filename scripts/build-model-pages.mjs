@@ -1050,7 +1050,7 @@ async function writeLocalePages(models, outputDir, interactiveTemplate, localeCo
 }
 
 // Include only already public, indexable model data. Use the same strings as
-// the rendered public fiches; never export interactive or subscription data.
+// the rendered public fiches; never export interactive data.
 export function buildPublicComparisonCatalog(models) {
   return models.filter(isIndexableModel).map(model => ({
     id: model.id, title: model.label, school: model.grupo, year: model.year,

@@ -72,7 +72,6 @@
   <!-- Todo diferido y en este orden: el HTML ya trae la lista y se pinta sin esperar. -->
 <!-- ATLAS SCRIPTS START -->
 <script defer src="/modelos/i18n/runtime.js?v=20261222-3"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="/modelos/legacy/analytics.js"></script>
 <script defer src="/assets/track.js"></script>
 <script defer src="/assets/lista-espera.js"></script>
@@ -96,79 +95,6 @@
 
 <body class="atlas-list-home atlas-showcase">
    <div class="bg-blobs" aria-hidden="true"></div>
-  <section class="accessGate" aria-labelledby="accessTitle">
-    <div class="accessCard">
-      <div class="accessCardMain">
-        <p class="accessEyebrow" data-i18n="auth.eyebrow">Biblioteca cl&iacute;nica</p>
-        <h2 class="accessTitle" id="accessTitle" data-i18n="auth.title">Modelos</h2>
-        <p class="accessText" data-i18n="auth.intro">Entra para guardar tu sesi&oacute;n o suscr&iacute;bete para abrir la biblioteca completa. Puedes seguir gratis con fichas parciales.</p>
-        <form class="accessForm" id="accessForm" autocomplete="on">
-          <input class="accessInput" id="accessEmail" name="email" type="email" placeholder="Email" aria-label="Email" autocomplete="email" autofocus required />
-          <input class="accessInput" id="accessPassword" name="password" type="password" data-i18n-placeholder="auth.password" data-i18n-aria-label="auth.password" placeholder="Contrase&ntilde;a" aria-label="Contrase&ntilde;a" autocomplete="current-password" required />
-          <input class="accessInput" id="accessPasswordRepeat" name="password_repeat" type="password" data-i18n-placeholder="auth.repeatPassword" data-i18n-aria-label="auth.repeatPassword" placeholder="Repetir nueva contrase&ntilde;a" aria-label="Repetir nueva contrase&ntilde;a" autocomplete="new-password" hidden />
-          <div class="accessActions">
-            <button class="accessButton" id="accessLoginBtn" type="submit" data-i18n="auth.signIn">Entrar</button>
-            <button class="accessButton secondary" id="accessSignupBtn" type="button" data-i18n="auth.createAccount">Crear cuenta</button>
-            <button class="accessButton" id="accessSubscribeBtn" type="button" data-i18n="auth.subscribe" hidden>Suscribirse</button>
-            <button class="accessButton secondary" id="accessContinueBtn" type="button" data-i18n="auth.continueFree">Seguir gratis</button>
-          </div>
-          <div class="accessLinks">
-            <button class="accessLink" id="forgotPasswordButton" type="button" data-i18n="auth.forgotPassword">&iquest;Has olvidado tu contrase&ntilde;a?</button>
-            <button class="accessLink" id="backToLoginButton" type="button" data-i18n="auth.backToSignIn" hidden>Volver al inicio de sesi&oacute;n</button>
-          </div>
-          <p class="accessError" id="accessStatus" role="alert" aria-live="polite"></p>
-        </form>
-        <div class="accessMeta" aria-hidden="true">
-          <span><span data-i18n="auth.price">9.90&euro;/mes</span><small data-i18n="auth.privateBeta">Beta privada</small></span>
-          <span><span data-i18n="auth.partialProfile">Ficha parcial</span><small data-i18n="auth.freeAccess">Acceso gratuito</small></span>
-        </div>
-        <form class="lista-espera listaEsperaMuro" data-lista-espera="muro" action="/api/subscribe-list" method="post">
-          <p class="lista-espera-nota">&iquest;Prefieres esperar? D&eacute;jame tu correo: te aviso cuando abra el acceso completo y tendr&aacute;s precio de fundador.</p>
-          <div class="lista-espera-campos" data-lista-campos>
-            <label class="visually-hidden" for="muroEmail">Tu correo electr&oacute;nico</label>
-            <input id="muroEmail" type="email" name="email" placeholder="tu@correo.com" autocomplete="email" required />
-            <button type="submit">Av&iacute;same</button>
-          </div>
-          <div class="lista-espera-gracias" data-lista-gracias hidden>
-            <p class="lista-espera-nota">Gracias. &iquest;Qu&eacute; describe mejor tu caso?</p>
-            <div class="lista-espera-perfiles">
-              <button type="button" data-perfil="clinico">Ejerzo la cl&iacute;nica</button>
-              <button type="button" data-perfil="docente">Doy clase</button>
-              <button type="button" data-perfil="estudiante">Estudio</button>
-              <button type="button" data-perfil="otro">Otra cosa</button>
-            </div>
-          </div>
-          <p class="lista-espera-cierre" data-lista-cierre hidden>Anotado. Nos leemos pronto.</p>
-          <p class="lista-espera-estado" data-lista-estado role="status" aria-live="polite"></p>
-        </form>
-      </div>
-      <div class="accessEditorialAside" aria-hidden="true"></div>
-    </div>
-  </section>
-  <div class="checkoutNoticeModal" id="checkoutNoticeModal" hidden role="dialog" aria-modal="true" aria-labelledby="checkoutNoticeTitle">
-    <div class="checkoutNoticeCard">
-      <h2 class="checkoutNoticeTitle" id="checkoutNoticeTitle" data-i18n="checkout.title">Antes de ir al pago</h2>
-      <p class="checkoutNoticeText" data-i18n="checkout.taxNotice">Para introducir correctamente tus datos fiscales: si eres autónomo/a o particular en España, selecciona «ES NIF» en el campo de identificación fiscal. Si tienes IVA intracomunitario, selecciona «IVA de ES».</p>
-      <div class="checkoutNoticeActions">
-        <button class="checkoutNoticeButton secondary" id="checkoutNoticeCancel" type="button" data-i18n="common.cancel">Cancelar</button>
-        <button class="checkoutNoticeButton primary" id="checkoutNoticeConfirm" type="button" data-i18n="checkout.confirm">Entendido, ir al pago</button>
-      </div>
-    </div>
-  </div>
-  <div class="authUserMenu" id="authUserMenu">
-    <button class="authMenuButton" id="authMenuButton" type="button" data-i18n-aria-label="auth.openMenu" aria-label="Abrir menu" aria-haspopup="true" aria-expanded="false">
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M5 7h14M5 12h14M5 17h14"
-          stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
-      </svg>
-    </button>
-    <div class="authMenuDropdown" id="authMenuDropdown" role="menu" data-i18n-aria-label="auth.sessionOptions" aria-label="Opciones de sesion">
-      <a class="authMenuItem authMenuHomeLink" href="/modelos/" role="menuitem">Home</a>
-      <button class="authMenuItem" id="authLoginButton" type="button" role="menuitem" data-i18n="auth.signIn">Entrar</button>
-      <button class="authMenuItem" id="authFullscreenButton" type="button" role="menuitem" data-i18n="auth.fullscreen">Pantalla completa</button>
-      <button class="authMenuItem" id="authLogoutButton" type="button" role="menuitem" data-i18n="auth.signOut">Cerrar sesi&oacute;n</button>
-    </div>
-  </div>
   <header id="atlasHeader" class="atlas-header">
       <a class="atlas-brand" href="/modelos/"><span class="atlas-brand-kicker">TU MENTOR · ATLAS</span><span class="atlas-brand-title">Atlas de la psicoterapia</span></a>
           <div class="atlas-views" aria-labelledby="atlasViewLabel">
@@ -246,9 +172,9 @@
           <p class="library-lead" id="libraryLead">244 modelos, de Freud a hoy: cómo explica cada uno el sufrimiento, cómo entiende el cambio y qué hace en sesión.</p>
           <details class="library-more" id="libraryMore" hidden><summary>Sobre esta tradición</summary><div id="libraryMoreText"></div></details><!-- LIBRARY HEAD END --></div>
         <details class="library-news">
-          <summary><span class="library-news-tag" data-i18n="library.news.tag">Beta abierta</span> <span data-i18n="library.news.summary">Avísame de las novedades</span></summary>
+          <summary><span data-i18n="library.news.summary">Avísame de las novedades</span></summary>
           <form class="lista-espera" data-lista-espera="home" action="/api/subscribe-list" method="post">
-            <p class="lista-espera-nota" data-i18n="library.news.text">Te aviso cuando haya modelos nuevos y tendrás precio de fundador cuando abra la suscripción.</p>
+            <p class="lista-espera-nota" data-i18n="library.news.text">Te aviso cuando haya modelos nuevos.</p>
             <div class="lista-espera-campos" data-lista-campos>
               <label class="visually-hidden" for="libraryNewsEmail" data-i18n="waitlist.emailLabel">Tu correo electrónico</label>
               <input id="libraryNewsEmail" type="email" name="email" placeholder="tu@correo.com" data-i18n-placeholder="waitlist.emailPlaceholder" autocomplete="email" required>

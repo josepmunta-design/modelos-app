@@ -306,6 +306,16 @@
       "permanent": true
     },
     {
+      "source": "/genealogia2",
+      "destination": "/genealogia/",
+      "permanent": true
+    },
+    {
+      "source": "/genealogia2/(.*)",
+      "destination": "/genealogia/",
+      "permanent": true
+    },
+    {
       "source": "/modelosnou",
       "destination": "/modelos/",
       "permanent": true
@@ -419,24 +429,6 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=0, must-revalidate"
-        }
-      ]
-    },
-    {
-      "source": "/genealogia2",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex"
-        }
-      ]
-    },
-    {
-      "source": "/genealogia2/(.*)",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex"
         }
       ]
     },

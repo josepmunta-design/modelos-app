@@ -5,641 +5,6 @@ window.TMPS_GENERATED_MODEL_SEO = {
   english: document.getElementById('seoAlternateEn')?.href
 };
 
-(async function setupAccessGate(){
-      await window.TMPS_MODELOS_I18N?.ready;
-      const form = document.getElementById('accessForm');
-      const titleEl = document.getElementById('accessTitle');
-      const textEl = document.querySelector('.accessText');
-      const emailInput = document.getElementById('accessEmail');
-      const passwordInput = document.getElementById('accessPassword');
-      const passwordRepeatInput = document.getElementById('accessPasswordRepeat');
-      const loginBtn = document.getElementById('accessLoginBtn');
-      const signupBtn = document.getElementById('accessSignupBtn');
-      const subscribeBtn = document.getElementById('accessSubscribeBtn');
-      const continueBtn = document.getElementById('accessContinueBtn');
-      const forgotPasswordBtn = document.getElementById('forgotPasswordButton');
-      const backToLoginBtn = document.getElementById('backToLoginButton');
-      const userMenu = document.getElementById('authUserMenu');
-      const menuBtn = document.getElementById('authMenuButton');
-      const loginMenuBtn = document.getElementById('authLoginButton');
-      const fullscreenBtn = document.getElementById('authFullscreenButton');
-      const logoutBtn = document.getElementById('authLogoutButton');
-      const status = document.getElementById('accessStatus');
-      const checkoutNoticeModal = document.getElementById('checkoutNoticeModal');
-      const checkoutNoticeCancel = document.getElementById('checkoutNoticeCancel');
-      const checkoutNoticeConfirm = document.getElementById('checkoutNoticeConfirm');
-      let accessRenderVersion = 0;
-      let authReadyResolved = false;
-      let checkoutInFlight = false;
-      let accessMode = 'login';
-      let recoveryLinkInvalid = false;
-
-      if (PUBLIC_LIBRARY_ACCESS){
-        document.body.classList.remove('access-locked', 'auth-logged-in');
-        window.SUPABASE_ACCESS_TOKEN = '';
-        window.HAS_SUBSCRIPTION_ACCESS = true;
-        window.startSubscriptionCheckout = () => {};
-        window.openSubscriptionLogin = () => {};
-        if (typeof window.__resolveSupabaseAuthReady === 'function'){
-          window.__resolveSupabaseAuthReady(null);
-          window.__resolveSupabaseAuthReady = null;
-        }
-        return;
-      }
-
-      const LOGIN_TITLE = uiText('auth.title', 'Modelos');
-      const LOGIN_TEXT = uiText('auth.intro', 'Entra para guardar tu sesión o suscríbete para abrir la biblioteca completa. Puedes seguir gratis con fichas parciales.');
-
-      function hasResetPasswordParam(){
-        try{
-          return new URLSearchParams(location.search).get('reset_password') === '1';
-        }catch(e){
-          return false;
-        }
-      }
-
-      function clearResetPasswordParam(){
-        if (!hasResetPasswordParam()) return;
-        try{
-          const url = new URL(location.href);
-          url.searchParams.delete('reset_password');
-          history.replaceState(history.state, '', `${url.pathname}${url.search}${url.hash}`);
-        }catch(e){}
-      }
-
-      function passwordResetRedirectUrl(){
-        const resetPath = MODELOS_LOCALE === 'en' ? '/en/models/?reset_password=1' : '/modelos/?reset_password=1';
-        if (IS_LOCAL_DEV){
-          return `${location.origin}${resetPath}`;
-        }
-        return `https://apps.tumentorpsicologia.com${resetPath}`;
-      }
-
-      function setStatus(message, ok){
-        if (!status) return;
-        status.textContent = message || '';
-        status.classList.toggle('is-ok', !!ok);
-      }
-
-      function setBusy(busy){
-        if (loginBtn) loginBtn.disabled = !!busy;
-        if (signupBtn) signupBtn.disabled = !!busy;
-        if (subscribeBtn) subscribeBtn.disabled = !!busy;
-        if (continueBtn) continueBtn.disabled = !!busy;
-      }
-
-      function setAccessMode(mode){
-        accessMode = mode;
-
-        if (titleEl) titleEl.textContent = LOGIN_TITLE;
-        if (textEl) textEl.textContent = LOGIN_TEXT;
-
-        if (emailInput){
-          emailInput.hidden = false;
-          emailInput.required = true;
-          emailInput.autocomplete = 'email';
-        }
-        if (passwordInput){
-          passwordInput.hidden = false;
-          passwordInput.required = true;
-          passwordInput.placeholder = uiText('auth.password', 'Contraseña');
-          passwordInput.setAttribute('aria-label', uiText('auth.password', 'Contraseña'));
-          passwordInput.autocomplete = 'current-password';
-        }
-        if (passwordRepeatInput){
-          passwordRepeatInput.hidden = true;
-          passwordRepeatInput.required = false;
-          passwordRepeatInput.value = '';
-        }
-        if (loginBtn){
-          loginBtn.hidden = false;
-          loginBtn.textContent = uiText('auth.signIn', 'Entrar');
-        }
-        if (signupBtn) signupBtn.hidden = false;
-        if (continueBtn) continueBtn.hidden = false;
-        if (subscribeBtn) subscribeBtn.hidden = true;
-        if (forgotPasswordBtn) forgotPasswordBtn.hidden = false;
-        if (backToLoginBtn){
-          backToLoginBtn.hidden = true;
-          backToLoginBtn.textContent = uiText('auth.backToSignIn', 'Volver al inicio de sesión');
-        }
-
-        if (mode === 'recover'){
-          if (titleEl) titleEl.textContent = uiText('auth.recoverTitle', 'Recuperar contraseña');
-          if (textEl) textEl.textContent = uiText('auth.recoverText', 'Introduce tu email y te enviaremos un enlace para crear una nueva contraseña.');
-          if (passwordInput){
-            passwordInput.hidden = true;
-            passwordInput.required = false;
-            passwordInput.value = '';
-          }
-          if (loginBtn) loginBtn.textContent = uiText('auth.sendLink', 'Enviar enlace');
-          if (signupBtn) signupBtn.hidden = true;
-          if (continueBtn) continueBtn.hidden = true;
-          if (forgotPasswordBtn) forgotPasswordBtn.hidden = true;
-          if (backToLoginBtn) backToLoginBtn.hidden = false;
-        }
-
-        if (mode === 'reset'){
-          if (titleEl) titleEl.textContent = uiText('auth.resetTitle', 'Crear nueva contraseña');
-          if (textEl) textEl.textContent = recoveryLinkInvalid
-            ? uiText('auth.expiredLink', 'El enlace de recuperación ha caducado o no es válido. Solicita un nuevo enlace.')
-            : '';
-          if (emailInput){
-            emailInput.hidden = true;
-            emailInput.required = false;
-          }
-          if (passwordInput){
-            passwordInput.hidden = recoveryLinkInvalid;
-            passwordInput.required = !recoveryLinkInvalid;
-            passwordInput.placeholder = uiText('auth.newPassword', 'Nueva contraseña');
-            passwordInput.setAttribute('aria-label', uiText('auth.newPassword', 'Nueva contraseña'));
-            passwordInput.autocomplete = 'new-password';
-            passwordInput.value = '';
-          }
-          if (passwordRepeatInput){
-            passwordRepeatInput.hidden = recoveryLinkInvalid;
-            passwordRepeatInput.required = !recoveryLinkInvalid;
-            passwordRepeatInput.value = '';
-          }
-          if (loginBtn){
-            loginBtn.hidden = recoveryLinkInvalid;
-            loginBtn.textContent = uiText('auth.savePassword', 'Guardar nueva contraseña');
-          }
-          if (signupBtn) signupBtn.hidden = true;
-          if (continueBtn) continueBtn.hidden = true;
-          if (forgotPasswordBtn) forgotPasswordBtn.hidden = true;
-          if (backToLoginBtn){
-            backToLoginBtn.hidden = false;
-            backToLoginBtn.textContent = recoveryLinkInvalid
-              ? uiText('auth.requestNewLink', 'Solicitar nuevo enlace')
-              : uiText('auth.backToSignIn', 'Volver al inicio de sesión');
-          }
-        }
-      }
-
-      function setLoginFieldsVisible(visible){
-        if (visible){
-          recoveryLinkInvalid = false;
-          setAccessMode('login');
-          return;
-        }
-        if (emailInput) emailInput.hidden = true;
-        if (passwordInput) passwordInput.hidden = true;
-        if (passwordRepeatInput) passwordRepeatInput.hidden = true;
-        if (loginBtn) loginBtn.hidden = true;
-        if (signupBtn) signupBtn.hidden = true;
-        if (forgotPasswordBtn) forgotPasswordBtn.hidden = true;
-        if (backToLoginBtn) backToLoginBtn.hidden = true;
-        if (subscribeBtn) subscribeBtn.hidden = true;
-      }
-
-      function showSubscriptionChoices(message, ok = false){
-        setLoginFieldsVisible(false);
-        if (subscribeBtn) subscribeBtn.hidden = false;
-        if (continueBtn) continueBtn.hidden = false;
-        if (textEl) textEl.textContent = uiText('auth.subscriptionPrompt', 'Tu cuenta ya está iniciada. Para acceder al contenido completo, activa la suscripción.');
-        setStatus(message, ok);
-      }
-
-      function resolveAuthReady(session){
-        if (authReadyResolved) return;
-        authReadyResolved = true;
-        if (typeof window.__resolveSupabaseAuthReady === 'function'){
-          window.__resolveSupabaseAuthReady(session || null);
-          window.__resolveSupabaseAuthReady = null;
-        }
-      }
-
-      function openAccessGate(message = '', mode = 'login'){
-        document.body.classList.add('access-locked');
-        window.track?.('muro_visto', { modo: mode, fichas_vistas: window.track?.fichasVistas?.() });
-        setAccessMode(mode);
-        setStatus(message);
-        const focusTarget = mode === 'reset' ? passwordInput : emailInput;
-        setTimeout(() => focusTarget?.focus(), 80);
-      }
-
-      function closeAccessGate(){
-        document.body.classList.remove('access-locked');
-      }
-
-      function setSubscriptionAccess(active){
-        const next = !!active;
-        if (window.HAS_SUBSCRIPTION_ACCESS === next) return;
-        window.HAS_SUBSCRIPTION_ACCESS = next;
-        window.dispatchEvent(new CustomEvent('subscription-access-change', {
-          detail: { active: next }
-        }));
-      }
-
-      async function getBillingStatus(session){
-        if (LOCAL_DEV_FULL_ACCESS) return { active:true, status:'local_dev' };
-        if (!session?.access_token) return { active:false, status:'inactive' };
-
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 6000);
-
-        let response;
-        try{
-          response = await fetch(`${API_BASE}/api/billing-status`, {
-            headers: {
-              Authorization: `Bearer ${session.access_token}`
-            },
-            signal: controller.signal
-          });
-        }finally{
-          clearTimeout(timeoutId);
-        }
-
-        if (!response.ok) return { active:false, status:'inactive' };
-        return response.json();
-      }
-
-      function setCheckoutModalLoading(loading){
-        if (checkoutNoticeConfirm){
-          checkoutNoticeConfirm.disabled = !!loading;
-          checkoutNoticeConfirm.textContent = loading
-            ? uiText('checkout.openingPayment', 'Abriendo pago…')
-            : uiText('checkout.confirm', 'Entendido, ir al pago');
-        }
-        if (checkoutNoticeCancel) checkoutNoticeCancel.disabled = !!loading;
-      }
-
-      function openCheckoutNotice(){
-        if (!checkoutNoticeModal || checkoutInFlight) return;
-        checkoutNoticeModal.hidden = false;
-        setCheckoutModalLoading(false);
-        setTimeout(() => checkoutNoticeConfirm?.focus(), 40);
-      }
-
-      function closeCheckoutNotice(){
-        if (!checkoutNoticeModal || checkoutInFlight) return;
-        checkoutNoticeModal.hidden = true;
-        setCheckoutModalLoading(false);
-      }
-
-      async function requestCheckout(){
-        window.track?.('click_suscribir', { origen: 'muro', fichas_vistas: window.track?.fichasVistas?.() });
-        const { data } = await supabaseClient.auth.getSession();
-        const token = data?.session?.access_token || window.SUPABASE_ACCESS_TOKEN || '';
-        if (!token){
-          openAccessGate(uiText('auth.signInToSubscribe', 'Inicia sesión o crea una cuenta para suscribirte.'));
-          return;
-        }
-
-        openCheckoutNotice();
-      }
-
-      async function startCheckout(){
-        if (checkoutInFlight) return;
-
-        const { data } = await supabaseClient.auth.getSession();
-        const token = data?.session?.access_token || window.SUPABASE_ACCESS_TOKEN || '';
-        if (!token){
-          closeCheckoutNotice();
-          openAccessGate(uiText('auth.signInToSubscribe', 'Inicia sesión o crea una cuenta para suscribirte.'));
-          return;
-        }
-
-        checkoutInFlight = true;
-        setCheckoutModalLoading(true);
-        setBusy(true);
-        setStatus(uiText('checkout.openingStripe', 'Abriendo Stripe…'), true);
-
-        try{
-          const response = await fetch(`${API_BASE}/api/create-checkout-session`, {
-            method:'POST',
-            headers:{
-              Authorization:`Bearer ${token}`
-            }
-          });
-          const payload = await response.json().catch(() => ({}));
-          if (!response.ok || !payload.url){
-            throw new Error(payload.error || uiText('checkout.openError', 'No se pudo abrir Stripe Checkout.'));
-          }
-          window.track?.('checkout_iniciado', {});
-          location.href = payload.url;
-        }catch(error){
-          setStatus(error?.message || uiText('checkout.openError', 'No se pudo abrir Stripe Checkout.'));
-        }finally{
-          checkoutInFlight = false;
-          setCheckoutModalLoading(false);
-          setBusy(false);
-        }
-      }
-
-      async function applySession(session){
-        const renderVersion = ++accessRenderVersion;
-
-        if (LOCAL_DEV_FULL_ACCESS){
-          window.SUPABASE_ACCESS_TOKEN = session?.access_token || "";
-          document.body.classList.toggle('auth-logged-in', !!session);
-          setSubscriptionAccess(true);
-          closeAccessGate();
-          setLoginFieldsVisible(false);
-          setStatus(uiText('auth.localFullAccess', 'Modo local: acceso completo para desarrollo.'), true);
-          resolveAuthReady(session || null);
-          return;
-        }
-
-        window.SUPABASE_ACCESS_TOKEN = session?.access_token || "";
-        document.body.classList.toggle('auth-logged-in', !!session);
-
-        if (!session){
-          GH_MODEL_CACHE.clear();
-          clearModelSessionCache();
-          setSubscriptionAccess(false);
-          closeAccessGate();
-          setLoginFieldsVisible(true);
-          setStatus('');
-          resolveAuthReady(null);
-          return;
-        }
-
-        showSubscriptionChoices(uiText('auth.checkingSubscription', 'Comprobando suscripción…'), true);
-        if (document.body.classList.contains('access-locked')) {
-          setStatus(uiText('auth.checkingSubscription', 'Comprobando suscripción…'), true);
-        }
-
-        let billing = { active:false };
-        try{
-          billing = await getBillingStatus(session);
-        }catch(error){
-          console.error('Billing status error', error);
-        }
-
-        if (renderVersion !== accessRenderVersion) return;
-
-        if (billing?.active){
-          setSubscriptionAccess(true);
-          closeAccessGate();
-          setStatus('', true);
-          resolveAuthReady(session);
-        }else{
-          GH_MODEL_CACHE.clear();
-          clearModelSessionCache();
-          setSubscriptionAccess(false);
-          if (document.body.classList.contains('access-locked')) {
-            showSubscriptionChoices(uiText('auth.subscriptionRequired', 'Tu cuenta está creada, pero necesitas una suscripción activa para acceder.'));
-          }
-          resolveAuthReady(session);
-        }
-      }
-
-      async function refreshSession(){
-        const { data, error } = await supabaseClient.auth.getSession();
-        if (error){
-          console.error('Supabase session error', error);
-          setStatus(error.message || uiText('auth.sessionCheckError', 'No se pudo comprobar la sesión.'));
-        }
-        await applySession(data?.session || null);
-        if (hasResetPasswordParam()){
-          if (data?.session){
-            recoveryLinkInvalid = false;
-            openAccessGate('', 'reset');
-          }else{
-            recoveryLinkInvalid = true;
-            openAccessGate(uiText('auth.expiredLink', 'El enlace de recuperación ha caducado o no es válido. Solicita un nuevo enlace.'), 'reset');
-          }
-        }
-      }
-
-      async function signIn(){
-        if (!emailInput || !passwordInput) return;
-        setBusy(true);
-        setStatus(uiText('auth.signingIn', 'Entrando…'), true);
-        const { data, error } = await supabaseClient.auth.signInWithPassword({
-          email: emailInput.value.trim(),
-          password: passwordInput.value
-        });
-        setBusy(false);
-        if (error){
-          setStatus(error.message || uiText('auth.signInError', 'No se pudo iniciar sesión.'));
-          return;
-        }
-        await applySession(data?.session || null);
-        if (!document.body.classList.contains('access-locked')) setStatus('', true);
-      }
-
-      async function signUp(){
-        if (!emailInput || !passwordInput) return;
-        window.track?.('click_registro', { origen: 'muro' });
-        setBusy(true);
-        setStatus(uiText('auth.creatingAccount', 'Creando cuenta…'), true);
-        const { data, error } = await supabaseClient.auth.signUp({
-          email: emailInput.value.trim(),
-          password: passwordInput.value
-        });
-        setBusy(false);
-        if (error){
-          setStatus(error.message || uiText('auth.createAccountError', 'No se pudo crear la cuenta.'));
-          return;
-        }
-        await applySession(data?.session || null);
-        window.track?.('registro_ok', { confirmacion_pendiente: !data?.session });
-        if (!data?.session){
-          setStatus(uiText('auth.accountCreated', 'Cuenta creada. Revisa tu email para confirmar el acceso.'), true);
-        }else if (!document.body.classList.contains('access-locked')){
-          setStatus('', true);
-        }
-      }
-
-      async function sendPasswordRecovery(){
-        if (!emailInput) return;
-        const email = emailInput.value.trim();
-        if (!email){
-          setStatus(uiText('auth.enterEmail', 'Introduce tu email.'));
-          emailInput.focus();
-          return;
-        }
-
-        setBusy(true);
-        setStatus(uiText('auth.sendingLink', 'Enviando enlace…'), true);
-
-        try{
-          const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
-            redirectTo: passwordResetRedirectUrl()
-          });
-          if (error) throw error;
-          setStatus(uiText('auth.recoverySent', 'Si existe una cuenta asociada a ese email, recibirás un enlace para restablecer la contraseña.'), true);
-        }catch(error){
-          console.error('Password recovery error', error);
-          setStatus(uiText('auth.recoverySent', 'Si existe una cuenta asociada a ese email, recibirás un enlace para restablecer la contraseña.'), true);
-        }finally{
-          setBusy(false);
-        }
-      }
-
-      async function saveNewPassword(){
-        if (!passwordInput || !passwordRepeatInput) return;
-        const nextPassword = passwordInput.value || '';
-        const repeatedPassword = passwordRepeatInput.value || '';
-
-        if (!nextPassword || !repeatedPassword){
-          setStatus(uiText('auth.completePasswords', 'Completa los dos campos de contraseña.'));
-          return;
-        }
-        if (nextPassword.length < 8){
-          setStatus(uiText('auth.passwordMinLength', 'La contraseña debe tener al menos 8 caracteres.'));
-          return;
-        }
-        if (nextPassword !== repeatedPassword){
-          setStatus(uiText('auth.passwordMismatch', 'Las contraseñas no coinciden.'));
-          return;
-        }
-
-        const { data } = await supabaseClient.auth.getSession();
-        if (!data?.session){
-          recoveryLinkInvalid = true;
-          setAccessMode('reset');
-          setStatus(uiText('auth.expiredLink', 'El enlace de recuperación ha caducado o no es válido. Solicita un nuevo enlace.'));
-          return;
-        }
-
-        setBusy(true);
-        setStatus(uiText('auth.savingPassword', 'Guardando nueva contraseña…'), true);
-
-        try{
-          const { error } = await supabaseClient.auth.updateUser({ password: nextPassword });
-          if (error) throw error;
-
-          clearResetPasswordParam();
-          recoveryLinkInvalid = false;
-          setAccessMode('login');
-          setStatus(uiText('auth.passwordUpdated', 'Contraseña actualizada correctamente.'), true);
-          setTimeout(() => refreshSession(), 900);
-        }catch(error){
-          setStatus(error?.message || uiText('auth.passwordUpdateError', 'No se pudo actualizar la contraseña.'));
-        }finally{
-          setBusy(false);
-        }
-      }
-
-      async function signOut(){
-        setBusy(true);
-        const { error } = await supabaseClient.auth.signOut();
-        setBusy(false);
-        if (error){
-          setStatus(error.message || uiText('auth.signOutError', 'No se pudo cerrar sesión.'));
-          return;
-        }
-        await applySession(null);
-        setStatus(uiText('auth.signedOut', 'Sesión cerrada.'), true);
-      }
-
-      function setUserMenuOpen(open){
-        if (!userMenu || !menuBtn) return;
-        userMenu.classList.toggle('is-open', !!open);
-        menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      }
-
-      function toggleFullscreenFromMenu(){
-        const btnInfoFull = document.getElementById('btnInfoFull');
-        if (btnInfoFull){
-          btnInfoFull.click();
-          return;
-        }
-        if (typeof setInfoFullscreen === 'function'){
-          setInfoFullscreen(!document.body.classList.contains('infoFull'));
-        }
-      }
-
-      window.addEventListener('supabase:unlock', () => {
-        closeAccessGate();
-      });
-
-      window.startSubscriptionCheckout = requestCheckout;
-      window.openSubscriptionLogin = openAccessGate;
-
-      if (!form || !emailInput || !passwordInput){
-        if (typeof window.__resolveSupabaseAuthReady === 'function'){
-          window.__resolveSupabaseAuthReady(null);
-          window.__resolveSupabaseAuthReady = null;
-        }
-        return;
-      }
-
-      emailInput.addEventListener('input', () => setStatus(''));
-      passwordInput.addEventListener('input', () => setStatus(''));
-      passwordRepeatInput?.addEventListener('input', () => setStatus(''));
-
-      form.addEventListener('submit', (evt) => {
-        evt.preventDefault();
-        if (accessMode === 'recover'){
-          sendPasswordRecovery();
-          return;
-        }
-        if (accessMode === 'reset'){
-          saveNewPassword();
-          return;
-        }
-        signIn();
-      });
-
-      signupBtn?.addEventListener('click', signUp);
-      forgotPasswordBtn?.addEventListener('click', () => {
-        recoveryLinkInvalid = false;
-        openAccessGate('', 'recover');
-      });
-      backToLoginBtn?.addEventListener('click', () => {
-        if (recoveryLinkInvalid){
-          recoveryLinkInvalid = false;
-          openAccessGate('', 'recover');
-          return;
-        }
-        recoveryLinkInvalid = false;
-        openAccessGate('', 'login');
-      });
-      subscribeBtn?.addEventListener('click', requestCheckout);
-      checkoutNoticeCancel?.addEventListener('click', closeCheckoutNotice);
-      checkoutNoticeConfirm?.addEventListener('click', startCheckout);
-      checkoutNoticeModal?.addEventListener('click', (evt) => {
-        if (evt.target === checkoutNoticeModal) closeCheckoutNotice();
-      });
-      continueBtn?.addEventListener('click', () => {
-        closeAccessGate();
-        setStatus('');
-      });
-      loginMenuBtn?.addEventListener('click', () => {
-        setUserMenuOpen(false);
-        openAccessGate();
-      });
-      menuBtn?.addEventListener('click', (evt) => {
-        evt.stopPropagation();
-        setUserMenuOpen(!userMenu?.classList.contains('is-open'));
-      });
-      fullscreenBtn?.addEventListener('click', () => {
-        setUserMenuOpen(false);
-        toggleFullscreenFromMenu();
-      });
-      logoutBtn?.addEventListener('click', () => {
-        setUserMenuOpen(false);
-        signOut();
-      });
-      document.addEventListener('click', (evt) => {
-        if (!userMenu || !userMenu.classList.contains('is-open')) return;
-        if (userMenu.contains(evt.target)) return;
-        setUserMenuOpen(false);
-      });
-      window.addEventListener('keydown', (evt) => {
-        if (evt.key === 'Escape') closeCheckoutNotice();
-        if (evt.key === 'Escape') setUserMenuOpen(false);
-      });
-      supabaseClient.auth.onAuthStateChange((event, session) => {
-        applySession(session);
-        if (event === 'PASSWORD_RECOVERY' || hasResetPasswordParam()){
-          if (session){
-            recoveryLinkInvalid = false;
-            openAccessGate('', 'reset');
-          }else if (hasResetPasswordParam()){
-            recoveryLinkInvalid = true;
-            openAccessGate(uiText('auth.expiredLink', 'El enlace de recuperación ha caducado o no es válido. Solicita un nuevo enlace.'), 'reset');
-          }
-        }
-      });
-      refreshSession();
-    })();
-
       function escapeHtml(s){
       return String(s ?? '')
         .replaceAll('&','&amp;')
@@ -4433,17 +3798,6 @@ function writeModelToSession(id, obj){
   }catch(e){}
 }
 
-function clearModelSessionCache(){
-  try{
-    for (let i = sessionStorage.length - 1; i >= 0; i--){
-      const key = sessionStorage.key(i);
-      if (key && key.startsWith(MODEL_SESSION_PREFIX)){
-        sessionStorage.removeItem(key);
-      }
-    }
-  }catch(e){}
-}
-
 function slugify(s){
   return String(s)
     .toLowerCase()
@@ -5347,10 +4701,6 @@ async function ensureModelFull(m){
 
   const id = String(m.id ?? '').trim();
   if (!id) return m;
-
-  if (window.HAS_SUBSCRIPTION_ACCESS !== true){
-    return m;
-  }
 
   if (isFull(m)){
     const localized = await applyModelLocaleOverlay(m);
@@ -6898,7 +6248,7 @@ function modelMatchesSearch(model, query){
 // Devuelve una promesa si hay que esperarlas; sin ellas se busca por nombre.
 let searchTagsFailed = false;
 function pendingSearchTags(query){
-  if (searchTagsFailed || TAGS_BY_MODEL.size || !hasPremiumGroupingAccess()) return null;
+  if (searchTagsFailed || TAGS_BY_MODEL.size) return null;
   if (!window.TMPS_SEARCH.topics(query).length) return null;
   return loadTagsIndex().catch((error) => {
     searchTagsFailed = true;
@@ -7190,7 +6540,6 @@ function parseTagsIndex(root){
 }
 
 async function loadTagsIndex(){
-  if (!hasPremiumGroupingAccess()) return new Map();
   if (TAGS_BY_MODEL.size) return TAGS_BY_MODEL;
   if (TAGS_LOAD_PROMISE) return TAGS_LOAD_PROMISE;
 
@@ -7203,10 +6552,8 @@ async function loadTagsIndex(){
   TAGS_LOAD_PROMISE = (async () => {
     let lastError = null;
     for (const url of urls){
-      if (!hasPremiumGroupingAccess()) return new Map();
       try{
         const root = await fetchJson(url, { bust:false });
-        if (!hasPremiumGroupingAccess()) return new Map();
         parseTagsIndex(root);
         if (!TAGS_BY_MODEL.size) throw new Error(uiText('tags.emptyIndex', 'El índice de tags está vacío.'));
         renderTagFiltersPanel();
@@ -7247,11 +6594,6 @@ function renderTagFiltersPanel(){
   if (!tagFiltersPanelEl) return;
   tagFiltersPanelEl.hidden = groupingMode !== 'tags';
   if (groupingMode !== 'tags') return;
-
-  if (!hasPremiumGroupingAccess()){
-    tagFiltersPanelEl.innerHTML = `<div class="tagFiltersLockedNote">${escapeHtml(uiText('tags.locked', 'Filtros avanzados incluidos con la suscripción'))}</div>`;
-    return;
-  }
 
   if (!TAGS_BY_MODEL.size){
     tagFiltersPanelEl.innerHTML = `<div class="tagFiltersMessage">${escapeHtml(TAGS_LOAD_ERROR || uiText('tags.loadingFilters', 'Cargando filtros…'))}</div>`;
@@ -7532,11 +6874,6 @@ function syncGroupingTargetOptions(){
   }
 
   if (mode === 'process'){
-    if (!hasPremiumGroupingAccess()){
-      groupTargetWrapEl.hidden = true;
-      groupTargetSelectEl.innerHTML = '';
-      return;
-    }
     groupTargetLabelEl.textContent = uiText('group.process', 'Proceso');
     groupTargetWrapEl.hidden = false;
     groupTargetSelectEl.innerHTML = PROCESS_FILTERS
@@ -7550,11 +6887,6 @@ function syncGroupingTargetOptions(){
   }
 
   if (mode === 'dimension'){
-    if (!hasPremiumGroupingAccess()){
-      groupTargetWrapEl.hidden = true;
-      groupTargetSelectEl.innerHTML = '';
-      return;
-    }
     groupTargetLabelEl.textContent = uiText(
       'group.dimensionThreshold',
       `Dimensión (>=${SIGNIFICANT_DIMENSION_PCT}%)`,
@@ -7602,82 +6934,6 @@ function applyNetworkProfileMode(modeKey){
   renderNetworkSelectionCard(null);
   renderModelsList();
   renderModelInfo(null);
-}
-
-function hasNetworkGraphAccess(){
-  return window.HAS_SUBSCRIPTION_ACCESS === true;
-}
-
-function hasPremiumGroupingAccess(){
-  return window.HAS_SUBSCRIPTION_ACCESS === true;
-}
-
-function renderPremiumGroupingPaywallMarkup(mode = 'tags'){
-  const content = {
-    tags:{
-      title:uiText('paywall.tags.title', 'Descubre conexiones entre modelos'),
-      copy:uiText('paywall.tags.copy', 'Filtra toda la biblioteca por foco, población, formato, mecanismo de cambio y epistemología.'),
-      button:uiText('paywall.tags.button', 'Suscribirse para explorar Tags')
-    },
-    dimension:{
-      title:uiText('paywall.dimension.title', 'Compara por dimensiones clínicas'),
-      copy:uiText('paywall.dimension.copy', 'Organiza todos los modelos por el peso que dan al afecto, la cognición, el self, la relación, el cuerpo y otras dimensiones.'),
-      button:uiText('paywall.dimension.button', 'Suscribirse para explorar Dimensiones')
-    },
-    process:{
-      title:uiText('paywall.process.title', 'Explora los procesos de cambio'),
-      copy:uiText('paywall.process.copy', 'Organiza los modelos por los procesos que activan: regulación, experiencia emocional, significado, identidad, agencia y relación.'),
-      button:uiText('paywall.process.button', 'Suscribirse para explorar Procesos')
-    }
-  }[mode] || null;
-  const paywall = content || {
-    title:uiText('paywall.advanced', 'Exploración avanzada'),
-    copy:uiText('paywall.default.copy', 'Accede a nuevas formas de organizar y comparar toda la biblioteca.'),
-    button:uiText('auth.subscribe', 'Suscribirse')
-  };
-  const previewRows = Array.from({ length:7 }, () => `
-    <div class="tagsPaywallPreviewRow">
-      <span class="tagsPaywallPreviewDot"></span>
-      <span class="tagsPaywallPreviewText"></span>
-      <span class="tagsPaywallPreviewMeta"></span>
-    </div>
-  `).join('');
-
-  return `
-    <section class="tagsPaywall" aria-labelledby="premiumGroupingPaywallTitle">
-      <div class="tagsPaywallPreview" aria-hidden="true">${previewRows}</div>
-      <div class="tagsPaywallShade">
-        <div class="tagsPaywallCard">
-          <span class="tagsPaywallIcon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="5" y="10" width="14" height="10" rx="2"></rect>
-              <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
-            </svg>
-          </span>
-          <p class="tagsPaywallEyebrow">${escapeHtml(uiText('paywall.advanced', 'Exploración avanzada'))}</p>
-          <h3 class="tagsPaywallTitle" id="premiumGroupingPaywallTitle">${escapeHtml(paywall.title)}</h3>
-          <p class="tagsPaywallCopy">${escapeHtml(paywall.copy)}</p>
-          <button class="tagsPaywallButton" type="button" data-action="subscribe-premium-grouping">${escapeHtml(paywall.button)}</button>
-          <small class="tagsPaywallFine">${escapeHtml(uiText('paywall.finePrint', 'Acceso completo por 9,95 €/mes · Cancela cuando quieras'))}</small>
-        </div>
-      </div>
-    </section>
-  `;
-}
-
-function bindPremiumGroupingPaywallAction(){
-  const button = modelsListEl?.querySelector('[data-action="subscribe-premium-grouping"]');
-  if (!button || button.dataset.bound === '1') return;
-  button.dataset.bound = '1';
-  button.addEventListener('click', () => {
-    if (typeof window.startSubscriptionCheckout === 'function'){
-      window.startSubscriptionCheckout();
-      return;
-    }
-    if (typeof window.openSubscriptionLogin === 'function'){
-      window.openSubscriptionLogin(uiText('auth.signInToSubscribe', 'Inicia sesión o crea una cuenta para suscribirte.'));
-    }
-  });
 }
 
 function syncLibraryViewControls(){
@@ -7781,10 +7037,6 @@ async function applyAtlas_handleGroupingModeChange(nextMode){
     renderModelInfo(null);
     renderModelsList();
     resetRightPanelToTop();
-    if (!hasPremiumGroupingAccess()){
-      renderTagFiltersPanel();
-      return;
-    }
     await Promise.all([
       ensureAllSchoolsLoadedForGrouping(),
       loadTagsIndex()
@@ -7794,13 +7046,6 @@ async function applyAtlas_handleGroupingModeChange(nextMode){
     renderTagFiltersPanel();
     renderModelsList();
     renderModelInfo(null);
-    return;
-  }
-
-  if ((groupingMode === 'dimension' || groupingMode === 'process') && !hasPremiumGroupingAccess()){
-    renderModelInfo(null);
-    renderModelsList();
-    resetRightPanelToTop();
     return;
   }
 
@@ -7873,12 +7118,6 @@ async function applyAtlas_handleGroupingTargetChange(nextTarget){
       renderSchoolInfo(currentSchool);
       renderModelsList();
     }
-    return;
-  }
-  if (['tags','dimension','process'].includes(groupingMode) && !hasPremiumGroupingAccess()){
-    renderModelInfo(null);
-    renderModelsList();
-    resetRightPanelToTop();
     return;
   }
   currentModelId = null;
@@ -8065,35 +7304,6 @@ function renderModelsList(){
     return;
   }
 
-
-  if (['tags','dimension','process'].includes(groupingMode) && !hasPremiumGroupingAccess()){
-    const lockedMeta = {
-      tags:{
-        title:'Tags',
-        label:uiText('list.crossExploration', 'Exploración transversal'),
-        color:TAG_FILTER_COLOR
-      },
-      dimension:{
-        title:uiText('network.dimensions', 'Dimensiones'),
-        label:uiText('list.dimensionClassification', 'Clasificación por dimensiones'),
-        color:'#D9AA3F'
-      },
-      process:{
-        title:uiText('network.processes', 'Procesos'),
-        label:uiText('list.processClassification', 'Clasificación por procesos'),
-        color:'#8BAA9A'
-      }
-    }[groupingMode];
-    setLeftListMeta(lockedMeta.title, uiText('list.subscriptionContent', 'contenido de suscripción'));
-    modelsListEl.style.setProperty('--schoolColor', lockedMeta.color);
-    countLine.innerHTML = `
-      <span class="count-txt">${escapeHtml(lockedMeta.label)}</span>
-      <span class="count-school">&ldquo;Premium&rdquo;</span>
-    `;
-    modelsListEl.innerHTML = renderPremiumGroupingPaywallMarkup(groupingMode);
-    bindPremiumGroupingPaywallAction();
-    return;
-  }
 
   if (groupingMode === 'tags' && !TAGS_BY_MODEL.size){
     setLeftListMeta(uiText('list.models', 'Modelos'), uiText('list.crossFilter', 'filtrado transversal'));
@@ -9180,7 +8390,6 @@ function bindNetworkLegendHandlers(){
 
 function buildNetworkOverviewHtml(){
   const grouped = getNetworkFilterGroups();
-  const accessLocked = !hasNetworkGraphAccess();
   const renderFilterChips = (groups, kind) => groups.map((s) => {
     const c = colorForSchoolLabel(s);
     const on = NETWORK_FILTER_STATE.activeSchools.has(s);
@@ -9219,7 +8428,7 @@ function buildNetworkOverviewHtml(){
           ${filterGroup('collections', uiText('library.group.collection', 'Colecciones'), grouped.collections)}
         </div>
       </div>
-      <div class="networkCanvas ${accessLocked ? 'is-access-preview' : ''}" id="networkCanvas">
+      <div class="networkCanvas" id="networkCanvas">
         <svg id="networkSvg" aria-label="${escapeHtml(uiText('network.modelsGraph', 'Red de modelos'))}"></svg>
         <div class="networkThreeMount" id="networkThreeMount" hidden></div>
         <div class="networkLoading" id="networkLoading" aria-live="polite" aria-hidden="true">
@@ -9235,16 +8444,6 @@ function buildNetworkOverviewHtml(){
           <strong>${escapeHtml(uiText('network.emptyTitle', 'No hay grupos activos'))}</strong>
           <p>${escapeHtml(uiText('network.emptyText', 'Activa al menos una escuela o colección para volver a dibujar la red.'))}</p>
         </div>
-        ${accessLocked ? `
-          <div class="networkAccessOverlay">
-            <div class="networkAccessCard">
-              <button class="mp-publicSubscribeBtn" type="button" data-action="subscribe-network-graph">${escapeHtml(uiText('network.subscribe', 'Suscribirse'))}</button>
-              <div class="networkAccessText">
-                ${escapeHtml(uiText('network.subscriptionExplanation', 'para explorar los grafos interactivos de procesos y dimensiones, filtrar escuelas y comparar afinidades entre modelos.'))}
-              </div>
-            </div>
-          </div>
-        ` : ''}
       </div>
 </div>
 `;
@@ -10951,21 +10150,6 @@ function renderNetworkGraphLazy(){
 }
 
 function bindNetworkCompactControls(){
-  const subscribeGraphBtn = document.querySelector('[data-action="subscribe-network-graph"]');
-  if (subscribeGraphBtn && subscribeGraphBtn.dataset.bound !== '1'){
-    subscribeGraphBtn.dataset.bound = '1';
-    subscribeGraphBtn.addEventListener('click', () => {
-      if (typeof window.startSubscriptionCheckout === 'function'){
-        window.startSubscriptionCheckout();
-        return;
-      }
-
-      if (typeof window.openSubscriptionLogin === 'function'){
-        window.openSubscriptionLogin(uiText('auth.signInToSubscribe', 'Inicia sesión o crea una cuenta para suscribirte.'));
-      }
-    });
-  }
-
   document.querySelectorAll('[data-network-mode-control]').forEach((button) => {
     if (button.dataset.bound === '1') return;
     button.dataset.bound = '1';
@@ -12323,138 +11507,6 @@ function bindModelInfluenceGraph(root){
   });
 }
 
-function isPublicModelView(model){
-  return !!model && (
-    model.__partial === true ||
-    model.__access === 'public' ||
-    model.__publicLoaded === true
-  );
-}
-
-function renderPublicLockedSection(label, kind = 'accordions'){
-  const accordionLabels = kind === 'practice'
-    ? [uiText('locked.accordion.techniques', 'Técnicas y procedimientos'), uiText('locked.accordion.sequences', 'Secuencias'), uiText('locked.accordion.micro', 'Microintervenciones')]
-    : kind === 'relationship'
-      ? [uiText('locked.accordion.alliance', 'Alianza terapéutica'), uiText('locked.accordion.therapistPosition', 'Posición del terapeuta'), uiText('locked.accordion.bond', 'Vínculo y colaboración')]
-      : kind === 'anatomy'
-        ? [uiText('locked.accordion.concepts', 'Conceptos clave'), uiText('locked.accordion.levels', 'Niveles')]
-        : [uiText('locked.accordion.life', 'Vida'), uiText('locked.accordion.era', 'Época'), uiText('locked.accordion.problemStyle', 'Problema y estilo')];
-
-  const influenceMock = `<div class="mp-lockedInfluenceGraph" aria-hidden="true">
-      <svg viewBox="0 0 1000 330" preserveAspectRatio="none">
-        <path d="M285 85 C390 85 390 165 500 165"/><path d="M285 165 C385 165 405 165 500 165"/><path d="M285 245 C390 245 390 165 500 165"/>
-        <path d="M500 165 C610 165 610 85 715 85"/><path d="M500 165 C610 165 610 165 715 165"/><path d="M500 165 C610 165 610 245 715 245"/>
-        <path d="M500 68 C500 90 500 118 500 132" stroke-dasharray="5 7"/>
-      </svg>
-      <span class="mp-lockedInfluenceNode is-left is-one">${escapeHtml(uiText('locked.influence.theoretical', 'Influencia teórica'))}</span>
-      <span class="mp-lockedInfluenceNode is-left is-two">${escapeHtml(uiText('locked.influence.precursor', 'Modelo precursor'))}</span>
-      <span class="mp-lockedInfluenceNode is-left is-three">${escapeHtml(uiText('locked.influence.tradition', 'Tradición clínica'))}</span>
-      <span class="mp-lockedInfluenceNode is-center">${escapeHtml(uiText('locked.influence.model', 'El modelo'))}</span>
-      <span class="mp-lockedInfluenceNode is-epistemology">${escapeHtml(uiText('locked.influence.epistemology', 'Epistemología'))}</span>
-      <span class="mp-lockedInfluenceNode is-right is-one">${escapeHtml(uiText('locked.influence.later', 'Desarrollo posterior'))}</span>
-      <span class="mp-lockedInfluenceNode is-right is-two">${escapeHtml(uiText('locked.influence.related', 'Modelo relacionado'))}</span>
-      <span class="mp-lockedInfluenceNode is-right is-three">${escapeHtml(uiText('locked.influence.current', 'Influencia actual'))}</span>
-    </div>`;
-
-  const graphsMock = `<div class="mp-lockedGraphs" aria-hidden="true">
-      <div class="mp-lockedGraphPanel">
-        <p class="mp-lockedGraphKicker">${escapeHtml(uiText('network.dimensions', 'Dimensiones'))}</p>
-        <div class="mp-lockedDimensionsBody">
-          <div class="mp-lockedDimList">
-            ${[
-              ['#c58da9','Cognici&oacute;n','30%'], ['#d9b267','Self','25%'], ['#a96e9a','Motivaci&oacute;n','15%'],
-              ['#d59d59','Conducta manifiesta','15%'], ['#9b83ae','Afecto','5%'], ['#8797aa','Atenci&oacute;n','0%'], ['#a7b18b','Sociocultural','10%']
-            ].map(([color,name,value]) => `<div class="mp-lockedDimRow"><span class="mp-lockedDimDot" style="--c:${color}"></span><span>${name}</span><span class="mp-lockedDimRule"></span><b>${value}</b></div>`).join('')}
-          </div>
-          <div class="mp-lockedDonut"></div>
-        </div>
-      </div>
-      <div class="mp-lockedGraphPanel">
-        <p class="mp-lockedGraphKicker">${escapeHtml(uiText('locked.throughProcesses', 'A través de (procesos de cambio)'))}</p>
-        <div class="mp-lockedProcessList">
-          ${[
-            ['RF','Regular cuerpo','0%','0%'], ['RE','Regular emociones','50%','50%'], ['AP','Procesar experiencia','0%','0%'],
-            ['RI','Transformar relaci&oacute;n','25%','25%'], ['N','Construir significado','100%','100%'], ['I','Configurar identidad','100%','100%'],
-            ['AG','Ejercer agencia','75%','75%'], ['R','Transformar relaciones','75%','75%']
-          ].map(([code,name,value,width]) => `<div class="mp-lockedProcessRow"><span class="mp-lockedProcessCode">${code}</span><span>${name}</span><span class="mp-lockedProcessTrack"><i class="mp-lockedProcessFill" style="--w:${width}"></i></span><b>${value}</b></div>`).join('')}
-        </div>
-      </div>
-    </div>`;
-
-  const accordionsMock = `<div class="mp-lockedMock" aria-hidden="true">
-        ${accordionLabels.map((item) => `
-          <div class="mp-lockedAccordion">
-            <span class="mp-lockedAccordionText">${escapeHtml(item)}</span>
-            <span class="mp-lockedAccordionRight"><span aria-hidden="true">&#128274;</span><span aria-hidden="true">&#9662;</span></span>
-          </div>`).join('')}
-      </div>`;
-
-  const mockHtml = kind === 'influence' ? influenceMock : kind === 'graphs' ? graphsMock : accordionsMock;
-
-  return `
-    <div class="mp-lockedSection" aria-label="${escapeHtml(uiText('locked.subscriberContent', '{label}: contenido para suscriptores', { label }))}">
-      <div class="mp-lockedSectionHead">
-        <div class="mp-lockedSectionLabel"><span class="mp-lockIcon" aria-hidden="true">&#128274;</span><span>${escapeHtml(label)}</span></div>
-        <button class="mp-lockedSubscribeBtn" type="button" data-action="subscribe-public-model">${escapeHtml(uiText('auth.subscribe', 'Suscribirse'))}</button>
-      </div>
-      ${mockHtml}
-    </div>`;
-}
-
-function renderPublicModelPreviewGate(model){
-  if (!isPublicModelView(model)) return '';
-
-  return `
-    <section class="mp-publicPreview" aria-label="${escapeHtml(uiText('locked.fullContent', 'Contenido completo bloqueado'))}">
-      <div class="mp-publicPreviewMock" aria-hidden="true">
-        <div class="mp-publicDonut">
-          <svg viewBox="0 0 220 220">
-            <circle cx="110" cy="110" r="78" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="30"/>
-            <circle cx="110" cy="110" r="78" fill="none" stroke="rgba(127,209,185,.9)" stroke-width="30" stroke-dasharray="245 490" stroke-linecap="round" transform="rotate(-90 110 110)"/>
-            <circle cx="110" cy="110" r="78" fill="none" stroke="rgba(217,170,63,.78)" stroke-width="30" stroke-dasharray="145 490" stroke-dashoffset="-250" stroke-linecap="round" transform="rotate(-90 110 110)"/>
-            <circle cx="110" cy="110" r="42" fill="rgba(255,255,255,.08)"/>
-          </svg>
-        </div>
-        <div class="mp-publicBars">
-          <div class="mp-publicBar" style="--w:88%"></div>
-          <div class="mp-publicBar" style="--w:64%"></div>
-          <div class="mp-publicBar" style="--w:78%"></div>
-          <div class="mp-publicBar" style="--w:48%"></div>
-          <div class="mp-publicBar" style="--w:71%"></div>
-        </div>
-        <div class="mp-publicDropdowns">
-          <div class="mp-publicDropdown"></div>
-          <div class="mp-publicDropdown"></div>
-          <div class="mp-publicDropdown"></div>
-        </div>
-      </div>
-      <div class="mp-publicPreviewOverlay">
-        <div class="mp-publicPreviewCard">
-          <p class="mp-publicPreviewKicker">${escapeHtml(uiText('locked.preview.kicker', 'Ficha parcial'))}</p>
-          <h3 class="mp-publicPreviewTitle">${escapeHtml(uiText('locked.preview.title', 'Desbloquea la lectura completa del modelo'))}</h3>
-          <div class="mp-publicPreviewText">
-            ${escapeHtml(uiText('locked.preview.text', 'Suscríbete para ver técnicas, procedimientos, microintervenciones, secuencias, contexto de origen y grafos interactivos. La vista gratuita mantiene una entrada parcial para orientarte.'))}
-          </div>
-          <div class="mp-publicPreviewActions">
-            <button class="mp-publicSubscribeBtn" type="button" data-action="subscribe-public-model">${escapeHtml(uiText('auth.subscribe', 'Suscribirse'))}</button>
-            <span class="mp-publicPreviewHint">${escapeHtml(uiText('locked.preview.price', '9,90 €/mes · beta privada'))}</span>
-          </div>
-        </div>
-      </div>
-    </section>`;
-}
-
-function markModelAsPublicView(model){
-  if (!model || typeof model !== 'object') return model;
-  return {
-    ...model,
-    __fullLoaded: false,
-    __publicLoaded: true,
-    __partial: true,
-    __access: 'public'
-  };
-}
-
     // =========================================================
     // 4) Render ficha de modelo (sin procesos/mjps)
     // =========================================================
@@ -12720,20 +11772,19 @@ function appendRelatedModels(m){
   // contadores
 const nInflu = Array.isArray(m.influencias) ? m.influencias.filter(Boolean).length : 0;
 const nRefs  = Array.isArray(m.refs) ? m.refs.filter(Boolean).length : 0;
-const isPublicRender = isPublicModelView(m);
-const nTech  = !isPublicRender && Array.isArray(m.tecnicas) ? m.tecnicas.filter(Boolean).length : 0;
-const nProc  = !isPublicRender && Array.isArray(m.procedimientos) ? m.procedimientos.filter(Boolean).length : 0;
-const nMicro = !isPublicRender && Array.isArray(m.micros) ? m.micros.filter(Boolean).length : 0;
-const nSeq   = !isPublicRender && Array.isArray(m.secuencias) ? m.secuencias.filter(Boolean).length : 0;
+const nTech  = Array.isArray(m.tecnicas) ? m.tecnicas.filter(Boolean).length : 0;
+const nProc  = Array.isArray(m.procedimientos) ? m.procedimientos.filter(Boolean).length : 0;
+const nMicro = Array.isArray(m.micros) ? m.micros.filter(Boolean).length : 0;
+const nSeq   = Array.isArray(m.secuencias) ? m.secuencias.filter(Boolean).length : 0;
 const nIdeas = Array.isArray(m.ideasPrincipales) ? m.ideasPrincipales.filter(Boolean).length : 0;
 const nConcepts = Array.isArray(m.conceptosClave) ? m.conceptosClave.filter(Boolean).length : 0;
 
   // alianza/neimeyer
-  const nAli = (!isPublicRender && m.alianzaModelo && typeof m.alianzaModelo === 'object')
+  const nAli = (m.alianzaModelo && typeof m.alianzaModelo === 'object')
     ? Object.entries(m.alianzaModelo).filter(([k,v]) => v && String(v).trim()).length
     : 0;
 
-  const nNei = (!isPublicRender && m.neimeyer && typeof m.neimeyer === 'object')
+  const nNei = (m.neimeyer && typeof m.neimeyer === 'object')
     ? Object.entries(m.neimeyer).filter(([k,v]) => v && String(v).trim()).length
     : 0;
   // ===== Autor con foto =====
@@ -12800,7 +11851,7 @@ const authorHTML =
     </div>
   </div>`
     : '';
-  const influenceGraphHtml = !isPublicRender ? renderInfluenceGraphShell(m) : '';
+  const influenceGraphHtml = renderInfluenceGraphShell(m);
   const influencesHtml = `<div class="mp-section mp-influences">
       <h4>${escapeHtml(uiText('fiche.influences', 'Influencias'))}</h4>
       ${sectionListInner(m.influencias, {asList:false})}
@@ -12873,13 +11924,13 @@ const authorHTML =
           </div>
         </div>
         ${funcionamientoHtml}
-        ${!isPublicRender ? renderCasoIlustrativo(m) : ''}
+        ${renderCasoIlustrativo(m)}
         <div class="ed-influences">
           <div class="ed-lineage">
             <h4>${escapeHtml(uiText('fiche.theoreticalLineage', 'Linaje teórico'))}</h4>
             <p>${escapeHtml(uiText('fiche.lineageDescription', 'De qué corrientes bebe el modelo y a qué desarrollos posteriores dio lugar.'))}</p>
           </div>
-          ${!isPublicRender ? influenceGraphHtml : renderPublicLockedSection(uiText('fiche.influenceGraph', 'Grafo de influencias'), 'influence')}
+          ${influenceGraphHtml}
         </div>
         ${renderNotaEpistemologica(m)}
         ${(mainControversiaHtml || mainDebateHtml) ? `
@@ -12912,7 +11963,7 @@ const authorHTML =
 
       ${ArquitecturaModelo(m)}
 
-      ${(isPublicRender || changeTheoryExplanation || modelHasProcessData(m) || modelHasDimensionData(m) || nConcepts || nIdeas || nNei) ? `
+      ${(changeTheoryExplanation || modelHasProcessData(m) || modelHasDimensionData(m) || nConcepts || nIdeas || nNei) ? `
       <section class="ed-chapter ed-alt" id="ed-section-anatomy" data-smh-section data-smh-label="${escapeHtml(uiText('fiche.anatomy', 'Anatomía'))}">
         <div class="ed-chap-head"><span class="ed-chap-num">02</span><div><p class="ed-chap-kicker">${escapeHtml(uiText('fiche.chapter', 'Capítulo'))}</p><h2 class="ed-chap-title">${escapeHtml(uiText('fiche.changeAnatomy', 'Anatomía del cambio'))}</h2></div></div>
         ${changeTheoryExplanation ? `<section class="ed-changeTheoryExplanation" aria-labelledby="ed-change-theory-title">
@@ -12920,29 +11971,27 @@ const authorHTML =
           <h3 id="ed-change-theory-title">${escapeHtml(uiText('fiche.howChangeOccurs', 'Cómo ocurre el cambio'))}</h3>
           <p>${escapeHtml(changeTheoryExplanation)}</p>
         </section>` : ''}
-        ${(!isPublicRender && (modelHasProcessData(m) || modelHasDimensionData(m))) ? renderGraficaProcesos(m) : ''}
-        ${isPublicRender ? renderPublicLockedSection(uiText('fiche.dimensionProcessGraphs', 'Grafos de dimensiones y procesos'), 'graphs') : ''}
-        ${isPublicRender ? renderPublicLockedSection(uiText('fiche.conceptsLevels', 'Conceptos y niveles'), 'anatomy') : ''}
+        ${(modelHasProcessData(m) || modelHasDimensionData(m)) ? renderGraficaProcesos(m) : ''}
         <div class="ed-acc">
-          ${(!isPublicRender && nConcepts) ? acc(uiText('fiche.keyConcepts', 'Conceptos clave'), nConcepts, sectionConceptsInner(m.conceptosClave), false) : ''}
+          ${nConcepts ? acc(uiText('fiche.keyConcepts', 'Conceptos clave'), nConcepts, sectionConceptsInner(m.conceptosClave), false) : ''}
           ${nIdeas ? acc(uiText('fiche.mainIdeas', 'Ideas principales'), nIdeas, sectionIdeasInner(m.ideasPrincipales), false) : ''}
           ${nNei ? acc(uiText('fiche.levels', 'Niveles'), nNei, sectionNeimeyerInner(m.neimeyer), false) : ''}
         </div>
       </section>` : ''}
 
-      ${(isPublicRender || nAli) ? `
+      ${(nAli) ? `
       <section class="ed-chapter" id="ed-section-relationship" data-smh-section data-smh-label="${escapeHtml(uiText('fiche.relationship', 'Relación'))}">
         <div class="ed-chap-head"><span class="ed-chap-num">03</span><div><p class="ed-chap-kicker">${escapeHtml(uiText('fiche.chapter', 'Capítulo'))}</p><h2 class="ed-chap-title">${escapeHtml(uiText('fiche.therapeuticRelationship', 'La relación terapéutica'))}</h2></div></div>
-        ${isPublicRender ? renderPublicLockedSection(uiText('fiche.therapeuticRelationship', 'Relación terapéutica'), 'relationship') : `<div class="ed-acc">
+        <div class="ed-acc">
           ${acc(uiText('fiche.therapeuticAlliance', 'Alianza terapéutica'), nAli, sectionAliInner(m.alianzaModelo), false)}
-        </div>`}
+        </div>
       </section>` : ''}
 
-      ${(isPublicRender || nTech || nProc || nSeq || nMicro) ? `
+      ${(nTech || nProc || nSeq || nMicro) ? `
       <section class="ed-chapter ed-alt${modelSceneUrl(m, 'practica') ? ' has-scene' : ''}" id="ed-section-practice" data-smh-section data-smh-label="${escapeHtml(uiText('fiche.practice', 'Práctica'))}">
         ${modelSceneUrl(m, 'practica') ? `<figure class="ed-scene">${modelSceneImg(modelSceneUrl(m, 'practica'), '(max-width:980px) 100vw, 75vw', 1672, 941)}${sceneCredit(false)}</figure>` : ''}
         <div class="ed-chap-head"><span class="ed-chap-num">04</span><div><p class="ed-chap-kicker">${escapeHtml(uiText('fiche.chapter', 'Capítulo'))}</p><h2 class="ed-chap-title">${escapeHtml(uiText('fiche.practice', 'La práctica'))}</h2></div></div>
-        ${isPublicRender ? renderPublicLockedSection(uiText('fiche.techniquesAndMicro', 'Técnicas y microintervenciones'), 'practice') : `<div class="ed-practiceTools">
+        <div class="ed-practiceTools">
           <div class="ed-acc">
             ${nTech ? acc(uiText('fiche.techniques', 'Técnicas'), nTech, sectionProceduresInner(m.tecnicas, { type:'tecnica', model:m }), false) : ''}
             ${nProc ? acc(uiText('fiche.techniquesProcedures', 'Técnicas y procedimientos'), nProc, sectionProceduresInner(m.procedimientos, { type:'procedimiento', model:m }), false) : ''}
@@ -12959,7 +12008,7 @@ const authorHTML =
             </div>
             ${sectionSequencesInner(m.secuencias)}
           </section>` : ''}
-        </div>`}
+        </div>
       </section>` : ''}
 
       <section class="ed-chapter" id="ed-section-sources" data-smh-section data-smh-label="${escapeHtml(uiText('fiche.sources', 'Fuentes'))}">
@@ -12973,7 +12022,7 @@ const authorHTML =
           </div>
           ${m.year ? `<div class="ed-loc-year" aria-label="${escapeHtml(uiText('fiche.modelYear', 'Año del modelo'))}">${escapeHtml(m.year)}</div>` : ''}
         </div>
-        ${!isPublicRender ? renderContextOriginSection(m, headerLifeImageUrl) : renderPublicLockedSection(uiText('fiche.extendedContext', 'Contexto ampliado'), 'context')}
+        ${renderContextOriginSection(m, headerLifeImageUrl)}
         <div class="ed-refs">
           <h4>${escapeHtml(uiText('fiche.references', 'Referencias'))}</h4>
           ${sectionListInner(m.refs, {asList:true})}
@@ -13000,19 +12049,6 @@ if (figureSection) import('/atlas/figures.js').then(({ mountFigures }) => mountF
 bindModelInfluenceGraph(modelInfoEl);
 hydrateModelInfluenceGraph(modelInfoEl, m).catch((e) => {
   console.warn('No se pudo cargar el graph de influencias:', e);
-});
-
-modelInfoEl.querySelectorAll('[data-action="subscribe-public-model"]').forEach((button) => {
-  button.addEventListener('click', () => {
-    if (typeof window.startSubscriptionCheckout === 'function'){
-      window.startSubscriptionCheckout();
-      return;
-    }
-
-    if (typeof window.openSubscriptionLogin === 'function'){
-      window.openSubscriptionLogin(uiText('auth.signInToSubscribe', 'Inicia sesión o crea una cuenta para suscribirte.'));
-    }
-  });
 });
 
 const authorImgEl = modelInfoEl.querySelector('img.mp-author-photo[data-photo-url]');
@@ -13151,8 +12187,8 @@ function renderFichaListaEspera(model){
   return `
       <section class="ed-chapter ed-listaEspera" aria-labelledby="${campoId}-titulo">
         <form class="lista-espera" data-lista-espera="ficha" data-modelo="${escapeHtml(modelId)}" data-locale="${escapeHtml(MODELOS_LOCALE)}" action="/api/subscribe-list" method="post">
-          <p class="lista-espera-titulo" id="${campoId}-titulo">${escapeHtml(uiText('waitlist.fiche.title', 'Apúntate ahora y tendrás precio de fundador cuando abra la suscripción.'))}</p>
-          <p class="lista-espera-nota">${escapeHtml(uiText('waitlist.fiche.note', 'El Atlas sigue creciendo. Déjame tu correo y te aviso cuando haya modelos nuevos y cuando abra el acceso completo.'))}</p>
+          <p class="lista-espera-titulo" id="${campoId}-titulo">${escapeHtml(uiText('waitlist.fiche.title', '¿Quieres saber cuándo hay modelos nuevos?'))}</p>
+          <p class="lista-espera-nota">${escapeHtml(uiText('waitlist.fiche.note', 'El Atlas sigue creciendo. Déjame tu correo y te aviso cuando añada fichas o herramientas.'))}</p>
           <div class="lista-espera-campos" data-lista-campos>
             <label class="visually-hidden" for="${campoId}">${escapeHtml(uiText('waitlist.emailLabel', 'Tu correo electrónico'))}</label>
             <input id="${campoId}" type="email" name="email" placeholder="${escapeHtml(uiText('waitlist.emailPlaceholder', 'tu@correo.com'))}" autocomplete="email" required />
@@ -14728,98 +13764,15 @@ async function openModel(id, options = {}){
 
     const baseModel = m;
 
-    // En modo privado se carga primero la versión pública. En abierto se
-    // solicita directamente la ficha completa, sin descargar ambas versiones.
-    let publicModel = baseModel;
-
-    try {
-      if (!PUBLIC_LIBRARY_ACCESS) publicModel = await ensureModelPublic(baseModel);
-    } catch (e) {
-      console.warn('No se pudo cargar la ficha publica:', id, e);
-      publicModel = baseModel;
-    }
-
+    // Se espera la ficha completa y se muestra directamente, sin una versión
+    // intermedia. La ficha pública solo se usa para completar coordenadas.
+    const fullModel = await ensureModelFull(baseModel);
     if (String(currentModelId) !== String(id)) return;
-    if (window.HAS_SUBSCRIPTION_ACCESS !== true){
-      publicModel = markModelAsPublicView(publicModel);
-    }
-
-    // En modo abierto no se pinta la vista parcial ni sus placeholders de
-    // suscripcion: esperamos la ficha completa y la mostramos directamente.
-    if (PUBLIC_LIBRARY_ACCESS){
-      const fullModel = await ensureModelFull(publicModel);
-      if (String(currentModelId) !== String(id)) return;
-      if (!hasGeneratedModelFallback(id) || hasInteractiveFicheDetails(fullModel)){
-        paintModel(fullModel);
-        setModelSeo(fullModel);
-      }
-      endModelInfoPending(id);
-      if (window.__SMH) window.__SMH.rescan();
-      infoFadeIn();
-      return;
-    }
-
-    // 2) Pintar la version publica.
-    if (!hasGeneratedModelFallback(id) || hasInteractiveFicheDetails(publicModel)){
-      paintModel(publicModel);
-      setModelSeo(publicModel);
+    if (!hasGeneratedModelFallback(id) || hasInteractiveFicheDetails(fullModel)){
+      paintModel(fullModel);
+      setModelSeo(fullModel);
     }
     endModelInfoPending(id);
-    infoFadeIn();
-
-    if (window.__SMH) {
-      window.__SMH.rescan();
-    }
-
-    // 3) Intentar cargar la version completa privada.
-    // Si no hay sesion/suscripcion, se quedara la publica.
-    const fullPromise = window.HAS_SUBSCRIPTION_ACCESS === true
-      ? ensureModelFull(publicModel)
-      : Promise.resolve(publicModel);
-
-    // Si el modelo completo llega muy rápido, evita doble render (sin flicker)
-    const QUICK_FULL_WAIT_MS = 140;
-    let quickFull = null;
-    try{
-      quickFull = await Promise.race([
-        fullPromise,
-        new Promise(resolve => setTimeout(() => resolve(null), QUICK_FULL_WAIT_MS))
-      ]);
-    }catch(e){}
-
-    if (String(currentModelId) !== String(id)) return;
-    if (quickFull && quickFull !== baseModel && window.HAS_SUBSCRIPTION_ACCESS === true
-      && (!hasGeneratedModelFallback(id) || hasInteractiveFicheDetails(quickFull))){
-      paintModel(quickFull);
-      if (window.__SMH) window.__SMH.rescan();
-      infoFadeIn();
-      return;
-    }
-
-    // Fallback progresivo: ya se ha pintado la ficha publica.
-    // No repintar el indice minimo.
-
-    const renderFullModel = (fullModel) => {
-      if (String(currentModelId ?? '').trim() !== String(id ?? '').trim()) return;
-      if (window.HAS_SUBSCRIPTION_ACCESS !== true) return;
-      if (fullModel && fullModel !== baseModel
-        && (!hasGeneratedModelFallback(id) || hasInteractiveFicheDetails(fullModel))){
-        paintModel(fullModel);
-        if (window.__SMH) window.__SMH.rescan();
-      }
-    };
-
-    const fullModel = null;
-
-    if (fullModel){
-      renderFullModel(fullModel);
-    }else{
-      fullPromise
-        .then(renderFullModel)
-        .catch(err => console.warn('Carga tardÃ­a de modelo fallida:', id, err));
-    }
-
-    // Si el usuario ya cambió de modelo, no repintes
     if (window.__SMH) window.__SMH.rescan();
 
   }catch(err){
@@ -14855,74 +13808,6 @@ window.addEventListener('popstate', async () => {
   }
 
   resetRightPanelToTop();
-});
-
-let subscriptionAccessRenderVersion = 0;
-window.addEventListener('subscription-access-change', async (evt) => {
-  const version = ++subscriptionAccessRenderVersion;
-  const active = !!evt?.detail?.active;
-
-  if (!active){
-    GH_MODEL_CACHE.clear();
-    clearModelSessionCache();
-  }
-
-  const activeId = String(currentModelId ?? window.__CURRENT_MODEL_ID ?? '').trim();
-  if (groupingMode === 'tags'){
-    if (!active){
-      TAGS_BY_MODEL = new Map();
-      TAG_VALUES_BY_FACET = new Map();
-      TAG_FILTER_STATE.forEach((values) => values.clear());
-      TAGS_LOAD_ERROR = '';
-    }
-
-    renderTagFiltersPanel();
-    renderModelsList();
-    renderModelInfo(null);
-    if (!active) return;
-
-    await Promise.all([
-      ensureAllSchoolsLoadedForGrouping(),
-      loadTagsIndex()
-    ]).catch((error) => {
-      console.warn('No se pudo preparar la vista Tags tras activar la suscripci\u00f3n:', error);
-    });
-
-    if (version !== subscriptionAccessRenderVersion || groupingMode !== 'tags' || !hasPremiumGroupingAccess()) return;
-    renderTagFiltersPanel();
-    renderModelsList();
-    renderModelInfo(null);
-    return;
-  }
-
-  if (groupingMode === 'dimension' || groupingMode === 'process'){
-    syncGroupingTargetOptions();
-    renderModelsList();
-    renderModelInfo(null);
-    if (!active) return;
-
-    await ensureModelsHydratedForGrouping();
-    if (version !== subscriptionAccessRenderVersion || !['dimension','process'].includes(groupingMode) || !hasPremiumGroupingAccess()) return;
-    renderModelsList();
-    renderModelInfo(null);
-    return;
-  }
-
-  if (groupingMode === 'network'){
-    renderModelsList();
-    renderModelInfo(null);
-    return;
-  }
-
-  if (!activeId) return;
-
-  try{
-    await openModel(activeId, { updateUrl:false });
-  }catch(e){
-    console.warn('No se pudo refrescar la ficha tras cambiar el acceso:', activeId, e);
-  }
-
-  if (version !== subscriptionAccessRenderVersion) return;
 });
 
 function resetRightPanelToTop(){
@@ -15050,7 +13935,6 @@ if(window.IS_EMBED){
 // Adapter boundary: new Atlas views share the legacy catalog and ficha.
 function getAtlasFilteredModels(){
   const mode = groupingMode === 'network' ? listGroupingMode : groupingMode;
-  if (['tags','dimension','process'].includes(mode) && !hasPremiumGroupingAccess()) return [];
   return applyGroupingFilterAndSort(baseListByGroupingMode(mode), mode)
     .filter(model => !modelSearchQuery || modelMatchesSearch(model, modelSearchQuery));
 }
@@ -15085,12 +13969,12 @@ const atlasLibrary = {
     const key = String(indexModelId(id) || id);
     return getAllModelsPool().find(model => String(model?.id ?? '').trim() === key) || null;
   },
-  // Ficha con el mismo acceso, caché e idioma que al abrirla en su panel.
+  // Ficha con la misma caché e idioma que al abrirla en su panel.
   fullModel: async id => {
     await ensureAllSchoolsLoadedForGrouping();
     const base = atlasLibrary.findModel(id);
     if (!base) return null;
-    return window.HAS_SUBSCRIPTION_ACCESS === true ? ensureModelFull(base) : ensureModelPublic(base);
+    return ensureModelFull(base);
   },
   changeProfile: model => ({ dimensions: dimensionProfile(getModelDimensionMap(model), model), processes: processProfile(model) }),
   processLevels: () => PROCESS_LEVELS.map((_, level) => processLevelName(level)),
@@ -15128,7 +14012,6 @@ const atlasLibrary = {
     if (['school', 'collection', 'epistemology'].includes(groupingMode)) renderSchoolInfo(currentSchool);
     else renderModelInfo(null);
   },
-  tagsAvailable: hasPremiumGroupingAccess,
   tagTargetLabel,
   tagColor: TAG_FILTER_COLOR,
   groupOf: id => getAllModelsPool().find((model) => String(model.id) === String(id))?.grupo || '',
