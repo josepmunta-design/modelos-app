@@ -1,15 +1,15 @@
 import { modelYear } from '../data.js';
 import { text, escapeHtml, loadAsset } from '../ui.js';
-import { arrange, LANDMARKS, pick, readSchools, schoolIdOf, toggleSchool } from './chronology-layout.js';
+import { arrange, LANDMARKS, pick, readSchools, toggleSchool } from './chronology-layout.js';
+import { authorsOf, createSchools, firstAuthor, plainClick, stillSize as size } from './schools.js';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-const plainClick = event => !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button);
-const size = (still, name) => still.replace(/-s\.webp$/, name ? `-${name}.webp` : '.webp');
 
 // La historia de la psicoterapia de arriba abajo: un eje, las fotos a los lados
 // y las obras mayores a todo el ancho. Detrás, la luz de la foto que se mira.
 export async function createView(host, { data, library, select, setSchools, clearFilters }) {
   await Promise.all([loadAsset('/atlas/views/chronology.css', 'style'), library.stillsReady()]);
+  const { idOf, nameOf, ...tools } = createSchools(library), schoolPicker = tools.picker();
   host.innerHTML = `
     <div class="chron-glow" aria-hidden="true"><img alt=""><img alt=""></div>
     <div class="chron-scroll" tabindex="-1">
@@ -18,7 +18,7 @@ export async function createView(host, { data, library, select, setSchools, clea
         <div class="chron-hero-copy">
           <h1 id="chronTitle">${text('Cronología', 'Timeline')}</h1>
           <p class="chron-lead" role="status"></p>
-          <div class="chron-filter"><p>${text('Elige una o varias escuelas', 'Choose one or more schools')}</p><div class="chron-schools" role="group" aria-label="${text('Escuelas', 'Schools')}"></div></div>
+          <div class="chron-filter"><p>${text('Elige una o varias escuelas', 'Choose one or more schools')}</p><div class="school-chips" role="group" aria-label="${text('Escuelas', 'Schools')}"></div></div>
         </div>
         <p class="chron-hero-note"></p>
       </section>
@@ -26,23 +26,17 @@ export async function createView(host, { data, library, select, setSchools, clea
       <p class="chron-end"><button type="button" data-top>${text('Volver al principio', 'Back to the beginning')}</button></p>
     </div>
     <div class="chron-bar" inert>
-      <details class="chron-picker"><summary><span></span></summary><div class="chron-schools" role="group" aria-label="${text('Escuelas', 'Schools')}"></div></details>
+      ${schoolPicker}
       <p class="chron-count"></p>
       <label class="chron-jump"><span class="visually-hidden">${text('Ir a la década', 'Go to decade')}</span><select></select></label>
     </div>
     <nav class="chron-rail" aria-label="${text('Décadas', 'Decades')}"></nav>`;
   const $ = selector => host.querySelector(selector);
   const scroller = $('.chron-scroll'), hero = $('.chron-hero'), body = $('.chron-body'), decadesHost = $('.chron-decades');
-  const bar = $('.chron-bar'), picker = $('.chron-picker'), rail = $('.chron-rail'), jump = $('.chron-jump select'), now = $('.chron-now');
+  const bar = $('.chron-bar'), picker = $('.school-picker'), rail = $('.chron-rail'), jump = $('.chron-jump select'), now = $('.chron-now');
   const glow = [...host.querySelectorAll('.chron-glow img')];
 
-  const ids = new Map();
-  const idOf = grupo => { if (!ids.has(grupo)) ids.set(grupo, schoolIdOf(library, grupo)); return ids.get(grupo); };
-  const schoolLinks = [...document.querySelectorAll('#librarySchools .library-school')];
-  const nameOf = grupo => schoolLinks.find(link => link.dataset.librarySchool === idOf(grupo))?.querySelector('.library-school-name')?.textContent || library.schoolLabel(grupo);
   const color = model => escapeHtml(library.color(model.grupo));
-  const people = model => String(model.autores || '').split(';').map(name => name.trim()).filter(Boolean);
-  const authors = model => { const all = people(model); return all.length > 2 ? `${all[0]} ${text('y otros', 'and others')}` : all.join(text(' y ', ' and ')); };
   const link = model => `href="${escapeHtml(library.pathOf(model.id))}" data-id="${escapeHtml(model.id)}"`;
   const modelCount = n => `${n} ${n === 1 ? text('modelo', 'model') : text('modelos', 'models')}`;
   const notice = text('Imagen recreada con IA', 'AI-recreated image');
@@ -56,10 +50,10 @@ export async function createView(host, { data, library, select, setSchools, clea
   };
   function card({ model, wide, side, row }) {
     const still = library.stillOf(model), year = modelYear(model) ?? '';
-    const facts = [authors(model), library.cityLabel(model.ciudad)].filter(Boolean).map(value => `<span>${escapeHtml(value)}</span>`).join('');
+    const facts = [authorsOf(model), library.cityLabel(model.ciudad)].filter(Boolean).map(value => `<span>${escapeHtml(value)}</span>`).join('');
     const copy = `<span class="chron-year">${year}</span><span class="chron-copy"><small class="chron-school">${escapeHtml(nameOf(model.grupo))}</small><strong>${escapeHtml(model.label)}</strong><small class="chron-facts">${facts}</small></span>`;
     if (wide) return `<li class="chron-item is-wide" style="--schoolColor:${color(model)};--row:${row}"><a ${link(model)}><span class="chron-photo">${wideImage(model)}</span><span class="chron-text">${copy}<q class="chron-quote" hidden></q></span></a><small class="chron-notice">${notice}</small></li>`;
-    return `<li class="chron-item" data-side="${side}" style="--schoolColor:${color(model)};--row:${row}"><a ${link(model)}><span class="chron-photo">${still ? `<img src="${escapeHtml(still)}" width="640" height="360" alt="" loading="lazy" decoding="async">` : `<b aria-hidden="true">${escapeHtml(people(model)[0]?.split(' ').pop() || model.label)}</b>`}</span><span class="chron-text">${copy}</span></a></li>`;
+    return `<li class="chron-item" data-side="${side}" style="--schoolColor:${color(model)};--row:${row}"><a ${link(model)}><span class="chron-photo">${still ? `<img src="${escapeHtml(still)}" width="640" height="360" alt="" loading="lazy" decoding="async">` : `<b aria-hidden="true">${escapeHtml(firstAuthor(model).split(' ').pop() || model.label)}</b>`}</span><span class="chron-text">${copy}</span></a></li>`;
   }
   function decade({ decade: year, gap, schools: shares, models: list, items }) {
     const total = list.length, name = year ?? text('Sin fecha', 'Undated');
@@ -70,8 +64,6 @@ export async function createView(host, { data, library, select, setSchools, clea
         <div class="chron-decade-head"><h2 id="chron-${year ?? 'none'}" tabindex="-1">${name}</h2><p>${modelCount(total)}</p>${parts}${legend}</div>
         <ol>${items.map(card).join('')}</ol></section>`;
   }
-  const button = ({ grupo, id, count }) => `<button type="button" data-school="${escapeHtml(id)}" aria-pressed="${selected.includes(id)}" style="--schoolColor:${escapeHtml(library.color(grupo))}">${escapeHtml(nameOf(grupo))} <small>${count}</small></button>`;
-
   function render({ base, filter }) {
     const { decades, range } = arrange(models, model => LANDMARKS.has(String(model.id)) || LANDMARKS.has(library.publicId(model.id)));
     const first = models.find(model => modelYear(model) !== null && library.stillOf(model)) || models[0];
@@ -83,16 +75,9 @@ export async function createView(host, { data, library, select, setSchools, clea
       heroImage.innerHTML = first ? wideImage(first, true) : '';
     }
     $('.chron-hero-note').innerHTML = first && library.stillOf(first) ? `<a ${link(first)}>${modelYear(first) ?? ''} · ${escapeHtml(first.label)}</a> <small>${notice}</small>` : '';
-    const buttons = `${filter ? `<button type="button" data-clear aria-label="${escapeHtml(text(`Quitar el filtro ${filter}`, `Remove the filter ${filter}`))}">${escapeHtml(filter)} <small>×</small></button>` : ''}<button type="button" data-school="" aria-pressed="${!selected.length}">${text('Todas', 'All')} <small>${base.length}</small></button>${schools.map(button).join('')}`;
-    host.querySelectorAll('.chron-schools').forEach(group => {
-      // El botón pulsado se repinta: conserva el foco del teclado.
-      const focused = group.contains(document.activeElement) ? document.activeElement.dataset.school : null;
-      group.innerHTML = buttons;
-      if (focused !== null) group.querySelector(`[data-school="${CSS.escape(focused || '')}"]`)?.focus({ preventScroll: true });
-    });
-    const names = selected.map(id => nameOf(schools.find(school => school.id === id)?.grupo));
-    picker.querySelector('summary span').textContent = !names.length ? text('Todas las escuelas', 'All schools') : names.length > 2 ? `${names.length} ${text('escuelas', 'schools')}` : names.join(text(' y ', ' and '));
-    picker.style.setProperty('--schoolColor', names.length === 1 ? library.color(schools.find(school => school.id === selected[0]).grupo) : '');
+    const state = { schools, selected, total: base.length, filter };
+    host.querySelectorAll('.school-chips').forEach(group => tools.fill(group, tools.chips(state)));
+    tools.label(picker, state);
     $('.chron-count').textContent = modelCount(models.length);
     decadesHost.innerHTML = decades.map(decade).join('');
     const most = Math.max(1, ...decades.map(item => item.models.length));
@@ -219,18 +204,14 @@ export async function createView(host, { data, library, select, setSchools, clea
     else if (target.matches('[data-top]')) { go(0); scroller.focus({ preventScroll: true }); }
   });
   jump.addEventListener('change', () => goDecade(jump.value));
-  document.addEventListener('pointerdown', event => { if (picker.open && !picker.contains(event.target)) picker.open = false; });
-  picker.addEventListener('keydown', event => { if (event.key === 'Escape' && picker.open) { event.stopPropagation(); picker.open = false; picker.querySelector('summary').focus(); } });
+  tools.bindPicker(picker);
 
   return {
     update(_, state) {
       // La búsqueda o el tag que se traían de la Lista también acotan la historia.
       const filter = state.query ? `«${state.query}»` : state.group === 'tags' && state.target ? library.tagTargetLabel(state.target) : '';
-      const base = filter ? data.filtered() : data.models(), counts = new Map();
-      for (const model of base) { const id = idOf(model.grupo); if (id) counts.set(id, { id, grupo: model.grupo, count: (counts.get(id)?.count || 0) + 1 }); }
-      const order = schoolLinks.map(item => item.dataset.librarySchool), place = id => { const at = order.indexOf(id); return at < 0 ? 99 : at; };
-      const available = [...counts.values()].sort((a, b) => place(a.id) - place(b.id));
-      const wanted = readSchools(state.schools).filter(id => counts.has(id));
+      const base = filter ? data.filtered() : data.models(), available = tools.available(base);
+      const wanted = readSchools(state.schools).filter(id => available.some(school => school.id === id));
       const chosen = pick(base, wanted, idOf);
       const next = `${filter}|${wanted}|${base.length}|${chosen.map(model => model.id).join()}`;
       if (next === signature) return;

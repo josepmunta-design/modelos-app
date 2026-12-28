@@ -51,6 +51,10 @@ Las portadas y bibliotecas anteriores se conservan, sin publicar, en `backups/`.
 - `public/atlas/views/chronology.js` y `.css`: la Cronología a pantalla completa.
   `chronology-layout.js` coloca las fotos y decide cuáles van a todo el ancho
   (`LANDMARKS`, elegidas a mano). Sin DOM, con pruebas.
+- `public/atlas/views/network.js` y `.css`: la Red de afinidades por planos.
+  `affinity-layout.js` tiene su matemática, sin DOM y con pruebas; `CLASSIC` guarda las
+  constantes físicas de la red original. `schools.js` es el selector de escuelas que
+  comparten la Red y la Cronología.
 - `public/atlas/views/genealogy.js`: elige entre las dos formas de ver la
   Genealogía, por planos o en el lienzo con zoom, y lleva de una a otra lo que
   se estaba mirando.
@@ -156,6 +160,26 @@ incluye las epistemologías, que tampoco están en la Lista.
 - La frase de las fotos anchas se pide a la ficha pública al acercarse; en inglés
   solo aparece si está traducida.
 
+## Red de afinidades
+
+La distancia es lo que se lee: cerca quiere decir parecido. El color es siempre la escuela.
+
+- El cielo: todos los modelos entre los ocho procesos (o dimensiones), colocados con la
+  física de la red original. Más cerca de uno, más lo trabaja.
+- Escuelas frente a frente, con dos a seis elegidas: los polos son ellas. Cada escuela es el
+  reparto medio de sus modelos (`versus`). Con dos, la posición horizontal es la medida
+  exacta: el centro es la misma distancia a ambas medias; la física solo ordena en vertical.
+  Con foto, los que más se acercan a otra escuela y el proceso que los acerca. «Entre
+  procesos» devuelve esas mismas escuelas al cielo.
+- Un proceso: los modelos que más parte de su trabajo le dedican, en órbitas medidas.
+- Un modelo: sus afines. La escala es fija (de 100 % a 70 % en procesos, a 60 % en
+  dimensiones), así que un modelo aislado se ve aislado. El ángulo es orientativo.
+- Las prácticas de «Fronteras» no se ofrecen como afines de una terapia: perfil parecido
+  no es equivalencia. Aparecen al elegir esa escuela o uno de sus modelos.
+- La ficha se abre entera con `origin: 'network'`; su tira son los afines.
+- «Red completa» (`net=full`) es la red original (`renderNetworkGraph`), sin tocar. Se
+  conserva a propósito; «Por planos» vuelve a la nueva.
+
 ## Estado y compatibilidad
 
 Ejemplo: `/modelos/?view=map&group=school&target=Humanista&open=<id>`.
@@ -169,7 +193,10 @@ Ejemplo: `/modelos/?view=map&group=school&target=Humanista&open=<id>`.
 - Algunas fichas tienen un id en el índice de escuelas y otro en su página
   (`logoterapia-1940` / `logoterapia-frankl-1926`). `manifest.ids` los relaciona;
   en las direcciones se usa siempre el de la página.
-- `schools`: escuelas a la vista en la Cronología, separadas por comas. Vacío, todas.
+- `schools`: escuelas a la vista en la Cronología y la Red, separadas por comas. Vacío, todas.
+- `net`: plano de la Red. Vacío, el cielo o las escuelas elegidas frente a frente; `axes`, las
+  escuelas elegidas entre los procesos; `zone:<proceso>`, `model:<id>` o `full`, la original.
+- `by=dimension`: la Red compara dimensiones en vez de procesos.
 - `tree`: qué se mira en la Genealogía. Vacío, todos los árboles; `school:<grupo>`,
   `model:<id>` o `lineage:<id>`, un plano; `canvas`, el lienzo con zoom. Cada paso
   entra en el historial, así que «atrás» vuelve al plano anterior.

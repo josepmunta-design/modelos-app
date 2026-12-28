@@ -1,4 +1,5 @@
 import { text, escapeHtml } from './ui.js';
+import { FRONTIER, nearest, offered } from './views/affinity-layout.js';
 import { pick, readSchools, schoolIdOf } from './views/chronology-layout.js';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -50,6 +51,13 @@ export function createReel({ library, panel, openModel, close }) {
       if (found.some(item => idOf(item) === current)) {
         return { name: state.query ? `«${state.query}»` : library.tagTargetLabel(state.target), color: library.tagColor, models: [...found].sort(byYear) };
       }
+    }
+    // Desde la Red, primero el modelo del centro y después sus afines, del más al menos.
+    const [plane, focus] = (state.origin === 'network' && state.net || '').split(/:(.*)/);
+    if (plane === 'model') {
+      const kind = state.by === 'dimension' ? 'dimension' : 'process', { rows } = library.affinity(kind), row = rows.find(item => item.id === focus);
+      const models = row ? [row.model, ...nearest(kind, row, offered(rows, row.model.grupo === FRONTIER), 13).map(item => item.row.model)] : [];
+      if (models.some(item => idOf(item) === current)) return { name: `${text('Afines a', 'Closest to')} ${row.model.templabel || row.model.label}`, color: library.color(model.grupo), models };
     }
     const route = library.routeForSchool(model.grupo);
     return { name: schoolLink(schoolOf(model))?.querySelector('.library-school-name').textContent || library.schoolLabel(model.grupo), color: library.color(model.grupo), models: route ? library.modelsOf(route) : [model] };

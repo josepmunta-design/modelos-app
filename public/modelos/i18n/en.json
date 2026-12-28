@@ -84,6 +84,7 @@
   ,"list.orderedByYear": "ordered by year"
   ,"list.crossFilter": "cross-category filtering"
   ,"list.chooseGraphMode": "choose graph mode"
+  ,"network.byLevels": "By levels"
   ,"network.processes": "Processes"
   ,"network.processesDescription": "Process similarity only"
   ,"network.dimensions": "Dimensions"

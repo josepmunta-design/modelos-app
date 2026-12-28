@@ -29,13 +29,15 @@ export function readRoute(url) {
     modelId: params.get('open') || modelIdFromPath(parsed),
     tree: params.get('tree') || '',
     schools: params.get('schools') || '',
+    net: params.get('net') || '',
+    by: params.get('by') || '',
     schoolId,
   };
 }
 
 export function routeUrl(url, state, libraryPath = '/modelos/', schoolPath = '') {
   const next = new URL(url, 'https://atlas.local');
-  for (const key of ['view', 'group', 'target', 'q', 'open', 'school', 'schools', 'tree']) next.searchParams.delete(key);
+  for (const key of ['view', 'group', 'target', 'q', 'open', 'school', 'schools', 'tree', 'net', 'by']) next.searchParams.delete(key);
   // En la lista, una ficha abierta tiene su propia dirección: es la canónica,
   // la que se comparte y la que Google conoce. Los filtros de los que venía el
   // lector viajan en history.state (ver atlas.js), no en la URL.
@@ -43,8 +45,8 @@ export function routeUrl(url, state, libraryPath = '/modelos/', schoolPath = '')
     next.pathname = libraryPath + encodeURIComponent(state.modelId);
     return next.pathname + next.search + next.hash;
   }
-  // La Cronología lleva sus propias escuelas, una o varias.
-  const ownSchools = state.view === 'chronology';
+  // La Cronología y la Red llevan sus propias escuelas, una o varias.
+  const ownSchools = state.view === 'chronology' || (state.view === 'network' && state.net !== 'full');
   if (ownSchools && state.group === 'school') { schoolPath = ''; state = { ...state, group: DEFAULT_GROUP, target: '' }; }
   next.pathname = schoolPath || libraryPath;
   // La URL limpia ya es la lista. Solo las otras perspectivas necesitan indicar
@@ -58,6 +60,9 @@ export function routeUrl(url, state, libraryPath = '/modelos/', schoolPath = '')
   if (state.modelId) next.searchParams.set('open', state.modelId);
   // Genealogía: `school:…`, `model:…`, `lineage:…` o `canvas`. Vacío, todos los árboles.
   if (state.view === 'genealogy' && state.tree) next.searchParams.set('tree', state.tree);
+  // Red: `zone:…`, `model:…` o `full`, la red original. Vacío, el cielo entero.
+  if (state.view === 'network' && state.net) next.searchParams.set('net', state.net);
+  if (state.view === 'network' && state.by) next.searchParams.set('by', state.by);
   if (ownSchools && state.schools) next.searchParams.set('schools', state.schools);
   return next.pathname + next.search.replace(/%2C/g, ',') + next.hash;
 }
@@ -65,7 +70,7 @@ export function routeUrl(url, state, libraryPath = '/modelos/', schoolPath = '')
 // A small synchronous store. Transient view state (zoom/scroll/year) stays in
 // the mounted view; URL state is the common, shareable exploration context.
 export function createStore(initial) {
-  let state = Object.freeze({ view: 'list', group: DEFAULT_GROUP, target: '', query: '', modelId: '', tree: '', schools: '', schoolId: '', ...initial });
+  let state = Object.freeze({ view: 'list', group: DEFAULT_GROUP, target: '', query: '', modelId: '', tree: '', schools: '', net: '', by: '', schoolId: '', ...initial });
   const listeners = new Set();
   return {
     get: () => state,

@@ -84,6 +84,7 @@
   ,"list.orderedByYear": "ordenados por año"
   ,"list.crossFilter": "filtrado transversal"
   ,"list.chooseGraphMode": "elige modo del grafo"
+  ,"network.byLevels": "Por planos"
   ,"network.processes": "Procesos"
   ,"network.processesDescription": "Solo similitud por procesos"
   ,"network.dimensions": "Dimensiones"

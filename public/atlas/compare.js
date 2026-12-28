@@ -46,6 +46,8 @@ export function initComparison(doc, win) {
       void open(ID.test(id) ? [id] : [], trigger);
     });
   });
+  // Otras vistas piden comparar dos modelos sin conocer el comparador.
+  doc.addEventListener('atlas:compare', event => { void open(event.detail.pair.filter(id => ID.test(id)), event.detail.trigger); });
   const shared = comparisonPair(win.location.search);
   if (shared.length) void open(shared);
 }

@@ -188,7 +188,7 @@ export function createComparison({ doc, win, english, base }) {
   /* ---------- Portada: los dos modelos ---------- */
 
   async function cover(image, item) {
-    const model = { id: item.id, autores: item.authors };
+    const model = { id: library.indexId(item.id), autores: item.authors };
     await win.ensureVidaImageIndexPromise?.();
     let url = win.getValidatedModelHeaderLifeImageUrl?.(model);
     if (!url && image.isConnected) {
