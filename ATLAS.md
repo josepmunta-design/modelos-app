@@ -1,7 +1,7 @@
 # Atlas de la psicoterapia
 
 La Lista (`/modelos/`, y `/en/models/` en inglés) es la página de inicio del
-Atlas: `/` redirige a ella. Red de afinidades, Mapamundi y Genealogía son otras
+Atlas: `/` redirige a ella. Cronología, Red de afinidades, Mapamundi y Genealogía son otras
 formas de ver la misma selección, dentro del mismo documento.
 
 Las portadas y bibliotecas anteriores se conservan, sin publicar, en `backups/`.
@@ -48,6 +48,9 @@ Las portadas y bibliotecas anteriores se conservan, sin publicar, en `backups/`.
 - `public/atlas/atlas.css`: cabecera, distribución adaptable y estilos de vistas.
 - `public/atlas/profile.css`: ajustes de listas y ficha; las reglas editoriales
   responden al ancho del contenedor `atlas-profile`, también en paneles de escritorio.
+- `public/atlas/views/chronology.js` y `.css`: la Cronología a pantalla completa.
+  `chronology-layout.js` coloca las fotos y decide cuáles van a todo el ancho
+  (`LANDMARKS`, elegidas a mano). Sin DOM, con pruebas.
 - `public/atlas/views/genealogy.js`: elige entre las dos formas de ver la
   Genealogía, por planos o en el lienzo con zoom, y lleva de una a otra lo que
   se estaba mirando.
@@ -103,7 +106,7 @@ enseña la escuela del modelo, o la búsqueda o el tag de los que viene el lecto
 «Otros modelos» abre el índice de todas las escuelas sin salir de la ficha. Al
 elegir un fotograma, `reel.fly` lo hace crecer hasta ser la portada: es la misma
 foto, y tapa la espera hasta `atlas:profile-ready`. Con movimiento reducido el
-cambio es directo. La columna de lista queda solo para «Cronología».
+cambio es directo.
 
 - Cada escuela tiene su página, `/modelos/escuelas/<id>/`: la misma lista ya
   filtrada, con su texto (`scripts/escuelas-contenido.json`), título y canonical.
@@ -115,7 +118,8 @@ cambio es directo. La columna de lista queda solo para «Cronología».
   la cabecera o la fila de décadas, la escuela del modelo. Al cerrarla se vuelve a
   la portada, salvo que el lector haya cambiado el filtro (`origin` en el estado).
 - En la portada no se construyen ni la lista clásica ni la cronología, que están
-  tapadas: `skipHiddenList` y `skipHiddenOverview` esperan a que hagan falta.
+  tapadas. `skipHiddenList` espera a que haga falta; los resúmenes del panel
+  (`skipHiddenOverview`) solo existen ya en la ficha incrustada.
 - La ficha destacada con la que se abre la portada se elige al azar en cada visita,
   sin repetir la anterior: lo hace `PICKER` (`scripts/build-showcase.mjs`) dentro
   del HTML, antes de pedir la foto, para que solo se descargue la que se ve.
@@ -129,18 +133,34 @@ cambio es directo. La columna de lista queda solo para «Cronología».
   al cerrar la primera.
 - Al cambiar de escuela sin recargar, los textos salen de
   `generated-assets/escuelas.json`.
-- «Cronología» abre el resumen histórico que antes ocupaba el panel derecho.
 - Las fotos se publican en WebP de 1600 px como máximo, con una miniatura de
   160 px (`<hash>-t.webp`) para las tarjetas. Lo hace `sharp` en el build; si
   falta, se publican los originales y no se piden miniaturas. Las de
   `Core/imagenes/vida/` tienen además `-s.webp` (640 px) y `-m.webp` (1000 px).
 - El mapa pequeño de la ficha se carga al acercarse a él.
 
+## Cronología
+
+Se recorre hacia abajo: un eje, las fotos escalonadas a los dos lados y las obras de
+referencia a todo el ancho. La luz del fondo es la foto que se tiene delante. No
+incluye las epistemologías, que tampoco están en la Lista.
+
+- Las escuelas se suman y se quitan en la portada o en la barra. Con todas a la
+  vista, la primera que se elige queda sola. Se conserva el año que se estaba leyendo.
+- Una búsqueda o un tag traídos de la Lista también acotan la historia; se quitan
+  desde su mismo botón.
+- Una ficha se abre entera, con `origin: 'chronology'` en `history.state`: su tira va
+  por años y al cerrarla se vuelve a la foto del modelo que se estaba leyendo.
+- Las entradas usan `animation-timeline`. Donde no existe, o con movimiento
+  reducido, las fotos están ya en su sitio.
+- La frase de las fotos anchas se pide a la ficha pública al acercarse; en inglés
+  solo aparece si está traducida.
+
 ## Estado y compatibilidad
 
 Ejemplo: `/modelos/?view=map&group=school&target=Humanista&open=<id>`.
 
-- `view`: `network`, `map`, `genealogy`. Sin ella, la vista es la Lista.
+- `view`: `chronology`, `network`, `map`, `genealogy`. Sin ella, la vista es la Lista.
 - `group`, `target`, `q`: clasificación, grupo y búsqueda.
 - `open`: modelo seleccionado en Red, Mapamundi o Genealogía. En la Lista cada
   ficha usa su propia dirección, `/modelos/<id>`, y los filtros con los que se
@@ -149,6 +169,7 @@ Ejemplo: `/modelos/?view=map&group=school&target=Humanista&open=<id>`.
 - Algunas fichas tienen un id en el índice de escuelas y otro en su página
   (`logoterapia-1940` / `logoterapia-frankl-1926`). `manifest.ids` los relaciona;
   en las direcciones se usa siempre el de la página.
+- `schools`: escuelas a la vista en la Cronología, separadas por comas. Vacío, todas.
 - `tree`: qué se mira en la Genealogía. Vacío, todos los árboles; `school:<grupo>`,
   `model:<id>` o `lineage:<id>`, un plano; `canvas`, el lienzo con zoom. Cada paso
   entra en el historial, así que «atrás» vuelve al plano anterior.

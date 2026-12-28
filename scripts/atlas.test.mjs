@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore, readRoute, routeUrl } from '../public/atlas/state.js';
+import { arrange, toggleSchool } from '../public/atlas/views/chronology-layout.js';
 import { coordinates, createAtlasData, normalizeInfluences, readInfluenceNames } from '../public/atlas/data.js';
 import { forestScene, genealogyRelations, graphOf, lineage, modelScene, openingScroll, schoolScene, schoolsOf } from '../public/atlas/views/genealogy-scenes.js';
 import { layoutGenealogy } from '../public/atlas/views/genealogy-layout.js';
@@ -210,7 +211,7 @@ test('the clean library URL opens the list; every view stays addressable', () =>
   assert.equal(routeUrl('https://example.test/modelos/', { ...store.get(), view: 'map' }, '/en/models/'), '/en/models/?view=map');
   assert.equal(readRoute('/modelos/').view, 'list');
   assert.equal(readRoute('/modelos/').group, 'all');
-  for (const view of ['list', 'network', 'map', 'genealogy']) {
+  for (const view of ['list', 'chronology', 'network', 'map', 'genealogy']) {
     assert.equal(readRoute(routeUrl('/modelos/', { ...store.get(), view })).view, view);
   }
 });
@@ -232,4 +233,38 @@ test('school routes open the filtered app', () => {
   assert.equal(route.target, 'psicoanalisis');
   assert.equal(route.modelId, '');
   assert.equal(routeUrl('/modelos/escuelas/psicoanalisis/', route, '/modelos/', '/modelos/escuelas/psicoanalisis/'), '/modelos/escuelas/psicoanalisis/');
+});
+
+test('the timeline keeps its own schools in the URL, one or several', () => {
+  const state = { ...createStore({}).get(), view: 'chronology', group: 'school', target: 'Humanista', schools: 'humanista,sistemico' };
+  const url = routeUrl('https://example.test/modelos/', state, '/modelos/', '/modelos/escuelas/humanista/');
+  assert.equal(url, '/modelos/?view=chronology&schools=humanista,sistemico');
+  assert.equal(readRoute(url).schools, 'humanista,sistemico');
+  assert.equal(routeUrl(url, { ...state, view: 'list' }, '/modelos/', '/modelos/escuelas/humanista/'), '/modelos/escuelas/humanista/');
+});
+
+test('timeline schools: the first one isolates, the rest add up, none or all means everything', () => {
+  const all = ['a', 'b', 'c'];
+  assert.deepEqual(toggleSchool([], 'b', all), ['b']);
+  assert.deepEqual(toggleSchool(['b'], 'a', all), ['a', 'b']);
+  assert.deepEqual(toggleSchool(['a', 'b'], 'c', all), []);
+  assert.deepEqual(toggleSchool(['b'], 'b', all), []);
+  assert.deepEqual(toggleSchool(['b'], '', all), []);
+});
+
+test('the timeline places every model once, in order, without overlaps', () => {
+  const years = [1896, 1951, 1951, 1953, 1955, 1958, 1959, 1967, 1967, null];
+  const models = years.map((year, i) => ({ id: `m${i}`, label: `M${i}`, year, grupo: i % 2 ? 'A' : 'B', importance: i === 8 ? 3 : 1 })).reverse();
+  const { decades, range } = arrange(models, model => model.id === 'm3');
+  assert.deepEqual(range, [1896, 1967]);
+  assert.deepEqual(decades.map(item => item.decade), [1890, 1950, 1960, null]);
+  assert.equal(decades[1].gap, 55, 'El hueco entre décadas se cuenta desde el último modelo');
+  assert.deepEqual(decades.flatMap(item => item.items).map(item => item.model.id), models.map(item => item.id).reverse());
+  assert.deepEqual(decades[2].items.map(item => item.wide), [false, true], 'Sin obra de referencia, la más importante de la década');
+  for (const { items } of decades) {
+    const taken = new Set();
+    for (const { wide, side, row } of items) for (const cell of wide ? [`${row}/0`, `${row}/1`] : [`${row}/${side}`, `${row + 1}/${side}`]) {
+      assert.ok(!taken.has(cell), `${cell} ocupada dos veces`); taken.add(cell);
+    }
+  }
 });

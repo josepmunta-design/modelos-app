@@ -4179,6 +4179,8 @@ async function ensureModelPublic(m){
       file: m.file,
 
       __publicLoaded: true,
+      // Lo que se cita suelto, fuera de la ficha, no debe mezclar idiomas.
+      __publicTranslated: MODELOS_LOCALE === 'es' || !!translated,
 
       // No se marca __locale a proposito: applyModelLocaleOverlay lo usa para
       // saltarse el trabajo ya hecho, y la ficha completa necesita aplicar
@@ -7803,12 +7805,12 @@ async function openEpistemologiaComparisonModal(){
   }
 }
 
-// Los resúmenes del panel (cronología, escuela, tags) solo se ven con «Cronología»
-// abierta. En el Atlas no se construyen hasta entonces: son miles de nodos.
+// Los resúmenes del panel (escuela, tags, línea de tiempo) solo se ven en la ficha
+// incrustada. En el Atlas no se construyen: son miles de nodos.
 function skipHiddenOverview(){
   if (window.IS_EMBED) return false;
   const atlas = window.TMPS_ATLAS;
-  if (atlas ? atlas.isOverviewOpen() : !document.body.classList.contains('atlas-list-home')) return false;
+  if (!atlas && !document.body.classList.contains('atlas-list-home')) return false;
   if (!atlas?.getState().modelId) modelInfoEl.innerHTML = '';
   return true;
 }
@@ -14008,16 +14010,13 @@ const atlasLibrary = {
     await loadTagsIndex().catch((error) => console.warn('No se pudieron cargar los tags:', error));
     if (groupingMode === 'tags') renderModelsList();
   },
-  renderOverview: () => {
-    if (['school', 'collection', 'epistemology'].includes(groupingMode)) renderSchoolInfo(currentSchool);
-    else renderModelInfo(null);
-  },
   tagTargetLabel,
   tagColor: TAG_FILTER_COLOR,
   groupOf: id => getAllModelsPool().find((model) => String(model.id) === String(id))?.grupo || '',
   filters: () => ({ group: listGroupingMode, target: groupingTarget, query: modelSearchQuery }),
   color: colorForSchoolLabel,
   schoolLabel: schoolDisplayLabel,
+  cityLabel: value => value ? cityDisplayLabel(value) : '',
   loadTaxonomies: loadLocaleTaxonomies,
   influenceLabel: (name) => localeTaxonomyLabel('influencias', name),
   routeForSchool: routeStateForSchool,

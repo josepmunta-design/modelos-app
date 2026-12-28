@@ -172,13 +172,8 @@ export function createLibraryHome({ library, sidebar, showSchool, openModel, onT
       const p = document.createElement('p'); p.textContent = paragraph; return p;
     }));
   }
-  function syncButtons(state, overviewOpen) {
-    const overview = node('libraryOverviewButton'), tags = node('libraryTagsButton');
-    if (overview) {
-      overview.setAttribute('aria-pressed', String(overviewOpen));
-      overview.textContent = overviewOpen ? library.uiText('library.timelineClose', 'Cerrar cronología') : library.uiText('library.timeline', 'Cronología');
-    }
-    tags?.setAttribute('aria-pressed', String(state.group === 'tags'));
+  function syncButtons(state) {
+    node('libraryTagsButton')?.setAttribute('aria-pressed', String(state.group === 'tags'));
   }
   return { sync, syncSchool, syncButtons, hasShowcase: () => !!document.querySelector('.show-rows') };
 }

@@ -1,0 +1,201 @@
+/* Cronología: la historia de arriba abajo, a pantalla completa (chronology.js).
+   Un eje central, fotos escalonadas a los dos lados y las obras mayores a todo
+   el ancho. Las entradas dependen del desplazamiento (animation-timeline): donde
+   el navegador no lo admite, o con movimiento reducido, todo está ya en su sitio. */
+
+.atlas-enabled body[data-atlas-view="chronology"] #atlasFiltersButton { display: none; }
+.atlas-view-chronology { --chron-side: max(var(--list-gutter), 116px); --chron-gap: clamp(120px, 11vw, 190px); --chron-bar: 64px; --nowColor: var(--atlas-accent); position: relative; font-family: var(--atlas-sans); }
+.chron-scroll { position: absolute; inset: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-color: color-mix(in srgb, var(--atlas-ink) 24%, transparent) transparent; scrollbar-width: thin; }
+.chron-scroll:focus { outline: 0; }
+
+/* ---- La luz de la foto que se mira ---- */
+.chron-glow { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.chron-glow img { position: absolute; top: -10%; left: -10%; width: 30%; height: 30%; object-fit: cover; filter: blur(16px) saturate(1.5); transform: scale(4); transform-origin: 0 0; opacity: 0; transition: opacity 1.4s ease; }
+.chron-glow img.is-on { opacity: .3; }
+.theme-light .chron-glow img.is-on { opacity: .2; }
+
+/* ---- Portada ---- */
+.chron-hero { --atlas-ink: #f4eee4; --atlas-muted: #cfc7bd; position: relative; display: grid; align-items: end; min-height: 100%; padding: 90px var(--list-gutter) 74px; color: var(--atlas-ink); isolation: isolate; }
+.chron-hero-image { position: absolute; z-index: -1; inset: 0; overflow: hidden; background: #0c0a0d; -webkit-mask: linear-gradient(#000 72%, transparent); mask: linear-gradient(#000 72%, transparent); }
+.chron-hero-image img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 24%; }
+.chron-hero-image::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(12, 10, 13, .9), rgba(12, 10, 13, .5) 46%, transparent 76%), linear-gradient(0deg, rgba(12, 10, 13, .92) 8%, transparent 62%); }
+.chron-hero h1 { margin: 0 0 0 -.04em; color: #fbf6ee; font: 400 clamp(76px, 15.5vw, 264px)/.8 var(--atlas-serif); letter-spacing: -.035em; }
+.chron-lead { margin: clamp(22px, 3vw, 40px) 0 0; color: #fbf6ee; font: 400 clamp(23px, 2.1vw, 34px)/1.2 var(--atlas-serif); }
+.chron-filter { margin-top: 30px; max-width: 1060px; }
+.chron-filter > p { margin: 0 0 6px; color: var(--atlas-muted); font-size: 14px; }
+.chron-hero-note { position: absolute; right: var(--list-gutter); bottom: 26px; margin: 0; display: flex; gap: 14px; align-items: baseline; font-size: 13px; }
+.chron-hero-note a { color: var(--atlas-ink); text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); text-underline-offset: 5px; }
+.chron-hero-note small { color: var(--atlas-muted); font-size: 12px; }
+
+/* ---- Escuelas: se suman y se quitan ---- */
+.chron-schools { display: flex; flex-wrap: wrap; gap: 2px 26px; }
+.chron-schools button { position: relative; padding: 9px 0 10px; border: 0; background: none; color: color-mix(in srgb, var(--atlas-ink) 86%, transparent); font: 400 21px/1.15 var(--atlas-serif); text-align: left; cursor: pointer; }
+.chron-schools button::after { content: ''; position: absolute; inset: auto 0 4px; height: 2px; background: var(--schoolColor, var(--atlas-accent)); transform: scaleX(.16); transform-origin: left; transition: transform .3s cubic-bezier(.2, .7, .2, 1); }
+.chron-schools button:is(:hover, [aria-pressed="true"]) { color: var(--atlas-ink); }
+.chron-schools button:is(:hover, [aria-pressed="true"], [data-clear])::after { transform: none; }
+.chron-schools small { margin-left: 3px; color: var(--atlas-muted); font: 12px/1 var(--atlas-sans); font-variant-numeric: tabular-nums; }
+.atlas-view-chronology :is(button, summary, select, a):focus-visible { outline: 2px solid var(--atlas-accent); outline-offset: 4px; }
+.chron-decade-head h2:focus { outline: 0; }
+
+/* ---- Barra ---- */
+.chron-bar { position: absolute; z-index: 5; inset: 0 0 auto; display: flex; align-items: center; gap: 26px; height: var(--chron-bar); padding: 0 var(--list-gutter); border-bottom: 1px solid var(--atlas-line); background: var(--atlas-bg); transform: translateY(-102%); visibility: hidden; transition: transform .35s cubic-bezier(.3, .7, .1, 1), visibility 0s .35s; }
+.is-started .chron-bar { transform: none; visibility: visible; transition-delay: 0s; }
+.chron-picker { position: relative; min-width: 0; }
+.chron-picker summary { display: flex; align-items: center; gap: 12px; padding: 8px 0; font: 400 27px/1.1 var(--atlas-serif); letter-spacing: -.01em; list-style: none; white-space: nowrap; cursor: pointer; }
+.chron-picker summary::-webkit-details-marker { display: none; }
+.chron-picker summary span { overflow: hidden; text-overflow: ellipsis; text-decoration: underline 2px var(--schoolColor, transparent); text-underline-offset: 7px; }
+.chron-picker summary::after { content: ''; flex: none; width: 7px; height: 7px; margin: 0 3px 4px 2px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform .2s; }
+.chron-picker[open] summary::after { transform: translateY(4px) rotate(225deg); }
+.chron-picker .chron-schools { position: absolute; top: calc(100% + 11px); left: -22px; display: grid; grid-template-columns: repeat(2, max-content); gap: 0 48px; max-width: calc(100vw - 32px); max-height: calc(100dvh - 190px); padding: 14px 24px 18px 22px; overflow-y: auto; border: 1px solid var(--atlas-line); border-radius: 2px; background: var(--atlas-bg); box-shadow: 0 30px 80px #000b; scrollbar-width: thin; }
+.chron-picker .chron-schools :is([data-school=""], [data-clear]) { grid-column: 1 / -1; justify-self: start; }
+.chron-count { margin: 0 auto 0 0; color: var(--atlas-muted); font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chron-jump { display: none; }
+.atlas-enabled .atlas-view-chronology .chron-jump select { width: auto !important; min-width: 78px; height: auto; margin: 0; padding: 6px 0 !important; border: 0 !important; border-bottom: 1px solid var(--atlas-line) !important; border-radius: 0; background: var(--atlas-bg) !important; box-shadow: none; color: var(--atlas-ink); font: 400 21px/1.2 var(--atlas-serif); cursor: pointer; }
+
+/* ---- Décadas, a la derecha: la barra mide cuántos modelos tiene cada una ---- */
+.chron-rail { position: absolute; z-index: 4; top: calc(var(--chron-bar) + 10px); right: 16px; bottom: 14px; display: flex; flex-direction: column; justify-content: center; opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; pointer-events: none; }
+.is-started .chron-rail { opacity: 1; visibility: visible; transition-delay: 0s; }
+.chron-rail button { flex: 0 1 34px; display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-height: 0; padding: 0 0 0 10px; border: 0; background: none; color: color-mix(in srgb, var(--atlas-ink) 72%, transparent); font: 12px/1 var(--atlas-sans); font-variant-numeric: tabular-nums; cursor: pointer; pointer-events: auto; text-shadow: 0 0 8px var(--atlas-bg), 0 0 3px var(--atlas-bg); }
+.chron-rail i { height: 2px; background: currentColor; opacity: .6; transition: height .2s, background .2s; }
+.chron-rail button:is(:hover, [aria-current]) { color: var(--atlas-ink); }
+.chron-rail button:hover i { height: 5px; }
+.chron-rail [aria-current] { font-size: 15px; font-weight: 600; }
+.chron-rail [aria-current] i { height: 5px; background: var(--atlas-accent); opacity: 1; }
+
+/* ---- Eje ---- */
+.chron-body { position: relative; padding-top: 1px; }
+/* El eje se dibuja en cada tramo de fotos y se corta en el número de la década. */
+.chron-decade ol::before, .chron-decade ol::after { content: ''; position: absolute; top: 0; left: 50%; width: 1px; height: 100%; background: color-mix(in srgb, var(--atlas-ink) 20%, transparent); }
+.chron-decade ol::after { width: 3px; height: clamp(0px, var(--done, 0px) - var(--from, 0px), 100%); margin-left: -1px; background: linear-gradient(0deg, var(--nowColor), color-mix(in srgb, var(--nowColor) 45%, transparent) 460px, color-mix(in srgb, var(--atlas-ink) 34%, transparent) 900px); }
+.chron-now { position: sticky; z-index: 3; top: calc(50% - 24px); width: 104px; height: 48px; margin: 0 auto -48px; border-block: 2px solid var(--nowColor); background: var(--atlas-bg); color: var(--atlas-ink); font: 400 38px/43px var(--atlas-serif); font-variant-numeric: lining-nums tabular-nums; text-align: center; opacity: 0; transform: scale(.8); transition: opacity .25s, transform .25s, border-color .4s; pointer-events: none; }
+.chron-now.is-on { opacity: 1; transform: none; }
+.chron-now.is-over { opacity: 0; transform: scale(.8); }
+
+/* ---- Década ---- */
+.chron-decade { position: relative; }
+.chron-decade-head { position: relative; display: grid; justify-items: center; gap: 14px; padding: clamp(80px, 10vw, 170px) var(--chron-side) clamp(56px, 6vw, 96px); text-align: center; }
+.chron-decade-head h2 { margin: 0; padding: .06em .12em .1em; color: var(--atlas-ink); font: 400 clamp(112px, 22vw, 380px)/.74 var(--atlas-serif); letter-spacing: -.045em; font-variant-numeric: lining-nums; }
+.chron-decade-head p { margin: 0; padding: 3px 16px; font: 400 24px/1.2 var(--atlas-serif); }
+.chron-shares { display: flex; gap: 2px; width: min(560px, 100%); height: 7px; }
+.chron-shares i { flex: 1 1 0; min-width: 3px; }
+.chron-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px 20px; max-width: 760px; margin: 0; padding: 4px 14px; color: color-mix(in srgb, var(--atlas-ink) 82%, transparent); font-size: 13px; list-style: none; }
+.chron-legend li::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: var(--schoolColor); }
+.chron-legend b { color: var(--atlas-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.chron-gap { position: relative; display: grid; place-items: center; height: 300px; margin: 0; }
+.chron-gap::before { content: ''; position: absolute; inset: 0 auto 0 50%; border-left: 1px dashed color-mix(in srgb, var(--atlas-ink) 46%, transparent); }
+.chron-gap span { position: relative; padding: 8px 18px; border-radius: 2px; background: var(--atlas-bg); color: var(--atlas-muted); font: 400 26px/1.2 var(--atlas-serif); }
+
+/* ---- Fotos ---- */
+.chron-decade ol { position: relative; display: grid; grid-template-columns: var(--chron-side) minmax(0, 1fr) minmax(0, 1fr) var(--chron-side); grid-auto-rows: auto; margin: 0; padding: 0 0 clamp(50px, 6vw, 100px); list-style: none; }
+.chron-item { position: relative; grid-row: var(--row) / span 2; grid-column: 2; margin-right: calc(var(--chron-gap) / 2); padding-bottom: 46px; }
+.chron-item[data-side="1"] { grid-column: 3; margin: 0 0 0 calc(var(--chron-gap) / 2); }
+.chron-item a { display: block; color: var(--atlas-ink); text-decoration: none; }
+.chron-photo { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 2px; background: color-mix(in srgb, var(--schoolColor) 26%, var(--atlas-surface)); }
+.chron-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: scale .8s cubic-bezier(.2, .6, .2, 1); }
+.chron-photo b { position: absolute; inset: auto 18px 8px; color: color-mix(in srgb, var(--atlas-ink) 60%, transparent); font: 400 clamp(38px, 5vw, 84px)/1 var(--atlas-serif); letter-spacing: -.02em; }
+.chron-item a:is(:hover, :focus-visible) .chron-photo img { scale: 1.05; }
+.chron-text { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 20px; margin-top: 16px; }
+.chron-item[data-side="0"] .chron-text { grid-template-columns: minmax(0, 1fr) auto; }
+.chron-item[data-side="0"] .chron-year { order: 1; }
+.chron-year { font: 400 clamp(38px, 3.6vw, 60px)/.86 var(--atlas-serif); letter-spacing: -.02em; font-variant-numeric: lining-nums; }
+.chron-copy { display: grid; gap: 5px; align-content: start; }
+.chron-school { color: color-mix(in srgb, var(--schoolColor) 62%, var(--atlas-ink)); font: 500 13px/1.3 var(--atlas-sans); }
+.chron-copy strong { font: 400 clamp(23px, 2vw, 32px)/1.06 var(--atlas-serif); letter-spacing: -.01em; text-wrap: balance; }
+.chron-item a:is(:hover, :focus-visible) strong { text-decoration: underline 1px; text-underline-offset: 5px; }
+.chron-facts > span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.chron-facts { display: flex; flex-wrap: wrap; gap: 0 16px; color: var(--atlas-muted); font: 14px/1.45 var(--atlas-sans); }
+/* Del año al eje: el hilo y su punto. */
+.chron-item[data-side] .chron-text::before { content: ''; position: absolute; top: 17px; left: 100%; width: calc(var(--chron-gap) / 2 - 12px); height: 1px; margin-left: 12px; background: color-mix(in srgb, var(--schoolColor) 70%, transparent); }
+.chron-item[data-side] .chron-text::after { content: ''; position: absolute; top: 12px; left: calc(100% + var(--chron-gap) / 2 - 5px); width: 11px; height: 11px; border-radius: 50%; background: var(--schoolColor); box-shadow: 0 0 0 5px var(--atlas-bg); transition: box-shadow .4s; }
+.chron-item[data-side="1"] .chron-text::before { right: 100%; left: auto; margin: 0 12px 0 0; }
+.chron-item[data-side="1"] .chron-text::after { right: calc(100% + var(--chron-gap) / 2 - 6px); left: auto; }
+.chron-item.is-now .chron-text::after { box-shadow: 0 0 0 5px var(--atlas-bg), 0 0 0 7px var(--schoolColor), 0 0 34px 10px color-mix(in srgb, var(--schoolColor) 60%, transparent); }
+
+/* ---- Obras mayores: a todo el ancho ---- */
+.chron-item.is-wide { --atlas-ink: #f4eee4; --atlas-muted: #d3cbc1; z-index: 2; grid-column: 1 / -1; grid-row: var(--row); margin: clamp(30px, 5vw, 90px) 0; padding: 0; }
+.is-wide a { position: relative; display: grid; align-items: end; height: clamp(520px, 86vh, 940px); overflow: hidden; isolation: isolate; }
+.is-wide .chron-photo { position: absolute; z-index: -1; inset: 0; aspect-ratio: auto; border-radius: 0; background: color-mix(in srgb, var(--schoolColor) 26%, #17131a); }
+.is-wide .chron-photo img { object-position: 50% 26%; }
+.is-wide .chron-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(12, 10, 13, .94), rgba(12, 10, 13, .62) 34%, transparent 72%), linear-gradient(270deg, rgba(12, 10, 13, .6), transparent 16%); }
+.is-wide .chron-text { grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 14px clamp(24px, 4vw, 70px); margin: 0; padding: 0 var(--chron-side) clamp(34px, 5vw, 72px) var(--list-gutter); }
+.is-wide .chron-year { color: #fbf6ee; font-size: clamp(96px, 15vw, 250px); line-height: .72; letter-spacing: -.045em; }
+.is-wide .chron-copy { gap: 9px; max-width: 880px; }
+.is-wide .chron-copy strong { font-size: clamp(36px, 4.4vw, 76px); line-height: .98; letter-spacing: -.02em; }
+.is-wide .chron-school { color: var(--atlas-ink); font-size: 15px; }
+.is-wide .chron-school::before { content: ''; display: inline-block; width: 30px; height: 2px; margin-right: 12px; background: var(--schoolColor); vertical-align: 4px; }
+.is-wide .chron-facts { font-size: 15px; }
+.is-wide .chron-quote { grid-column: 2; max-width: 780px; color: var(--atlas-ink); font: italic 400 clamp(19px, 1.7vw, 26px)/1.3 var(--atlas-serif); quotes: none; text-wrap: pretty; }
+.is-wide a:focus-visible { outline-offset: -6px; }
+.chron-notice { position: absolute; right: var(--chron-side); bottom: 14px; color: var(--atlas-muted); font: 12px/1.3 var(--atlas-sans); }
+
+.chron-end { position: relative; display: grid; place-items: center; margin: 0; padding: 40px 0 110px; }
+.chron-end button { padding: 10px 0; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--atlas-ink) 40%, transparent); background: none; color: var(--atlas-ink); font: 400 24px/1.2 var(--atlas-serif); cursor: pointer; }
+.chron-end button:hover { border-color: currentColor; }
+
+/* ---- Movimiento, ligado al desplazamiento ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .chron-hero-image img { animation: chron-breathe 26s ease-in-out infinite alternate; }
+  @supports (animation-timeline: view()) {
+    .chron-item[data-side] a { animation: chron-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 85%; }
+    .chron-item[data-side] .chron-photo img { inset: -9% 0; height: 118%; animation: chron-drift linear both; animation-timeline: view(); animation-range: cover; }
+    .is-wide .chron-photo { animation: chron-open linear both; animation-timeline: view(); animation-range: entry 0% entry 95%; }
+    .is-wide .chron-photo img { inset: -9% 0; height: 118%; animation: chron-drift linear both; animation-timeline: view(); animation-range: cover; }
+    .chron-decade-head h2 { animation: chron-loom linear both; animation-timeline: view(); animation-range: entry 0% cover 48%; }
+    .chron-shares { animation: chron-grow linear both; animation-timeline: view(); animation-range: entry 0% cover 34%; }
+  }
+}
+@keyframes chron-breathe { to { transform: scale(1.07); } }
+@keyframes chron-rise { from { opacity: 0; transform: translateY(90px) scale(.94); } }
+@keyframes chron-drift { from { transform: translateY(-6%); } to { transform: translateY(6%); } }
+@keyframes chron-open { from { clip-path: inset(14% 16% 0); } to { clip-path: inset(0); } }
+@keyframes chron-loom { from { opacity: 0; transform: scale(1.35); letter-spacing: .06em; } }
+@keyframes chron-grow { from { transform: scaleX(0); } }
+/* Al cambiar de escuelas, la barra y la cabecera quedan por encima de las fotos que viajan. */
+.chron-moving .atlas-header { view-transition-name: atlas-header; }
+.chron-moving .chron-bar { view-transition-name: chron-bar; }
+.chron-moving::view-transition-group(*) { animation-duration: .55s; animation-timing-function: cubic-bezier(.3, .7, .1, 1); }
+
+@media (max-width: 1100px) {
+  .atlas-view-chronology { --chron-side: var(--list-gutter); --chron-gap: 120px; }
+  .chron-rail { display: none; }
+  .chron-jump { display: block; }
+}
+/* Una sola columna: el eje pasa a la izquierda. */
+@media (max-width: 760px) {
+  .atlas-view-chronology { --chron-bar: 56px; }
+  .chron-hero { padding: 60px var(--list-gutter) 64px; }
+  .chron-hero-image::after { background: linear-gradient(0deg, rgba(12, 10, 13, .95) 34%, rgba(12, 10, 13, .55) 70%, rgba(12, 10, 13, .1)); }
+  .chron-hero-image img { height: 62%; }
+  .chron-filter { margin-top: 20px; }
+  .chron-schools { gap: 0 20px; }
+  .chron-schools button { font-size: 19px; }
+  .chron-hero-note { right: auto; left: var(--list-gutter); bottom: 20px; flex-wrap: wrap; gap: 2px 12px; }
+  .chron-bar { gap: 14px; }
+  .chron-picker { position: static; }
+  .chron-picker summary { max-width: calc(100vw - 210px); font-size: 22px; }
+  .chron-picker .chron-schools { top: 100%; right: 0; left: 0; grid-template-columns: minmax(0, 1fr); max-width: none; padding-inline: var(--list-gutter); border-width: 0 0 1px; }
+  .chron-picker .chron-schools button { justify-self: start; padding-block: 11px 12px; }
+  .chron-decade ol::before, .chron-decade ol::after { left: var(--list-gutter); }
+  .chron-now { display: none; }
+  .chron-decade-head { justify-items: start; padding: 90px var(--list-gutter) 40px calc(var(--list-gutter) + 24px); text-align: left; }
+  .chron-decade-head h2 { margin-left: -.04em; padding-inline: 0; font-size: 35vw; }
+  .chron-decade-head :is(p, .chron-legend) { padding-inline: 0; }
+  .chron-legend { justify-content: flex-start; }
+  .chron-gap { height: 220px; justify-items: start; padding-left: calc(var(--list-gutter) + 24px); }
+  .chron-gap::before { left: var(--list-gutter); }
+  .chron-gap span { padding-left: 0; }
+  .chron-decade ol { grid-template-columns: minmax(0, 1fr); }
+  .chron-item[data-side] { grid-column: 1; grid-row: auto; margin: 0 var(--list-gutter) 0 calc(var(--list-gutter) + 24px); padding-bottom: 52px; }
+  .chron-item[data-side] .chron-text { grid-template-columns: auto minmax(0, 1fr); gap: 0 16px; margin-top: 13px; }
+  .chron-item[data-side] .chron-year { order: 0; font-size: 40px; }
+  .chron-item[data-side] .chron-text::before { right: 100%; left: auto; width: 14px; margin: 0 4px 0 0; }
+  .chron-item[data-side] .chron-text::after { right: calc(100% + 18px); left: auto; }
+  .chron-copy strong { font-size: 25px; }
+  .chron-item.is-wide { grid-row: auto; margin: 10px 0 56px; }
+  .is-wide a { height: min(620px, 78vh); }
+  .is-wide .chron-photo::after { background: linear-gradient(0deg, rgba(12, 10, 13, .96) 12%, rgba(12, 10, 13, .66) 50%, transparent 82%); }
+  .is-wide .chron-text { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 0 var(--list-gutter) 42px; }
+  .is-wide .chron-year { font-size: 29vw; }
+  .is-wide .chron-quote { grid-column: 1; }
+  .chron-notice { right: auto; left: var(--list-gutter); }
+}
