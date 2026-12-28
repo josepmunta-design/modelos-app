@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore, readRoute, routeUrl } from '../public/atlas/state.js';
 import { coincidence, contrast, devoted, nearest, offered, orbit, pack, sky, versus } from '../public/atlas/views/affinity-layout.js';
+import { arc, basis, cityName, firstYear, frame, readCities, readRoutes, regionOf, turn, vector } from '../public/atlas/views/map-globe-layout.js';
 import { arrange, toggleSchool } from '../public/atlas/views/chronology-layout.js';
 import { coordinates, createAtlasData, normalizeInfluences, readInfluenceNames } from '../public/atlas/data.js';
 import { forestScene, genealogyRelations, graphOf, lineage, modelScene, openingScroll, schoolScene, schoolsOf } from '../public/atlas/views/genealogy-scenes.js';
@@ -35,7 +36,7 @@ test('map rings show school proportions and original cluster and node sizes', ()
 
 test('view changes retain classification, query and model; shared URLs round-trip', () => {
   const store = createStore({ group: 'school', target: 'Psicoanálisis', query: 'Freud', modelId: 'freud' });
-  store.set({ view: 'map' });
+  store.set({ view: 'map', place: 'flat' });
   const url = routeUrl('https://example.test/modelos/freud?theme=light', store.get());
   assert.deepEqual(readRoute(url), store.get());
   assert.match(url, /theme=light/);
@@ -319,4 +320,52 @@ test('the affinity network address keeps plane, measure and schools', () => {
   assert.deepEqual([back.net, back.by, back.schools], ['model:freud', 'dimension', 'sistemico,constructivista']);
   assert.ok(!/net=|by=/.test(routeUrl(url, { ...state, view: 'map' })));
   assert.ok(!routeUrl(url, { ...state, net: 'full' }).includes('schools='));
+});
+
+const placed = (id, ciudad, lat, lon, year, extra = {}) => ({ id, label: id, ciudad, lat, lon, year, pais: 'EE. UU.', ...extra });
+
+test('globe: one place written in two ways is one city; two places with one name are two', () => {
+  const cities = readCities([placed('a', 'Filadelfia, Pennsylvania', 39.95, -75.16, 1970), placed('b', 'Philadelphia', 39.95, -75.17, 1960), placed('c', 'Cambridge, Massachusetts', 42.37, -71.1, 1938), placed('d', 'Cambridge', 52.2, .12, 1950, { pais: 'Reino Unido' }), placed('e', '', null, null, 1990)]);
+  assert.deepEqual(cities.map(city => [city.id, city.models.map(model => model.id).join()]), [['filadelfia', 'b,a'], ['cambridge', 'c'], ['cambridge-2', 'd']]);
+  assert.deepEqual(cities.map(city => city.region), ['northAmerica', 'northAmerica', 'europe']);
+  const mixed = readCities([placed('x', 'Los Ángeles, California', 34, -118, 1950), placed('y', 'Los Ángeles / Miami, Florida', 25.8, -80.2, 1970)]);
+  assert.deepEqual(mixed.map(city => city.name), ['Los Ángeles', 'Miami'], 'Manda el punto del mapa');
+});
+
+test('globe: a city takes its translated name from the whole place of its models', () => {
+  const [city] = readCities([placed('beck', 'Filadelfia, Pennsylvania', 39.95, -75.16, 1970)]), words = { 'Filadelfia, Pennsylvania': 'Philadelphia, Pennsylvania' };
+  assert.equal(cityName(city, value => words[value] || value), 'Philadelphia');
+  assert.equal(cityName(city, value => value), 'Filadelfia');
+});
+
+test('globe: ideas travel from the influence to the influenced, between different cities', () => {
+  const cities = readCities([placed('freud', 'Viena', 48.2, 16.4, 1896), placed('adler', 'Viena', 48.2, 16.4, 1912), placed('horney', 'Nueva York', 40.7, -74, 1940), placed('perls', 'Nueva York', 40.7, -74, 1951)]);
+  const edges = [{ from: 'freud', to: 'horney' }, { from: 'freud', to: 'perls' }, { from: 'freud', to: 'adler' }, { from: 'estoicismo', to: 'adler' }];
+  const [route, ...rest] = readRoutes(edges, cities);
+  assert.equal(rest.length, 0);
+  assert.deepEqual([route.id, route.pairs.map(pair => pair[1].id)], ['viena>nuevayork', ['horney', 'perls']]);
+  assert.equal(readRoutes(edges, cities, model => model.year < 1945)[0].pairs.length, 1);
+});
+
+test('globe: the timeline starts with classical psychoanalysis, not with its antecedents', () => {
+  assert.equal(firstYear([placed('mesmerismo', 'Viena', 48, 16, 1779), placed('psicoanalisis-clasico-freud', 'Viena', 48, 16, 1896)]), 1896);
+});
+
+test('globe: camera, sphere and arcs', () => {
+  const view = basis({ lat: 40, lon: -30 }), [x, y, z] = turn(view, vector(40, -30));
+  assert.ok(Math.abs(x) < 1e-9 && Math.abs(y) < 1e-9 && Math.abs(z - 1) < 1e-9, 'Lo que se mira queda en el centro');
+  assert.ok(turn(view, vector(40, -20))[0] > 0 && turn(view, vector(50, -30))[1] > 0, 'El este a la derecha y el norte arriba');
+  assert.ok(turn(view, vector(-40, 150))[2] < 0, 'Las antípodas, detrás');
+  const path = arc(vector(48, 16), vector(41, -74));
+  assert.ok(Math.hypot(...path[20]) > 1.1 && Math.abs(Math.hypot(...path[0]) - 1) < 1e-9);
+  const both = frame([{ lat: 48, lon: 16, models: [1] }, { lat: 41, lon: -74, models: [1] }]);
+  assert.ok(both.lon < 10 && both.lon > -70);
+  assert.equal(regionOf(-33, 151), 'oceania'); assert.equal(regionOf(19.4, -99, 'México'), 'latinAmerica'); assert.equal(regionOf(31.8, 35.2), 'asia');
+});
+
+test('the world map address keeps the place and only the globe keeps its schools', () => {
+  const state = { ...createStore({}).get(), view: 'map', place: 'city:viena', schools: 'psicoanalisis' }, url = routeUrl('https://example.test/modelos/', state);
+  assert.deepEqual([readRoute(url).place, readRoute(url).schools], ['city:viena', 'psicoanalisis']);
+  assert.ok(!routeUrl(url, { ...state, place: 'flat' }).includes('schools='));
+  assert.ok(!routeUrl(url, { ...state, view: 'list' }).includes('place='));
 });
