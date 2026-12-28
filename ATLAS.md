@@ -55,6 +55,10 @@ Las portadas y bibliotecas anteriores se conservan, sin publicar, en `backups/`.
   `affinity-layout.js` tiene su matemática, sin DOM y con pruebas; `CLASSIC` guarda las
   constantes físicas de la red original. `schools.js` es el selector de escuelas que
   comparten la Red y la Cronología.
+- `public/atlas/views/map.js`: elige entre las dos formas del Mapamundi. `map-globe.js`
+  y `.css` son el globo; `map-globe-layout.js`, su matemática (ciudades, viajes, esfera y
+  encuadre), sin DOM y con pruebas; `land.json`, los continentes (Natural Earth, dominio
+  público), que genera `scripts/build-globe-land.mjs`. `map-flat.js` es el mapa original.
 - `public/atlas/views/genealogy.js`: elige entre las dos formas de ver la
   Genealogía, por planos o en el lienzo con zoom, y lleva de una a otra lo que
   se estaba mirando.
@@ -86,10 +90,10 @@ con un máximo de cuatro peticiones simultáneas.
 Seleccionar un marcador o nodo llama al mismo `openModel`; solo existe un
 `#modelInfo`. No se crean iframes, clientes Supabase ni pantallas de acceso en los
 módulos. Los controles de acceso existentes de biblioteca y API se mantienen.
-Las dependencias de Leaflet se cargan al entrar en Mapamundi; la animación
+Las dependencias de Leaflet se cargan al entrar en el mapa plano; la animación
 temporal se detiene al salir de la vista.
 
-Mapamundi conserva los anillos proporcionales por escuela, tamaños de nodos por
+El mapa plano conserva los anillos proporcionales por escuela, tamaños de nodos por
 importancia y expansión animada del original. Agrupa las ciudades normalizando
 sus nombres y usando la mediana de coordenadas del catálogo completo; los filtros
 no desplazan sus centros. Al abrir una ficha desde un nodo se mantienen el zoom
@@ -180,6 +184,23 @@ La distancia es lo que se lee: cerca quiere decir parecido. El color es siempre 
 - «Red completa» (`net=full`) es la red original (`renderNetworkGraph`), sin tocar. Se
   conserva a propósito; «Por planos» vuelve a la nueva.
 
+## Mapamundi
+
+Cuenta cómo viajan las ideas. Cada modelo es una luz en la ciudad donde nació; una línea
+une dos ciudades cuando un modelo de la primera influyó en otro de la segunda, según
+`Core/Influencias/modelos_influencias.json`, y la luz que la recorre va en ese sentido.
+
+- Sin elegir nada se ven los trayectos con más influencias. Una ciudad enseña sus modelos
+  por años, a dónde llegaron sus ideas y de dónde las recibió. `model:<id>` abre su ciudad
+  solo con los viajes de ese modelo: es lo que hace «Ver en mapa».
+- El tiempo empieza en el Psicoanálisis clásico (`FIRST_MODEL`). Lo anterior está encendido
+  desde el principio: así la línea no gasta la mitad en unos pocos antecedentes.
+- «Recorrer» avanza año a año. La cámara va a la región donde están naciendo más modelos
+  y se queda en medio del Atlántico cuando son las dos orillas.
+- Una ciudad escrita de dos maneras es una; dos con el mismo nombre, dos (`readCities`).
+- La ficha se abre entera con `origin: 'map'`; su tira son los modelos de la ciudad.
+- «Mapa plano» (`place=flat`) es el mapa original con zoom de calles, que se conserva.
+
 ## Estado y compatibilidad
 
 Ejemplo: `/modelos/?view=map&group=school&target=Humanista&open=<id>`.
@@ -193,9 +214,10 @@ Ejemplo: `/modelos/?view=map&group=school&target=Humanista&open=<id>`.
 - Algunas fichas tienen un id en el índice de escuelas y otro en su página
   (`logoterapia-1940` / `logoterapia-frankl-1926`). `manifest.ids` los relaciona;
   en las direcciones se usa siempre el de la página.
-- `schools`: escuelas a la vista en la Cronología y la Red, separadas por comas. Vacío, todas.
+- `schools`: escuelas a la vista en la Cronología, la Red y el globo, separadas por comas. Vacío, todas.
 - `net`: plano de la Red. Vacío, el cielo o las escuelas elegidas frente a frente; `axes`, las
   escuelas elegidas entre los procesos; `zone:<proceso>`, `model:<id>` o `full`, la original.
+- `place`: lugar del Mapamundi. Vacío, el globo; `city:<ciudad>`, `model:<id>` o `flat`, el plano.
 - `by=dimension`: la Red compara dimensiones en vez de procesos.
 - `tree`: qué se mira en la Genealogía. Vacío, todos los árboles; `school:<grupo>`,
   `model:<id>` o `lineage:<id>`, un plano; `canvas`, el lienzo con zoom. Cada paso

@@ -1,5 +1,6 @@
 import { text, escapeHtml } from './ui.js';
 import { FRONTIER, nearest, offered } from './views/affinity-layout.js';
+import { cityName, readCities } from './views/map-globe-layout.js';
 import { pick, readSchools, schoolIdOf } from './views/chronology-layout.js';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -51,6 +52,11 @@ export function createReel({ library, panel, openModel, close }) {
       if (found.some(item => idOf(item) === current)) {
         return { name: state.query ? `«${state.query}»` : library.tagTargetLabel(state.target), color: library.tagColor, models: [...found].sort(byYear) };
       }
+    }
+    // Desde el globo, los modelos de la misma ciudad.
+    if (state.origin === 'map') {
+      const city = readCities(library.models()).find(item => item.models.some(entry => idOf(entry) === current));
+      if (city) return { name: cityName(city, library.cityLabel), color: library.color(model.grupo), models: city.models };
     }
     // Desde la Red, primero el modelo del centro y después sus afines, del más al menos.
     const [plane, focus] = (state.origin === 'network' && state.net || '').split(/:(.*)/);
