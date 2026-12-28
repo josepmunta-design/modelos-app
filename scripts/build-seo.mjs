@@ -41,7 +41,8 @@ async function readModelIdsByLocale() {
   return {
     es: manifest.locales.es.indexableModels.map(cleanModelId).filter(Boolean),
     en: manifest.locales.en.indexableModels.map(cleanModelId).filter(Boolean),
-    escuelas: (manifest.escuelas || []).map(cleanModelId).filter(Boolean)
+    escuelas: (manifest.escuelas || []).map(cleanModelId).filter(Boolean),
+    juegos: manifest.juegos || []
   };
 }
 
@@ -63,7 +64,7 @@ function sitemapUrl(url, alternates = null) {
   ].join('\n');
 }
 
-export function buildSitemap({ baseUrl = BASE_URL, modelIdsByLocale, escuelaIds = [] }) {
+export function buildSitemap({ baseUrl = BASE_URL, modelIdsByLocale, escuelaIds = [], juegos = [] }) {
   const esIds = [...new Set(modelIdsByLocale.es)].sort((a, b) => a.localeCompare(b, 'es'));
   const enIds = [...new Set(modelIdsByLocale.en.filter(id => esIds.includes(id)))].sort((a, b) => a.localeCompare(b, 'en'));
   const enSet = new Set(enIds);
@@ -75,6 +76,7 @@ export function buildSitemap({ baseUrl = BASE_URL, modelIdsByLocale, escuelaIds 
     // La raíz redirige a /modelos/, así que no se anuncia.
     sitemapUrl(libraryAlternates.es, libraryAlternates),
     sitemapUrl(libraryAlternates.en, libraryAlternates),
+    ...juegos.map(page => sitemapUrl(baseUrl + page, juegos.length > 1 ? { es: `${baseUrl}/juegos/`, en: `${baseUrl}/en/games/` } : null)),
     ...[...new Set(escuelaIds)].map((id) => sitemapUrl(`${baseUrl}/modelos/escuelas/${encodeURIComponent(id)}/`)),
     ...esIds.map((id) => {
       const es = `${baseUrl}/modelos/${encodeURIComponent(id)}`;
@@ -111,7 +113,7 @@ async function buildSeoFiles() {
   const modelIdsByLocale = await readModelIdsByLocale();
   // El corpus no ofrece fechas de modificación editorial de estas páginas.
   // generatedAt solo registra la ejecución: no se usa como lastmod.
-  const sitemap = buildSitemap({ modelIdsByLocale, escuelaIds: modelIdsByLocale.escuelas });
+  const sitemap = buildSitemap({ modelIdsByLocale, escuelaIds: modelIdsByLocale.escuelas, juegos: modelIdsByLocale.juegos });
 
   // Fail closed: jamás publicar un sitemap con una salida ausente, noindex
   // o cuyo canonical apunta a otra página.

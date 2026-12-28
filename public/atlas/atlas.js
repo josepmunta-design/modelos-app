@@ -321,6 +321,7 @@ export async function mountAtlas(library) {
   for (const [name, label] of Object.entries(labels)) {
     header.querySelector(`[data-view-mode="${name}"]`).textContent = label;
   }
+  Object.assign(document.getElementById('atlasGamesLink'), { textContent: text('Juegos', 'Games'), href: text('/juegos/', '/en/games/') });
   header.querySelector('.atlas-brand-title').textContent = text('Atlas de la psicoterapia', 'Atlas of psychotherapy');
   header.querySelector('.atlas-brand').href = library.libraryPath();
   stage.setAttribute('aria-label', text('Vista del Atlas', 'Atlas view'));

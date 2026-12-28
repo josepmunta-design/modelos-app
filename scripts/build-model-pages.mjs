@@ -7,6 +7,7 @@ import { inlineCriticalStyles, plainStyles } from './critical-css.mjs';
 import { modelDescription, modelTitle } from './seo-titles.mjs';
 import { SHARE_SIZE, shareUrl } from './build-atlas-data.mjs';
 import { loadShowcaseData, renderBillboard, renderRows, renderStill, schoolStill } from './build-showcase.mjs';
+import { buildGames, PROCESSES } from './build-juegos.mjs';
 
 const ROOT = process.cwd();
 const SOURCE_PUBLIC_DIR = path.join(ROOT, 'public');
@@ -807,7 +808,7 @@ export function renderModelPage(model, allModels, interactiveTemplate, localeCod
     .replace(LIST_BODY, '<body class="atlas-ficha">');
   html = html.replace(/<html\b([^>]*)\blang=(['"])[^'"]*\2/i, `<html$1lang="${locale.code}"`);
   if (localeCode === 'en') {
-    html = html.replaceAll('href="/modelos/?view=', 'href="/en/models/?view=');
+    html = html.replaceAll('href="/modelos/?view=', 'href="/en/models/?view=').replace('<a href="/juegos/" id="atlasGamesLink">Juegos</a>', '<a href="/en/games/" id="atlasGamesLink">Games</a>');
     html = html.replace(/<html\b([^>]*)>/i, '<html$1 data-translation-status="reviewed">');
   }
   html = replaceElementTextById(html, 'title', 'seoTitle', title);
@@ -962,7 +963,7 @@ export function renderEnglishLibraryPage(interactiveTemplate, models = [], data 
   };
 
   let html = replaceDirectory(interactiveTemplate);
-  html = html.replaceAll('href="/modelos/?view=', 'href="/en/models/?view=');
+  html = html.replaceAll('href="/modelos/?view=', 'href="/en/models/?view=').replace('<a href="/juegos/" id="atlasGamesLink">Juegos</a>', '<a href="/en/games/" id="atlasGamesLink">Games</a>');
   html = html.replace(/<html\b([^>]*)\blang=(['"])[^'"]*\2/i, '<html$1lang="en"');
   html = html.replace(/<html\b([^>]*)>/i, '<html$1 data-translation-status="reviewed">');
   html = replaceElementTextById(html, 'title', 'seoTitle', title);
@@ -1133,6 +1134,9 @@ export async function build() {
   const schoolsTemplate = await fs.readFile(path.join(SOURCE_PUBLIC_DIR, 'escuelas', 'index.html'), 'utf8');
   await fs.mkdir(path.join(PUBLIC_DIR, 'escuelas'), { recursive: true });
   await fs.writeFile(path.join(PUBLIC_DIR, 'escuelas', 'index.html'), await buildSchoolsIndex(modelsByLocale.es, schoolsTemplate), 'utf8');
+  const words = async locale => JSON.parse(await fs.readFile(path.join(SOURCE_PUBLIC_DIR, 'modelos', 'i18n', `${locale}.json`), 'utf8'));
+  const labelsOf = messages => PROCESSES.map(id => messages[`taxonomy.process.${id}`] || id);
+  manifest.juegos = await buildGames({ publicDir: PUBLIC_DIR, models: modelsByLocale, image: showcase.image, processLabels: { es: labelsOf(await words('es')), en: labelsOf(await words('en')) } });
   await fs.writeFile(MANIFEST_PATH, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
 
   console.log(`Páginas HTML generadas: ${modelsByLocale.es.length} es, ${modelsByLocale.en.length} en.`);

@@ -10,6 +10,10 @@
 # El texto editorial sí se versiona: scripts/escuelas-contenido.json.
 /public/escuelas/*/
 
+# Juegos: página por idioma, generada por build-juegos.mjs.
+/public/juegos/
+/public/en/games/
+
 # Datos estáticos del Atlas, regenerados desde tmps-data en cada build.
 /public/atlas/generated-data/
 
