@@ -4179,6 +4179,8 @@ async function ensureModelPublic(m){
       file: m.file,
 
       __publicLoaded: true,
+      // Lo que se cita suelto, fuera de la ficha, no debe mezclar idiomas.
+      __publicTranslated: MODELOS_LOCALE === 'es' || !!translated,
 
       // No se marca __locale a proposito: applyModelLocaleOverlay lo usa para
       // saltarse el trabajo ya hecho, y la ficha completa necesita aplicar
@@ -7803,12 +7805,12 @@ async function openEpistemologiaComparisonModal(){
   }
 }
 
-// Los resúmenes del panel (cronología, escuela, tags) solo se ven con «Cronología»
-// abierta. En el Atlas no se construyen hasta entonces: son miles de nodos.
+// Los resúmenes del panel (escuela, tags, línea de tiempo) solo se ven en la ficha
+// incrustada. En el Atlas no se construyen: son miles de nodos.
 function skipHiddenOverview(){
   if (window.IS_EMBED) return false;
   const atlas = window.TMPS_ATLAS;
-  if (atlas ? atlas.isOverviewOpen() : !document.body.classList.contains('atlas-list-home')) return false;
+  if (!atlas && !document.body.classList.contains('atlas-list-home')) return false;
   if (!atlas?.getState().modelId) modelInfoEl.innerHTML = '';
   return true;
 }
@@ -8421,7 +8423,7 @@ function buildNetworkOverviewHtml(){
             <h2 class="networkTitle">${escapeHtml(uiText('network.compareTitle', 'Cartografía del cambio'))}</h2>
             <p class="networkSub">${escapeHtml(uiText('network.compareIntro', 'Activa escuelas y colecciones para descubrir proximidades, contrastes y territorios compartidos.'))}</p>
           </div>
-          <div class="networkModeSwitch" role="group" aria-label="${escapeHtml(uiText('network.graphMode', 'Modo del grafo'))}">${modeButtons}</div>
+          <div class="networkModeSwitch" role="group" aria-label="${escapeHtml(uiText('network.graphMode', 'Modo del grafo'))}">${modeButtons}${window.TMPS_ATLAS ? `<button type="button" class="networkModeButton networkPlanes" data-network-planes><span>${escapeHtml(uiText('network.byLevels', 'Por planos'))}</span></button>` : ''}</div>
         </div>
         <div class="networkLegend">
           ${filterGroup('schools', uiText('library.group.school', 'Escuelas'), grouped.schools)}
@@ -10150,6 +10152,9 @@ function renderNetworkGraphLazy(){
 }
 
 function bindNetworkCompactControls(){
+  document.querySelectorAll('[data-network-planes]').forEach((button) => {
+    button.onclick = () => window.TMPS_ATLAS?.travelNetwork('', NETWORK_FILTER_STATE.profileMode === 'dimension' ? 'dimension' : '');
+  });
   document.querySelectorAll('[data-network-mode-control]').forEach((button) => {
     if (button.dataset.bound === '1') return;
     button.dataset.bound = '1';
@@ -13977,6 +13982,21 @@ const atlasLibrary = {
     return ensureModelFull(base);
   },
   changeProfile: model => ({ dimensions: dimensionProfile(getModelDimensionMap(model), model), processes: processProfile(model) }),
+  // Red de afinidades: ejes y perfil de cada modelo, como en la red original (sin marcos teóricos).
+  loadProfiles: ensureModelsHydratedForGrouping,
+  levelName: processLevelName,
+  affinity: kind => {
+    const dimension = kind === 'dimension';
+    const axes = dimension
+      ? CHANGE_DIMS.map(d => ({ id: d.id, name: changeDimensionLabel(d).replace(/^\d+\.\s*/, ''), description: uiText(`overview.dimension.${d.id}.description`, DIMENSION_INFO[d.id] || '') }))
+      : PROCESS_FILTERS.map(p => ({ id: p.id, name: changeProcessLabel(p.id, p.label), description: uiText(`overview.process.${p.id}.description`, PROCESS_INFO[p.id]?.desc || '') }));
+    const rows = getAllModelsPool()
+      .filter(model => model?.id && model.label && isTherapyModel(model) && !isMarcoModel(model) && modelHasNetworkProfileData(model, kind))
+      .map(model => ({ id: String(model.id), model, values: dimension
+        ? CHANGE_DIMS.map(d => modelDimensionSharePct(model, d.id) / 100)
+        : PROCESS_FILTERS.map(p => modelProcessLevelFour(model, p.id)) }));
+    return { axes, rows };
+  },
   processLevels: () => PROCESS_LEVELS.map((_, level) => processLevelName(level)),
   processLabel: code => changeProcessLabel(code),
   // «N_metacognicion — Metacognición»: solo la parte legible, o nada si no tiene nombre.
@@ -14008,16 +14028,13 @@ const atlasLibrary = {
     await loadTagsIndex().catch((error) => console.warn('No se pudieron cargar los tags:', error));
     if (groupingMode === 'tags') renderModelsList();
   },
-  renderOverview: () => {
-    if (['school', 'collection', 'epistemology'].includes(groupingMode)) renderSchoolInfo(currentSchool);
-    else renderModelInfo(null);
-  },
   tagTargetLabel,
   tagColor: TAG_FILTER_COLOR,
   groupOf: id => getAllModelsPool().find((model) => String(model.id) === String(id))?.grupo || '',
   filters: () => ({ group: listGroupingMode, target: groupingTarget, query: modelSearchQuery }),
   color: colorForSchoolLabel,
   schoolLabel: schoolDisplayLabel,
+  cityLabel: value => value ? cityDisplayLabel(value) : '',
   loadTaxonomies: loadLocaleTaxonomies,
   influenceLabel: (name) => localeTaxonomyLabel('influencias', name),
   routeForSchool: routeStateForSchool,

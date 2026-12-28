@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore, readRoute, routeUrl } from '../public/atlas/state.js';
+import { coincidence, contrast, devoted, nearest, offered, orbit, pack, sky, versus } from '../public/atlas/views/affinity-layout.js';
+import { arrange, toggleSchool } from '../public/atlas/views/chronology-layout.js';
 import { coordinates, createAtlasData, normalizeInfluences, readInfluenceNames } from '../public/atlas/data.js';
 import { forestScene, genealogyRelations, graphOf, lineage, modelScene, openingScroll, schoolScene, schoolsOf } from '../public/atlas/views/genealogy-scenes.js';
 import { layoutGenealogy } from '../public/atlas/views/genealogy-layout.js';
@@ -210,7 +212,7 @@ test('the clean library URL opens the list; every view stays addressable', () =>
   assert.equal(routeUrl('https://example.test/modelos/', { ...store.get(), view: 'map' }, '/en/models/'), '/en/models/?view=map');
   assert.equal(readRoute('/modelos/').view, 'list');
   assert.equal(readRoute('/modelos/').group, 'all');
-  for (const view of ['list', 'network', 'map', 'genealogy']) {
+  for (const view of ['list', 'chronology', 'network', 'map', 'genealogy']) {
     assert.equal(readRoute(routeUrl('/modelos/', { ...store.get(), view })).view, view);
   }
 });
@@ -232,4 +234,89 @@ test('school routes open the filtered app', () => {
   assert.equal(route.target, 'psicoanalisis');
   assert.equal(route.modelId, '');
   assert.equal(routeUrl('/modelos/escuelas/psicoanalisis/', route, '/modelos/', '/modelos/escuelas/psicoanalisis/'), '/modelos/escuelas/psicoanalisis/');
+});
+
+test('the timeline keeps its own schools in the URL, one or several', () => {
+  const state = { ...createStore({}).get(), view: 'chronology', group: 'school', target: 'Humanista', schools: 'humanista,sistemico' };
+  const url = routeUrl('https://example.test/modelos/', state, '/modelos/', '/modelos/escuelas/humanista/');
+  assert.equal(url, '/modelos/?view=chronology&schools=humanista,sistemico');
+  assert.equal(readRoute(url).schools, 'humanista,sistemico');
+  assert.equal(routeUrl(url, { ...state, view: 'list' }, '/modelos/', '/modelos/escuelas/humanista/'), '/modelos/escuelas/humanista/');
+});
+
+test('timeline schools: the first one isolates, the rest add up, none or all means everything', () => {
+  const all = ['a', 'b', 'c'];
+  assert.deepEqual(toggleSchool([], 'b', all), ['b']);
+  assert.deepEqual(toggleSchool(['b'], 'a', all), ['a', 'b']);
+  assert.deepEqual(toggleSchool(['a', 'b'], 'c', all), []);
+  assert.deepEqual(toggleSchool(['b'], 'b', all), []);
+  assert.deepEqual(toggleSchool(['b'], '', all), []);
+});
+
+test('the timeline places every model once, in order, without overlaps', () => {
+  const years = [1896, 1951, 1951, 1953, 1955, 1958, 1959, 1967, 1967, null];
+  const models = years.map((year, i) => ({ id: `m${i}`, label: `M${i}`, year, grupo: i % 2 ? 'A' : 'B', importance: i === 8 ? 3 : 1 })).reverse();
+  const { decades, range } = arrange(models, model => model.id === 'm3');
+  assert.deepEqual(range, [1896, 1967]);
+  assert.deepEqual(decades.map(item => item.decade), [1890, 1950, 1960, null]);
+  assert.equal(decades[1].gap, 55, 'El hueco entre décadas se cuenta desde el último modelo');
+  assert.deepEqual(decades.flatMap(item => item.items).map(item => item.model.id), models.map(item => item.id).reverse());
+  assert.deepEqual(decades[2].items.map(item => item.wide), [false, true], 'Sin obra de referencia, la más importante de la década');
+  for (const { items } of decades) {
+    const taken = new Set();
+    for (const { wide, side, row } of items) for (const cell of wide ? [`${row}/0`, `${row}/1`] : [`${row}/${side}`, `${row + 1}/${side}`]) {
+      assert.ok(!taken.has(cell), `${cell} ocupada dos veces`); taken.add(cell);
+    }
+  }
+});
+
+const person = (id, grupo, values) => ({ id, model: { id, grupo }, values });
+
+test('affinity: identical profiles match fully and closeness follows the profile', () => {
+  const a = person('a', 'X', [4, 0, 2, 1]), b = person('b', 'X', [4, 0, 2, 1]), c = person('c', 'Y', [3, 0, 2, 1]), d = person('d', 'Y', [0, 4, 0, 4]);
+  assert.equal(coincidence('process', a.values, b.values), 1);
+  assert.deepEqual(nearest('process', a, [d, c, a, b], 3).map(item => item.row.id), ['b', 'c', 'd']);
+  assert.deepEqual(devoted('process', 0, [d, c, a]).map(item => item.row.id), ['a', 'c']);
+  assert.deepEqual(contrast('process', a.values, d.values).apart.slice(0, 2), [0, 1]);
+});
+
+test('affinity: harmful practices are not offered unless asked for', () => {
+  const rows = [person('a', 'Cognitivo', [1]), person('b', 'Fronteras', [1])];
+  assert.deepEqual(offered(rows).map(row => row.id), ['a']);
+  assert.equal(offered(rows, true).length, 2);
+});
+
+test('two schools face to face: the horizontal position is the measure', () => {
+  const rows = [person('a1', 'A', [4, 0, 1]), person('a2', 'A', [4, 1, 0]), person('a3', 'A', [1, 4, 1]), person('b1', 'B', [0, 4, 1]), person('b2', 'B', [1, 4, 0]), person('b3', 'B', [2, 2, 1])];
+  const face = versus(rows, ['A', 'B'], row => row.model.grupo), at = id => face.items.find(item => item.row.id === id);
+  assert.ok(at('a1').x < 0 && at('b1').x > 0, 'Cada escuela en su lado');
+  assert.ok(at('a3').t > 0, 'Un modelo de A que trabaja como B cruza la línea');
+  assert.ok(at('a3').crosses && at('b3').crosses, 'Los que más se acercan llevan foto');
+  assert.equal(at('a3').why, 1, 'Y se dice qué los acerca');
+  assert.deepEqual([face.traits[0][0], face.traits[1][0]], [0, 1]);
+  for (const item of face.items) assert.ok(Math.abs(item.x - item.t / face.reach) < 1e-9, 'La física no mueve la medida');
+  const turned = versus(rows, ['B', 'A'], row => row.model.grupo);
+  assert.ok(Math.abs(turned.items.find(item => item.row.id === 'a3').t + at('a3').t) < 1e-9, 'El orden solo cambia el lado');
+});
+
+test('labels and photos never overlap; measured ones only move vertically', () => {
+  const room = { left: 0, top: 0, right: 400, bottom: 400 }, boxes = Array.from({ length: 7 }, (_, i) => ({ x: 100 + i * 8, y: 200, width: 120, height: 50 }));
+  const placed = pack(boxes, room, true);
+  placed.forEach((a, i) => { assert.equal(a.x, boxes[i].x); assert.ok(a.fits); placed.slice(i + 1).forEach(b => assert.ok(a.x >= b.x + 120 || b.x >= a.x + 120 || a.y >= b.y + 50 || b.y >= a.y + 50)); });
+  const ring = orbit([{ t: 0, angle: 0 }, { t: 1, angle: 0 }], { width: 900, height: 700, node: { width: 140, height: 80 }, centre: { width: 200, height: 120 } });
+  assert.ok(Math.hypot(ring.placed[0].x / ring.rx, ring.placed[0].y / ring.ry) < Math.hypot(ring.placed[1].x / ring.rx, ring.placed[1].y / ring.ry));
+});
+
+test('the sky keeps the original pull towards what each model works on', () => {
+  const rows = [person('north', 'A', [4, 0, 0, 0]), person('south', 'A', [0, 0, 4, 0])], placed = sky('process', rows);
+  assert.ok(placed.get('north').y < placed.get('south').y);
+  assert.deepEqual(sky('process', rows), placed, 'Mismos datos, mismo cielo');
+});
+
+test('the affinity network address keeps plane, measure and schools', () => {
+  const state = { ...createStore({}).get(), view: 'network', net: 'model:freud', by: 'dimension', schools: 'sistemico,constructivista' };
+  const url = routeUrl('https://example.test/modelos/', state), back = readRoute(url);
+  assert.deepEqual([back.net, back.by, back.schools], ['model:freud', 'dimension', 'sistemico,constructivista']);
+  assert.ok(!/net=|by=/.test(routeUrl(url, { ...state, view: 'map' })));
+  assert.ok(!routeUrl(url, { ...state, net: 'full' }).includes('schools='));
 });

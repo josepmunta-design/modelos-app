@@ -213,7 +213,7 @@
 .atlas-enabled body:not(.atlas-list-home):not(.network-mode) .panel.left #modelsList .mi-item.active { background: color-mix(in srgb, var(--schoolColor) 14%, transparent); }
 .atlas-enabled body:not(.atlas-list-home):not(.network-mode) .panel.left #modelsList .mi-avatar { border: 0; border-radius: 2px; }
 .atlas-enabled body:not(.atlas-list-home) .modelListHeader :is(#leftListTitle, #leftListHint) { display: none !important; }
-.atlas-enabled body:not(.atlas-list-home) .modelListHeader :is(#libraryTagsButton, #libraryOverviewButton[aria-pressed="false"]) { display: none; }
+.atlas-enabled body:not(.atlas-list-home) .modelListHeader #libraryTagsButton { display: none; }
 
 /* ---- Enlaces al final de la ficha ---- */
 .fiche-related { max-width: 1080px; margin: 48px auto 24px; padding: 28px 24px 0; border-top: 1px solid var(--atlas-line); color: var(--atlas-ink); font-family: 'Hanken Grotesk', system-ui, sans-serif; }
@@ -236,7 +236,6 @@
   .show-frame { width: 72px; }
 }
 @media (max-width: 980px) {
-  #libraryOverviewButton { display: none !important; }
   /* «Cerrar ficha» está siempre a la vista: la flecha flotante y el botón de la
      cabecera hacían lo mismo. */
   .atlas-enabled body[data-atlas-view="list"] #atlasFiltersButton { display: none; }

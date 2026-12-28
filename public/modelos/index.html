@@ -45,7 +45,7 @@
   <script data-inline>
     (function (root, q) {
       if (!/^(1|true|yes)$/i.test(q.get('embed') || '')) root.classList.add('atlas-enabled');
-      if (/^(network|map|genealogy)$/.test(q.get('view') || '') || q.get('open')) root.classList.add('atlas-entering');
+      if (/^(chronology|network|map|genealogy)$/.test(q.get('view') || '') || q.get('open')) root.classList.add('atlas-entering');
     })(document.documentElement, new URLSearchParams(location.search));
   </script>
   <!-- El build incrusta aquí los estilos de la portada; ver scripts/critical-css.mjs. -->
@@ -88,6 +88,8 @@
 <link rel="modulepreload" href="/atlas/ui.js">
 <link rel="modulepreload" href="/atlas/library-home.js">
 <link rel="modulepreload" href="/atlas/reel.js">
+<link rel="modulepreload" href="/atlas/views/chronology-layout.js">
+<link rel="modulepreload" href="/atlas/views/affinity-layout.js">
 <script type="module" src="/atlas/compare.js"></script>
 <script src="/apps-nav.js?v=20260901-1" defer></script>
 <!-- ATLAS SCRIPTS END -->
@@ -101,6 +103,7 @@
             <span id="atlasViewLabel" class="compactLabel" data-i18n="library.view.label">Vista</span>
             <div class="libraryViewToggle" role="group" data-i18n-aria-label="library.view.label" aria-label="Vista">
               <a href="/modelos/?view=list" id="libraryListViewButton" class="is-active" data-view-mode="list" aria-pressed="true" data-i18n="library.view.list" role="button">Lista</a>
+              <a href="/modelos/?view=chronology" data-view-mode="chronology" aria-pressed="false" role="button">Cronología</a>
               <a href="/modelos/?view=network" id="libraryNetworkViewButton" data-view-mode="network" aria-pressed="false" data-i18n="library.view.network" role="button">Red de afinidades</a>
               <a href="/modelos/?view=map" data-view-mode="map" aria-pressed="false" role="button">Mapamundi</a>
               <a href="/modelos/?view=genealogy" data-view-mode="genealogy" aria-pressed="false" role="button">Genealogía</a>
@@ -237,7 +240,6 @@
           <div class="modelListHeaderActions">
             <button id="atlasCompareLibrary" class="subtitle" type="button" aria-haspopup="dialog" hidden>Comparar</button>
             <button id="libraryTagsButton" class="subtitle" type="button" aria-pressed="false" data-i18n="library.group.tags">Tags</button>
-            <button id="libraryOverviewButton" class="subtitle" type="button" aria-pressed="false" data-i18n="library.timeline">Cronología</button>
             <button id="leftListHint" class="subtitle" type="button" style="margin:0; font-size:12px" data-i18n="library.openTimeline">abrir timeline</button>
             <button class="modelSearchOpen" id="modelSearchOpen" type="button" aria-label="Buscar modelos" data-i18n-aria-label="library.search" aria-expanded="false">
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
