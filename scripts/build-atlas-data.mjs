@@ -105,19 +105,26 @@ async function walk(root, prefix = '') {
   return files;
 }
 
-async function githubBytes(repoPath, { owner, repo, token, ref }) {
+// GitHub a veces tarda o corta la conexión: se reintenta igual que con un error pasajero del servidor.
+export async function githubFetch(url, { headers, what, attempts = 4, pause = 750, timeout = 30000, request = fetch }) {
+  for (let attempt = 1; ; attempt++) {
+    let problem;
+    try {
+      const response = await request(url, { headers, signal: AbortSignal.timeout(timeout) });
+      if (response.ok) return Buffer.from(await response.arrayBuffer());
+      await response.body?.cancel();
+      problem = new Error(`GitHub ${response.status}: ${what}`);
+      if (![429, 500, 502, 503, 504].includes(response.status)) attempt = attempts;
+    } catch (error) { problem = new Error(`GitHub sin respuesta (${error.message}): ${what}`); }
+    if (attempt >= attempts) throw problem;
+    console.warn(`[reintento ${attempt}/${attempts - 1}] ${problem.message}`);
+    await new Promise(resolve => setTimeout(resolve, pause * 2 ** (attempt - 1)));
+  }
+}
+function githubBytes(repoPath, { owner, repo, token, ref }) {
   const encoded = repoPath.split('/').map(encodeURIComponent).join('/');
   const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encoded}?ref=${encodeURIComponent(ref)}`;
-  for (let attempt = 0; attempt < 4; attempt++) {
-    const response = await fetch(url, {
-      headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github.raw', 'User-Agent': 'atlas-static-build' },
-      signal: AbortSignal.timeout(30000),
-    });
-    if (response.ok) return Buffer.from(await response.arrayBuffer());
-    await response.body?.cancel();
-    if (attempt === 3 || ![429, 500, 502, 503, 504].includes(response.status)) throw new Error(`GitHub ${response.status}: ${repoPath}`);
-    await new Promise(resolve => setTimeout(resolve, 750 * 2 ** attempt));
-  }
+  return githubFetch(url, { what: repoPath, headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github.raw', 'User-Agent': 'atlas-static-build' } });
 }
 
 export async function buildAtlasData({
@@ -135,14 +142,10 @@ export async function buildAtlasData({
     if (!github.owner || !github.repo || !github.token) throw new Error('Atlas estático necesita MODEL_PAGES_DATA_ROOT o las credenciales GitHub de servidor.');
     const headers = { Authorization: `Bearer ${github.token}`, 'User-Agent': 'atlas-static-build' };
     const base = `https://api.github.com/repos/${encodeURIComponent(github.owner)}/${encodeURIComponent(github.repo)}`;
-    const commitResponse = await fetch(`${base}/commits/${encodeURIComponent(github.ref)}`, { headers, signal: AbortSignal.timeout(30000) });
-    if (!commitResponse.ok) throw new Error(`GitHub commit: HTTP ${commitResponse.status}`);
-    const commit = await commitResponse.json();
+    const commit = JSON.parse(await githubFetch(`${base}/commits/${encodeURIComponent(github.ref)}`, { headers, what: 'commit' }));
     if (!/^[a-f0-9]{40}$/.test(commit.sha || '')) throw new Error('GitHub no devolvió un commit válido.');
     const url = `${base}/git/trees/${commit.sha}?recursive=1`;
-    const response = await fetch(url, { headers, signal: AbortSignal.timeout(30000) });
-    if (!response.ok) throw new Error(`GitHub tree: HTTP ${response.status}`);
-    const tree = await response.json();
+    const tree = JSON.parse(await githubFetch(url, { headers, what: 'árbol de archivos' }));
     if (tree.truncated || !Array.isArray(tree.tree)) throw new Error('El árbol GitHub está incompleto.');
     // Pin every download to the same snapshot, even if main changes mid-build.
     github = { ...github, ref: commit.sha };

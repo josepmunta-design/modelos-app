@@ -199,3 +199,12 @@ test('GitHub builds download only from the resolved commit and never publish cre
   assert.equal(calls.length, 5);
   assert.ok(!(await fs.readFile(path.join(publicDir, 'atlas/generated-data/manifest.js'), 'utf8')).includes('test-server-secret'));
 });
+
+test('una descarga de GitHub que se corta o tarda se reintenta', async () => {
+  const { githubFetch } = await import('./build-atlas-data.mjs');
+  const play = async replies => { let calls = 0; const request = async () => { const reply = replies[calls++]; if (reply instanceof Error) throw reply; return new Response('dato', { status: reply }); };
+    try { return [String(await githubFetch('https://x', { what: 'archivo', pause: 1, request })), calls]; } catch (error) { return [error.message, calls]; } };
+  assert.deepEqual(await play([new Error('timeout'), 503, 200]), ['dato', 3]);
+  assert.deepEqual(await play([404]), ['GitHub 404: archivo', 1]);
+  assert.deepEqual(await play(Array(4).fill(new Error('timeout'))), ['GitHub sin respuesta (timeout): archivo', 4]);
+});
