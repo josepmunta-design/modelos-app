@@ -94,7 +94,7 @@ export async function createView(host, { library, select, setSchools, travelNetw
     const base = tiny ? 96 : Math.max(124, Math.min(190, size.width * .098)), wide = (bounds.right - bounds.left - base) / 2;
     const reach = two ? { x: wide, y: half * .86 } : { x: Math.min(size.width * .4, size.width / 2 - 150) * .92, y: size.height / 2 - 96 };
     // En tres o más, los rótulos de las escuelas también ocupan sitio.
-    const labels = two ? [] : selected.map((_, g) => { const point = poleAt(g, selected.length); return { x: point.x - 100, y: point.y - 50, width: 200, height: 100 }; });
+    const labels = two ? [] : selected.map((_, g) => { const point = poleAt(g, selected.length); const across = tiny ? 150 : 200; return { x: point.x - across / 2, y: point.y - 54, width: across, height: 108 }; });
     const room = two ? bounds : { ...bounds, left: 0, right: size.width }, rank = item => Number(item.row.model.importance) || 0;
     const dots = duel.items.map(item => ({ item, x: cx + item.x * reach.x, y: cy + item.y * reach.y })).sort((a, b) => rank(b.item) - rank(a.item));
     // Las fotos no se pisan nunca: si no caben, se apilan mejor, menguan un poco o quedan menos.
@@ -103,18 +103,18 @@ export async function createView(host, { library, select, setSchools, travelNetw
     search: for (const quota of [9, 2, 1, 0]) for (const scale of [1, .88, .76, .68]) for (const tight of two ? [false, true] : [false]) {
       card = { width: Math.round(base * scale), height: Math.round(base * scale * .567) };
       shown = photos.filter((dot, i) => photos.slice(0, i).filter(other => other.item.group === dot.item.group).length < quota).sort((a, b) => a.y - b.y);
-      placed = pack([...labels, ...shown.map(dot => ({ x: dot.x - card.width / 2, y: tight ? room.top : dot.y - card.height / 2, width: card.width, height: card.height + 24 }))], room, two);
-      if (placed.slice(labels.length).every(spot => spot.fits)) break search;
+      placed = pack(shown.map(dot => ({ x: dot.x - card.width / 2, y: tight ? room.top : dot.y - card.height / 2, width: card.width, height: card.height + 24 })), room, two, labels);
+      if (placed.every(spot => spot.fits)) break search;
     }
     duel.place = { cx, wide, bounds, card };
-    const cards = placed.slice(labels.length), order = [...shown.map(dot => dot.item), ...dots.map(dot => dot.item).filter(item => !shown.some(dot => dot.item === item))];
+    const cards = placed, order = [...shown.map(dot => dot.item), ...dots.map(dot => dot.item).filter(item => !shown.some(dot => dot.item === item))];
     for (const item of duel.items) item.crosses = shown.some(dot => dot.item === item);
     const fixed = [...labels, ...cards.map(({ x, y }) => ({ x, y, width: card.width, height: card.height + 24 }))];
     const boxes = [...cards.map(({ x, y }) => ({ x, y })), ...dots.filter(({ item }) => !item.crosses).map(({ item, x, y }) => {
       const label = shortName(item.row.model), width = Math.ceil(context.measureText(label).width) + 18;
       return { x: x - 7, alt: x - width + 7, y: y - NAME_HEIGHT / 2, width, height: NAME_HEIGHT, label };
     })];
-    const spots = [...cards, ...pack([...fixed, ...boxes.slice(cards.length)], room, two).slice(fixed.length)], byId = new Map(stars.map(star => [star.row.id, star]));
+    const spots = [...cards, ...pack(boxes.slice(cards.length), room, two, fixed)], byId = new Map(stars.map(star => [star.row.id, star]));
     names = [];
     order.forEach((item, i) => {
       const star = byId.get(item.row.id), box = boxes[i], spot = spots[i];
@@ -202,8 +202,8 @@ export async function createView(host, { library, select, setSchools, travelNetw
     growth = requestAnimationFrame(step);
   }
   function poleAt(index, total = now.axes.length) {
-    const { x, y } = duel && small() ? { x: size.width / 2, y: size.height / 2 - 20 } : spread(), angle = poleAngle(index, total);
-    if (duel && small()) return { x: x + Math.cos(angle) * size.width * .3, y: y + Math.sin(angle) * (size.height / 2 - 90) };
+    const { x, y } = duel && small() ? { x: size.width / 2, y: size.height / 2 - 10 } : spread(), angle = poleAngle(index, total);
+    if (duel && small()) return { x: x + Math.cos(angle) * size.width * .3, y: y + Math.sin(angle) * (size.height / 2 - 130) };
     if (small()) return { x: x + Math.cos(angle) * size.width * .39, y: y + Math.sin(angle) * 158 };
     return { x: x + Math.cos(angle) * Math.min(size.width * .4, size.width / 2 - 150), y: y + Math.sin(angle) * (size.height / 2 - 78) };
   }

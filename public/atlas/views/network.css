@@ -88,6 +88,7 @@
 .net-try span { color: var(--atlas-muted); font: 13px/1.3 var(--atlas-sans); }
 .net-try button:hover span { color: var(--atlas-ink); }
 [data-plane="versus"] .net-caption { max-width: min(760px, 54%); }
+.net-stage:has(.is-around) .net-caption { max-width: min(400px, 36%); }
 
 /* ---- Órbitas ---- */
 .net-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -190,7 +191,7 @@
   [data-plane="sky"] .net-caption { top: 384px; bottom: auto; max-width: none; }
   /* Las escuelas necesitan alto para que quepan los nombres. */
   [data-plane="versus"] .net-stage { height: 1060px; }
-  [data-plane="versus"] .net-caption { max-width: none; }
+  [data-plane="versus"] .net-stage .net-caption { max-width: none; }
   .net-side { top: 46px; max-width: 46%; }
   .net-side strong { font-size: 27px; }
   .net-side small { font-size: 13px; }

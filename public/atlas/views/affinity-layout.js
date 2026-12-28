@@ -179,9 +179,9 @@ export function versus(rows, groups, groupOf) {
 }
 
 // Reparte cajas sin que se pisen, por orden de importancia. Con `axis` solo se mueven en
-// vertical, porque la horizontal es la medida. Lo que no cabe se queda en su punto, sin rótulo.
-export function pack(boxes, { left, top, right, bottom }, axis = false) {
-  const taken = [];
+// vertical, porque la horizontal es la medida. `fixed` es lo que ya ocupa sitio. Lo que no cabe se queda en su punto, sin rótulo.
+export function pack(boxes, { left, top, right, bottom }, axis = false, fixed = []) {
+  const taken = [...fixed];
   return boxes.map(box => {
     const fits = (x, y) => x >= left && y >= top && x + box.width <= right && y + box.height <= bottom && !taken.some(other => x < other.x + other.width && other.x < x + box.width && y < other.y + other.height && other.y < y + box.height);
     for (let step = 0; step < 130; step++) {
