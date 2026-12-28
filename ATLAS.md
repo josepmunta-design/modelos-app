@@ -201,6 +201,39 @@ une dos ciudades cuando un modelo de la primera influyó en otro de la segunda, 
 - La ficha se abre entera con `origin: 'map'`; su tira son los modelos de la ciudad.
 - «Mapa plano» (`place=flat`) es el mapa original con zoom de calles, que se conserva.
 
+## Juegos
+
+`/juegos/` y `/en/games/` son una página aparte, ligera, con su propio código en
+`public/atlas/juegos/`. La escribe `scripts/build-juegos.mjs` durante el build,
+junto con un JSON por idioma y un mosaico con todos los retratos; las dos
+páginas generadas no se guardan en Git.
+
+- `app.js`: portada, partida, resultado e historial. La dirección lleva el juego
+  (`?j=sala`) y si es el reto del día (`&hoy=1`).
+- `core.js`: reglas sin DOM y con pruebas (azar con semilla, rachas, progreso,
+  parecidos, caminos). `kit.js`: lo que comparten los juegos.
+- `wall.js`: el muro de la portada, en un lienzo.
+- Cinco juegos, un archivo cada uno: `sala.js` (quién contesta así), `secreto.js`
+  (acercarse por el parecido), `tablero.js` (dieciséis palabras, cuatro grupos),
+  `antes.js` (la línea del tiempo) e `hilo.js` (de influencia en influencia).
+
+El reto del día sale de la fecha, así que es el mismo para todo el mundo y no
+necesita servidor. Cambiar `FIRST_DAY`, el orden de los tableros o el reparto de
+azar cambia los retos. El progreso está solo en el navegador (`tmps.juegos` en
+`localStorage`): un modelo se enciende con un acierto y brilla del todo con tres;
+fallar no apaga, hace que vuelva a salir antes.
+
+El parecido es el mismo de la Red de afinidades, y las influencias, las de sus
+aristas. El contenido escrito a mano está en `scripts/juegos/`:
+
+- `sala.mjs`: situaciones y cinco respuestas cada una. Cada respuesta apunta a una
+  técnica de una ficha por su código; el build avisa si deja de existir. No son
+  citas y la página lo dice.
+- `tableros.mjs`: cuatro grupos de cuatro palabras; ninguna puede repetirse en el
+  tablero. Para añadir uno, ponerlo al final.
+
+`public/quiz/` es anterior y sigue como estaba.
+
 ## Estado y compatibilidad
 
 Ejemplo: `/modelos/?view=map&group=school&target=Humanista&open=<id>`.
