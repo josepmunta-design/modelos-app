@@ -165,11 +165,33 @@ export const FIGURES = {
     { kind:'equipo', module:'equipo-consulta-dbt', image:'metronomos' },
     { kind:'resultados', module:'ensayos-controlados-dbt', image:'corcho-alfa' },
   ],
+  // ERP: el fogón y la angustia en gráfico, la red del miedo, la pizarra de las sesiones, la jerarquía, el programa y los resultados.
+  'exposure-response-prevention-erp-meyer-foa-kozak-1966': [
+    { kind:'erp-fogon', module:'ciclo-obsesion-ritual-erp', image:'cocina', group:['El problema', 'The problem'] },
+    { kind:'erp-ritos', module:'funcion-rituales-evitacion-erp' },
+    { kind:'erp-grifos', module:'casos-meyer-1966-erp', image:'grifos', group:['Por qué funciona', 'Why it works'] },
+    { kind:'erp-corcho', module:'estructura-miedo-foa-kozak-erp', image:'corcho' },
+    { kind:'erp-pizarra', module:'habituacion-sesiones-erp', image:'pizarra' },
+    { kind:'erp-partes', module:'componentes-exposicion-prevencion-erp' },
+    { kind:'erp-barra', module:'aprendizaje-inhibitorio-erp', image:'mostrador' },
+    { kind:'erp-escala', module:'jerarquia-exposicion-suds-erp', group:['El tratamiento', 'Treatment'] },
+    { kind:'erp-agenda', module:'programa-sesiones-erp' },
+    { kind:'erp-casa', module:'vivo-o-imaginacion-erp', image:'casa' },
+    { kind:'erp-carro', module:'guion-exposicion-imaginacion-erp', image:'carro' },
+    { kind:'erp-normas', module:'reglas-prevencion-ritual-erp' },
+    { kind:'erp-bache', module:'obsesion-ritual-mental-erp', image:'bache' },
+    { kind:'erp-prueba', module:'procesamiento-prueba-hipotesis-erp', image:'pomo' },
+    { kind:'erp-plano', module:'visita-casa-familia-erp' },
+    { kind:'erp-umbral', module:'dificultades-prevencion-respuesta-erp', image:'umbral', group:['Dificultades y resultados', 'Difficulties and results'] },
+    { kind:'erp-huerto', module:'prevencion-recaidas-erp', image:'bancal' },
+    { kind:'erp-cifras', module:'resultados-estudios-erp' },
+    { kind:'erp-linea', module:'evolucion-erp' },
+  ],
 };
 // Escenas propias de un modelo: figures-<nombre>.js y .css, que solo baja su ficha.
-const PACKS = { 'psicoanalisis-clasico-freud':'freud', 'terapia-familiar-estructural-1965':'minuchin', 'terapia-centrada-en-la-persona-rogers-1951':'rogers', 'rebt-terapia-racional-emotiva-ellis':'ellis', 'k1kelly55':'kelly', 'terapia-cognitiva-beck-depresion-1967':'beck', 'condicionamiento-operante-skinner-1938':'skinner', 'terapia-narrativa-white-epston':'narrativa', 'terapia-gestalt-perls-1951':'gestalt', 'o1morita':'morita', 'desensibilizacion-sistematica-wolpe-1958':'wolpe', 'terapia-dialectica-conductual-linehan-1993':'linehan', 'psicologia-individual-adler':'adler' };
+const PACKS = { 'psicoanalisis-clasico-freud':'freud', 'terapia-familiar-estructural-1965':'minuchin', 'terapia-centrada-en-la-persona-rogers-1951':'rogers', 'rebt-terapia-racional-emotiva-ellis':'ellis', 'k1kelly55':'kelly', 'terapia-cognitiva-beck-depresion-1967':'beck', 'condicionamiento-operante-skinner-1938':'skinner', 'terapia-narrativa-white-epston':'narrativa', 'terapia-gestalt-perls-1951':'gestalt', 'o1morita':'morita', 'desensibilizacion-sistematica-wolpe-1958':'wolpe', 'terapia-dialectica-conductual-linehan-1993':'linehan', 'psicologia-individual-adler':'adler', 'exposure-response-prevention-erp-meyer-foa-kozak-1966':'erp' };
 // Las que además comparten la lista, el texto y la imagen a la vez (figures-tablero.css).
-const BOARDS = new Set(['kelly', 'beck', 'skinner', 'narrativa', 'gestalt', 'morita', 'wolpe', 'linehan', 'adler']);
+const BOARDS = new Set(['kelly', 'beck', 'skinner', 'narrativa', 'gestalt', 'morita', 'wolpe', 'linehan', 'adler', 'erp']);
 
 export const calm = matchMedia('(prefers-reduced-motion: reduce)');
 export const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
